@@ -35,3 +35,5 @@ Los mapas de antes de esa fecha se generan igual que siempre, así sus rankings 
 ## Ranking
 
 La versión publicada en GitHub Pages guarda el ranking en Firebase (Firestore) con jugadores anónimos. Las reglas de seguridad están en `firestore.rules`: todos pueden leer el ranking y cada jugador solo puede escribir su propio puntaje.
+
+Desde el 30/11/2026 cada mapa tiene su lista (`ranking/{día}/players/{jugador}`). Al empezar una partida se anota la hora de inicio del servidor, y un resultado solo entra si mejora el anterior y si pasó el tiempo mínimo para jugar esas rondas a velocidad ×4. El ranking anterior (`scores`) quedó de solo lectura y se sigue mostrando.

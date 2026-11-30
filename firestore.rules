@@ -1,18 +1,72 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Ranking: todos leen; cada jugador (anónimo) solo crea o cambia su propio documento
+
+    // Ranking viejo (hasta el 30/11/2026): todos lo leen, nadie lo cambia
     match /scores/{uid} {
       allow read: if true;
-      allow create, update: if request.auth != null
-        && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['name', 'days'])
-        && request.resource.data.name is string
-        && request.resource.data.name.size() > 0
-        && request.resource.data.name.size() <= 16
-        && request.resource.data.days is map
-        && request.resource.data.days.size() <= 400;
+      allow write: if false;
+    }
+
+    // Ranking nuevo: un documento por mapa y por jugador.
+    // 1) Al empezar una partida, el juego anota la hora de inicio ("start"), que la pone el servidor.
+    // 2) Al terminarla, solo se acepta un resultado mejor que el anterior y si pasó el tiempo mínimo
+    //    para jugar esas rondas a la velocidad máxima.
+    match /ranking/{day}/players/{uid} {
+      allow read: if true;
+      allow create: if isMe(uid) && okDay(day) && okShape() && isNewStart();
+      allow update: if isMe(uid) && okDay(day) && okShape()
+        && ((changesOnly(['start', 'name']) && request.resource.data.start == request.time)
+          || (changesOnly(['name', 'attempts']) && request.resource.data.attempts >= resource.data.attempts)
+          || (changesOnly(['name', 'attempts', 'completed', 'lives', 'won', 'at']) && okResult()));
       allow delete: if false;
+    }
+
+    function isMe(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    // Fecha con formato AAAA-MM-DD que ya empezó en algún lugar del mundo
+    function okDay(day) {
+      return day.matches('^20[0-9][0-9]-[01][0-9]-[0-3][0-9]$')
+        && timestamp.date(int(day[0:4]), int(day[5:7]), int(day[8:10])) <= request.time + duration.value(14, 'h');
+    }
+
+    function okShape() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['name', 'start', 'completed', 'lives', 'won', 'attempts', 'at'])
+        && d.keys().hasAll(['name', 'start', 'completed', 'lives', 'won', 'attempts'])
+        && d.name is string && d.name.size() <= 16
+        && d.start is timestamp
+        && d.completed is int && d.completed >= -1 && d.completed <= 40
+        && d.lives is int && d.lives >= 0 && d.lives <= 200
+        && d.won is bool && d.won == (d.completed == 40)
+        && d.attempts is int && d.attempts >= 0 && d.attempts <= 5000;
+    }
+
+    function isNewStart() {
+      let d = request.resource.data;
+      return d.start == request.time && d.completed == -1 && d.lives == 0 && d.attempts == 0 && !('at' in d);
+    }
+
+    function changesOnly(keys) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys);
+    }
+
+    // Segundos mínimos (desde el inicio de la partida) para haber superado N rondas a velocidad ×4, con margen
+    function minSeconds(n) {
+      return [0, 1, 3, 4, 7, 10, 13, 16, 20, 22, 28, 32, 35, 39, 44, 48, 51, 56, 60, 65, 69, 73, 77, 81, 85, 88,
+              95, 99, 103, 108, 113, 127, 137, 145, 155, 161, 171, 178, 188, 197, 205][n];
+    }
+
+    function okResult() {
+      let d = request.resource.data;
+      let o = resource.data;
+      return d.name.size() > 0
+        && d.at == request.time
+        && d.attempts >= 1 && d.attempts >= o.attempts
+        && (d.completed > o.completed || (d.completed == o.completed && d.lives > o.lives))
+        && request.time > o.start + duration.value(minSeconds(d.completed), 's');
     }
   }
 }

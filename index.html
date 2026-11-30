@@ -3360,7 +3360,7 @@ function showOver() {
 }
 function restart() {
   $('overlay').hidden = true; clearInterval(cdTimer);
-  clearRun(dateKey); tutoInit();
+  clearRun(dateKey); tutoInit(); markStart(dateKey);
   newGame(false); lastHud = ''; drawBackground(); renderShop(); renderInfo(); renderControls(); renderTechPill();
   askFirstTech();
 }
@@ -3419,7 +3419,43 @@ async function initFirebaseRanking() {
     RK.myId = cred.user.uid;
     RK.db = window.firebase.firestore();
     subscribeScores();
+    watchDay(dateKey);
+    if (RK.pendingStart) markStart(RK.pendingStart);
   } catch (e) { RK.state = 'error'; renderRankAll(); }
+}
+// En Firebase, desde el 1/12/2026 cada mapa tiene su propia lista: ranking/{día}/players/{jugador}.
+// El ranking viejo (colección "scores") quedó de solo lectura y se sigue mostrando junto al nuevo.
+const fbOn = () => RK.backend === 'firebase' && RK.db && RK.myId;
+const dayDoc = k => RK.db.collection('ranking').doc(k).collection('players').doc(RK.myId);
+RK.day = {}; RK.subs = {};
+function watchDay(k) {
+  if (!fbOn() || RK.subs[k]) return;
+  RK.subs[k] = RK.db.collection('ranking').doc(k).collection('players').onSnapshot(snap => {
+    RK.day[k] = snap.docs.map(d => Object.assign({ id: d.id }, d.data()));
+    renderRankAll();
+  }, () => {});
+}
+// Al empezar una partida se anota la hora de inicio (la pone el servidor, no el navegador)
+async function markStart(k) {
+  if (RK.backend !== 'firebase') return;
+  if (!fbOn()) { RK.pendingStart = k; return; }
+  RK.pendingStart = null;
+  const ts = window.firebase.firestore.FieldValue.serverTimestamp(), name = getNick().slice(0, 16);
+  try { await dayDoc(k).update({ start: ts, name }); }
+  catch (e) {
+    if (e && e.code === 'not-found') {
+      try { await dayDoc(k).set({ name, start: ts, completed: -1, lives: 0, won: false, attempts: 0 }); } catch (e2) {}
+    }
+  }
+}
+async function submitFirebase() {
+  const k = dateKey, L = LOCAL.days[k]; if (!L || !L.best) return;
+  const ts = window.firebase.firestore.FieldValue.serverTimestamp(), name = getNick().slice(0, 16);
+  const mine = (RK.day[k] || []).find(s => s.id === RK.myId);
+  const R = mine && mine.completed >= 0 ? mine : null;
+  const upd = { name, attempts: Math.max(L.attempts, (mine && mine.attempts) || 0) };
+  if (better(L.best, R)) Object.assign(upd, { completed: L.best.completed, lives: L.best.lives, won: !!L.best.won, at: ts });
+  await dayDoc(k).update(upd);
 }
 function subscribeScores() {
   const timer = setTimeout(() => { if (!RK.scores) { RK.state = 'slow'; renderRankAll(); } }, 10000);
@@ -3436,6 +3472,7 @@ async function submitScore() {
   if (RK.writing) { RK.again = true; return; }
   RK.writing = true;
   try {
+    if (RK.backend === 'firebase') { await submitFirebase(); return; }
     const mine = RK.scores.find(s => s.id === RK.myId);
     const days = JSON.parse(JSON.stringify((mine && mine.days) || {}));
     for (const k of Object.keys(LOCAL.days)) {
@@ -3458,8 +3495,15 @@ async function submitScore() {
 
 function rankFor(k) {
   if (!RK.scores) return [];
-  return RK.scores.filter(s => s.days && s.days[k]).map(s => Object.assign({ id: s.id, name: s.name }, s.days[k]))
-    .sort((a, b) => (b.won - a.won) || (b.completed - a.completed) || (b.lives - a.lives) || (a.attempts - b.attempts) || String(a.at).localeCompare(String(b.at)));
+  const rows = RK.scores.filter(s => s.days && s.days[k]).map(s => Object.assign({ id: s.id, name: s.name }, s.days[k]));
+  // Ranking nuevo: se suma al viejo; si un jugador está en los dos, queda su mejor resultado
+  for (const s of RK.day[k] || []) {
+    if (!(s.completed >= 0) || !s.name) continue;
+    const r = { id: s.id, name: s.name, completed: s.completed, lives: s.lives, won: !!s.won, attempts: s.attempts, at: s.at && s.at.toMillis ? new Date(s.at.toMillis()).toISOString() : '' };
+    const i = rows.findIndex(x => x.id === s.id);
+    if (i < 0) rows.push(r); else if (better(r, rows[i])) rows[i] = r;
+  }
+  return rows.sort((a, b) => (b.won - a.won) || (b.completed - a.completed) || (b.lives - a.lives) || (a.attempts - b.attempts) || String(a.at).localeCompare(String(b.at)));
 }
 function rankStatusText() {
   switch (RK.state) {
@@ -3496,7 +3540,7 @@ let rankKey = null;
 function openRank() { rankKey = dateKey; renderRankDlg(); $('rankDlg').showModal(); }
 function renderRankDlg() {
   if (!rankKey) return;
-  const k = rankKey;
+  const k = rankKey; watchDay(k);
   const day = $('rankDay'); day.innerHTML = '';
   const prev = document.createElement('button'); prev.className = 'btn small'; prev.textContent = '◀'; prev.setAttribute('aria-label', 'Día anterior');
   const next = document.createElement('button'); next.className = 'btn small'; next.textContent = '▶'; next.setAttribute('aria-label', 'Día siguiente');
@@ -3586,7 +3630,7 @@ function renderHeader() {
   $('twChip').innerHTML = `<b>Torres:</b><span>${[...ALLOWED].map(k => TW[k].name).join(', ')}</span>`;
 }
 function loadDay(k) {
-  setDay(k);
+  setDay(k); watchDay(k);
   $('overlay').hidden = true; clearInterval(cdTimer);
   newGame(MENU); lastHud = '';
   renderHeader(); resize(); renderShop(); renderInfo(); renderControls();
@@ -3777,7 +3821,7 @@ $('tutoAgain').addEventListener('click', () => {
 
 function play() {
   SAVED = null;
-  clearRun(dateKey); tutoInit();
+  clearRun(dateKey); tutoInit(); markStart(dateKey);
   MENU = false; $('menu').hidden = true;
   newGame(false); lastHud = ''; drawBackground();
   renderShop(); renderInfo(); renderControls(); renderTechPill();
