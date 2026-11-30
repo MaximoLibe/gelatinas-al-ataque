@@ -287,6 +287,8 @@ dialog ul { padding-left: 18px; display: flex; flex-direction: column; gap: 6px;
 .md-best { font-size: 13px; color: var(--ink-soft); }
 .btn.big { font-size: 24px; padding: 12px 16px; }
 .menu-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.play-box { display: flex; flex-direction: column; gap: 8px; }
+.play-box .btn.alt { font-size: 17px; padding: 8px 12px; }
 .menu-btns .btn { font-size: 16px; }
 .tcard.locked { opacity: .45; filter: grayscale(1); }
 .tcard.locked .tp { color: var(--ink-soft); font-size: 13px; }
@@ -386,7 +388,9 @@ dialog ul { padding-left: 18px; display: flex; flex-direction: column; gap: 6px;
   .menu-card > .logo { grid-area: logo; font-size: 30px; }
   .menu-sub { display: none; }
   .menu-day { grid-area: day; padding: 8px 10px; gap: 4px; }
-  #mPlay { grid-area: play; font-size: 20px; padding: 10px; }
+  .play-box { grid-area: play; }
+  .play-box .btn.big { font-size: 20px; padding: 10px; }
+  .play-box .btn.alt { font-size: 15px; padding: 6px 8px; }
   #mToday { grid-area: today; }
   .menu-btns { grid-area: btns; }
   .menu-btns .btn { font-size: 14px; padding: 6px 8px; }
@@ -401,6 +405,8 @@ dialog ul { padding-left: 18px; display: flex; flex-direction: column; gap: 6px;
   .menu-day { padding: 8px 10px; gap: 4px; }
   .mt canvas { width: 30px; height: 30px; }
   .btn.big { font-size: 20px; padding: 9px 12px; }
+  .play-box { gap: 6px; }
+  .play-box .btn.alt { font-size: 14px; padding: 6px 8px; }
   .menu-btns .btn { font-size: 14px; padding: 6px 8px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation-duration: .01s !important; } }
@@ -419,7 +425,10 @@ dialog ul { padding-left: 18px; display: flex; flex-direction: column; gap: 6px;
       <div class="md-towers" id="mTowers"></div>
       <div class="md-best" id="mBest"></div>
     </div>
-    <button class="btn green big" id="mPlay">Jugar el desafío de hoy</button>
+    <div class="play-box">
+      <button class="btn green big" id="mResume" hidden>Seguir la partida</button>
+      <button class="btn green big" id="mPlay">Jugar el desafío de hoy</button>
+    </div>
     <button class="linkbtn" id="mToday" hidden>Volver al desafío de hoy</button>
     <div class="menu-btns">
       <button class="btn" id="mDays">Mapas anteriores</button>
@@ -1873,9 +1882,11 @@ function startRound() {
   const q = [];
   for (const gr of ROUNDS[G.round - 1]) for (let i = 0; i < gr.count; i++) q.push({ time: gr.start + i * gr.spacing, t: gr.type, camo: gr.camo, regen: gr.regen, shield: gr.shield, hp: gr.hp });
   q.sort((a, b) => a.time - b.time);
-  G.spawnQ = q; G.roundT = 0; G.inRound = true; G.roundLeaked = false;
   // Al arrancar la ronda, lo comprado en la pausa pasa a valer como usado
   for (const tw of G.towers) tw.fresh = 0;
+  // Si se recarga la página en medio de la ronda, se sigue desde el comienzo de esta ronda
+  saveRun();
+  G.spawnQ = q; G.roundT = 0; G.inRound = true; G.roundLeaked = false;
   if (selected) renderInfo();
   G.ev = ROUNDS[G.round - 1].ev || null; G.meteorT = 2; G.eruptT = 10;
   const boss = ROUNDS[G.round - 1].some(g => g.type === 'G');
@@ -1917,6 +1928,7 @@ function endRound() {
   G.round++;
   if (G.round > MAXR) { G.round = MAXR; G.won = true; G.over = true; onGameOver(); return; }
   if (V2 && TECH_AFTER.includes(G.round - 1)) { G.techWait = true; setTimeout(() => { if (G.techWait && !G.over && !MENU) openTech(); }, 900); }
+  saveRun();
   renderControls();
   if (autoStart) setTimeout(() => { if (autoStart && !G.inRound && !G.over && !G.techWait) startRound(); }, 700);
 }
@@ -1934,7 +1946,7 @@ function pickTech(id) {
   G.tech.add(id); G.techWait = false; G.techN++;
   if (id === 'ahorro') G.money += cofreAmount();
   if (id === 'vidas') G.lives += 30;
-  restatAll();
+  restatAll(); saveRun();
   sfx.tech(); showBanner(TECHS[id].n, 'new');
   for (let i = 0; i < 3; i++) confetti(LW * (0.25 + i * 0.25), LH + 10, 10);
   lastHud = ''; renderTechPill(); renderControls(); refreshAfford();
@@ -3287,6 +3299,7 @@ function blocks() {
 }
 function onGameOver() {
   if (G.recorded) return; G.recorded = true;
+  clearRun(dateKey);
   const d = dayRec(dateKey); d.attempts++;
   if (dateKey === TODAY) d.live = true;
   const res = { completed: completed(), lives: G.lives, blocks: blocks(), won: G.won };
@@ -3331,6 +3344,7 @@ function showOver() {
 }
 function restart() {
   $('overlay').hidden = true; clearInterval(cdTimer);
+  clearRun(dateKey);
   newGame(false); lastHud = ''; drawBackground(); renderShop(); renderInfo(); renderControls(); renderTechPill();
   askFirstTech();
 }
@@ -3583,7 +3597,12 @@ function renderMenu() {
   $('mBest').textContent = rec && rec.best ? `Tu mejor en este mapa: ${reachedLabel(rec.best).toLowerCase()} (${rec.attempts} ${rec.attempts === 1 ? 'intento' : 'intentos'}).` : 'Todavía no jugaste este mapa.';
   if (SAVED && SAVED.key !== dateKey) SAVED = null;
   $('mClose').hidden = !SAVED;
-  $('mPlay').textContent = SAVED ? 'Empezar una partida nueva' : old ? `Jugar el mapa del ${labelOf(dateKey)}` : 'Jugar el desafío de hoy';
+  const run = SAVED ? null : loadRun(dateKey), can = !!(SAVED || run);
+  $('mResume').hidden = !can;
+  $('mResume').textContent = SAVED ? `Volver a la ronda ${SAVED.G.round}` : run ? `Seguir en la ronda ${run.round}` : '';
+  const pb = $('mPlay');
+  pb.classList.toggle('green', !can); pb.classList.toggle('big', !can); pb.classList.toggle('alt', can);
+  pb.textContent = can ? 'Empezar una partida nueva' : old ? `Jugar el mapa del ${labelOf(dateKey)}` : 'Jugar el desafío de hoy';
   renderSoundBtn();
 }
 // Si se abre el menú en medio de una partida, la partida queda guardada y se puede volver con la cruz
@@ -3608,8 +3627,58 @@ function closeMenu() {
   lastHud = ''; drawBackground(); renderShop(); renderInfo(); renderControls(); renderTechPill();
   if (G.techWait) openTech();
 }
+// ---------- Partida guardada: sobrevive a recargar o cerrar la página ----------
+// Se guarda en la pausa entre rondas (y al arrancar cada ronda), una por mapa.
+const RUN_KEY = 'gel-partidas';
+function loadRuns() { try { const o = JSON.parse(localStorage.getItem(RUN_KEY)); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } }
+function storeRuns(o) {
+  const keys = Object.keys(o).sort((a, b) => (o[b].at || 0) - (o[a].at || 0));
+  for (const k of keys.slice(5)) delete o[k]; // con 5 mapas a medio jugar alcanza
+  try { if (keys.length) localStorage.setItem(RUN_KEY, JSON.stringify(o)); else localStorage.removeItem(RUN_KEY); } catch (e) {}
+}
+function loadRun(k) { const r = loadRuns()[k]; return r && r.v === 1 && r.round >= 1 && r.round <= MAXR ? r : null; }
+function clearRun(k) { const o = loadRuns(); if (o[k]) { delete o[k]; storeRuns(o); } }
+function saveRun() {
+  let g = G, cut = MAP.trees.map(t => t.cut);
+  if (MENU) { if (!SAVED || SAVED.key !== dateKey) return; g = SAVED.G; cut = SAVED.cut; }
+  if (!g || g.demo || g.over || g.inRound) return;
+  if (g.round === 1 && !g.towers.length && !g.tech.size) return; // todavía no hay nada que guardar
+  const o = loadRuns();
+  o[dateKey] = { v: 1, at: Date.now(), money: g.money, lives: g.lives, round: g.round, leaks: g.leaks, perfect: g.perfect, pops: g.pops,
+    seen: [...g.seen], tech: [...g.tech], techN: g.techN, techWait: g.techWait, cut: cut.map(c => c ? 1 : 0),
+    towers: g.towers.map(t => ({ id: t.id, key: t.key, x: t.x, y: t.y, mode: t.mode, pot: t.pot, tiers: t.tiers, spent: t.spent, fresh: t.fresh || 0,
+      pops: t.pops, target: t.target, age: t.age || 0, earned: t.earned || 0, angle: t.angle })) };
+  storeRuns(o);
+}
+function resumeRun() {
+  const r = loadRun(dateKey); if (!r) return false;
+  SAVED = null; MENU = false; $('menu').hidden = true;
+  newGame(false);
+  MAP.trees.forEach((t, i) => { t.cut = !!(r.cut && r.cut[i]); });
+  refreshBlockers(MAP);
+  Object.assign(G, { money: r.money, lives: r.lives, round: r.round, leaks: r.leaks || [], perfect: r.perfect || 0, pops: r.pops || 0, techN: r.techN || 0, techWait: !!r.techWait });
+  G.seen = new Set(r.seen || ['1']); G.tech = new Set((r.tech || []).filter(id => TECHS[id])); G.shownMoney = G.money;
+  for (const s of r.towers || []) {
+    if (!TW[s.key]) continue;
+    const tw = makeTower(s.key, s.x, s.y, s.spent);
+    Object.assign(tw, { id: s.id, mode: s.mode, pot: s.pot, tiers: s.tiers, fresh: s.fresh, pops: s.pops || 0, target: s.target || 'first', age: s.age, earned: s.earned, angle: s.angle });
+    G.towers.push(tw); tid = Math.max(tid, s.id);
+  }
+  restatAll();
+  lastHud = ''; drawBackground(); renderShop(); renderInfo(); renderControls(); renderTechPill();
+  showBanner(`Ronda ${G.round}`, '');
+  toast(`Seguís la partida desde la ronda ${G.round}`, 2500);
+  if (G.techWait) { const game = G; setTimeout(() => { if (G === game && G.techWait && !MENU && !G.over) openTech(); }, 900); }
+  return true;
+}
+// Al salir o pasar a otra app, se guarda lo hecho en la pausa (torres puestas, mejoras, árboles talados)
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveRun(); });
+window.addEventListener('pagehide', saveRun);
+$('mResume').addEventListener('click', () => { if (SAVED) closeMenu(); else resumeRun(); });
+
 function play() {
   SAVED = null;
+  clearRun(dateKey);
   MENU = false; $('menu').hidden = true;
   newGame(false); lastHud = ''; drawBackground();
   renderShop(); renderInfo(); renderControls(); renderTechPill();
@@ -3689,7 +3758,7 @@ requestAnimationFrame(frame);
 initOnline();
 
 // Para pruebas automáticas
-window.__gel = { get G() { return G; }, get MAP() { return MAP; }, get ROUNDS() { return ROUNDS; }, TW, GEL, get MOD() { return MOD; }, step, startRound, placeTower, buyMode, buyPot, placeError, newGame, loadDay, price, MAPTYPES, UPG, get ALLOWED() { return ALLOWED; }, play, showMenu, draw, iconCanvas, losClear: (x0, y0, x1, y1) => !losBlocked(MAP.blk, x0, y0, x1, y1), onHill, pickTech, techOffer, get BIO() { return BIO; }, restatAll, shopKeys, select, showMenu, closeMenu, onGameOver, get hoverPrev() { return hoverPrev; } };
+window.__gel = { saveRun, loadRun, resumeRun, clearRun, get G() { return G; }, get MAP() { return MAP; }, get ROUNDS() { return ROUNDS; }, TW, GEL, get MOD() { return MOD; }, step, startRound, placeTower, buyMode, buyPot, placeError, newGame, loadDay, price, MAPTYPES, UPG, get ALLOWED() { return ALLOWED; }, play, showMenu, draw, iconCanvas, losClear: (x0, y0, x1, y1) => !losBlocked(MAP.blk, x0, y0, x1, y1), onHill, pickTech, techOffer, get BIO() { return BIO; }, restatAll, shopKeys, select, showMenu, closeMenu, onGameOver, get hoverPrev() { return hoverPrev; } };
 })();
 </script>
 
