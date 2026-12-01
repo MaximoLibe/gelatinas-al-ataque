@@ -208,6 +208,22 @@ dialog ul { padding-left: 18px; display: flex; flex-direction: column; gap: 6px;
 .beast b { display: block; font-family: var(--display); font-weight: 400; font-size: 15px; letter-spacing: .02em; }
 .beast span { font-size: 12px; color: var(--ink-soft); line-height: 1.25; display: block; }
 .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; text-align: center; margin: 6px 0 12px; }
+/* Resumen de la partida y logros */
+.sum { display: flex; flex-direction: column; gap: 5px; font-size: 13.5px; }
+.sum-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; background: #fff; border: 2px solid var(--ink); border-radius: 12px; padding: 6px 4px; }
+.sum-grid b { display: block; font-family: var(--display); font-weight: 400; font-size: 20px; line-height: 1.1; }
+.sum-grid span { display: block; font-size: 10px; line-height: 1.15; text-transform: uppercase; letter-spacing: .04em; color: var(--ink-soft); }
+.sum-line { text-align: left; }
+.sum-ach { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; }
+.sum-ach span { background: var(--yellow); border: 2px solid var(--ink); border-radius: 999px; padding: 2px 9px; font-weight: 800; font-size: 13px; }
+.ach-title span { font-family: var(--body, inherit); font-size: 14px; color: var(--ink-soft); margin-left: 6px; }
+.ach-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 6px; margin-bottom: 10px; }
+.ach { display: flex; gap: 8px; align-items: center; border: 2px solid #c9cfda; border-radius: 12px; padding: 6px 8px; background: #f2f4f8; color: var(--ink-soft); }
+.ach.got { border-color: var(--ink); background: #fff7d6; color: var(--ink); }
+.ach-e { font-size: 24px; width: 30px; text-align: center; flex: none; }
+.ach:not(.got) .ach-e { filter: grayscale(1); opacity: .6; }
+.ach b { display: block; font-size: 14px; }
+.ach span { display: block; font-size: 12px; line-height: 1.25; }
 .stats-row b { display: block; font-family: var(--display); font-weight: 400; font-size: 28px; }
 .stats-row span { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-soft); }
 .days { display: flex; flex-direction: column; gap: 6px; }
@@ -458,7 +474,7 @@ dialog ul { padding-left: 18px; display: flex; flex-direction: column; gap: 6px;
     </div>
     <button class="linkbtn" id="mToday" hidden>Volver al desafío de hoy</button>
     <div class="menu-btns">
-      <button class="btn" id="mDays">Mapas anteriores</button>
+      <button class="btn" id="mDays">Mapas y logros</button>
       <button class="btn" id="mRank">Ranking</button>
       <button class="btn" id="mHelp">Cómo se juega</button>
       <button class="btn" id="mSound">Sonido: sí</button>
@@ -488,7 +504,7 @@ dialog ul { padding-left: 18px; display: flex; flex-direction: column; gap: 6px;
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M7 3h10v5a5 5 0 0 1-10 0z" fill="#ffc933"/><path d="M7 5H3.5v1.5A3.5 3.5 0 0 0 7 10M17 5h3.5v1.5A3.5 3.5 0 0 1 17 10M12 13v4M8 21h8l-1-4H9z"/></svg>
       </button>
       <button class="btn icon-btn" id="fsBtn" aria-label="Pantalla completa" title="Pantalla completa"></button>
-      <button class="btn icon-btn" id="daysBtn" aria-label="Mapas anteriores y estadísticas">
+      <button class="btn icon-btn" id="daysBtn" aria-label="Mapas anteriores, estadísticas y logros">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3" fill="#fff"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M7.5 14h3M13.5 14h3M7.5 17.5h3" stroke-linecap="round"/></svg>
       </button>
     </div>
@@ -577,6 +593,9 @@ dialog ul { padding-left: 18px; display: flex; flex-direction: column; gap: 6px;
   <button class="btn small dlg-x" data-close aria-label="Cerrar">✕</button>
   <h2>Tus partidas</h2>
   <div class="stats-row" id="statsRow"></div>
+  <h3 class="ach-title">Logros <span id="achCount"></span></h3>
+  <div class="ach-list" id="achList"></div>
+  <h3>Mapas</h3>
   <p>Podés jugar los mapas de días anteriores. Tu resultado cuenta para el ranking de ese día.</p>
   <div class="days" id="daysList"></div>
 </dialog>
@@ -1342,7 +1361,9 @@ function newGame(demo) {
   G = { money: 750 + (MOD.money || 0), lives: MOD.lives || 100, round: 1, inRound: false, roundT: 0, spawnQ: [], spawnN: 0,
     enemies: [], towers: [], projs: [], fx: [], time: 0, over: false, won: false, pops: 0, leaks: [], roundLeaked: false, recorded: false, shake: 0, seen: new Set(['1']),
     demo: !!demo, demoT: 0.2, parts: [], texts: [], combo: 0, comboT: 0, slowmo: 0, perfect: 0,
-    tech: new Set(), techWait: false, techN: 0, ev: null, sand: false, meteors: [], eruptT: 14 };
+    tech: new Set(), techWait: false, techN: 0, ev: null, sand: false, meteors: [], eruptT: 14,
+    // Para el resumen final y los logros
+    earned: 0, lostR: [], bestPerfect: 0, cuts: 0, bosses: 0, sold: [], newAch: [] };
   G.shownMoney = G.money;
   const ce = document.getElementById('combo'); if (ce) ce.hidden = true;
   for (const t of MAP.trees) t.cut = false;
@@ -1489,7 +1510,8 @@ function damage(e, dmg, src) {
     if (T.boss) { G.shake = 14; G.slowmo = 0.9; sfx.boom(); sfx.win(); showBanner('¡Gelatón reventado!', 'boss'); confetti(e.x, e.y, 70); }
   } else dmg -= 1;
   const gain = (T.boss ? 60 : (T.hp ? 6 : 1)) * (G.round <= 20 ? 1 : G.round <= 30 ? 0.6 : 0.4) * (G.ev === 'oro' ? 2 : 1);
-  e.alive = false; G.money += gain; G.pops++;
+  e.alive = false; G.money += gain; G.pops++; G.earned += gain;
+  if (T.boss && !G.demo) { G.bosses++; achUnlock('gigante'); }
   if (src.tower) src.tower.pops++;
   addFx({ k: 'pop', x: e.x, y: e.y, c: T.color, r: T.r });
   popBurst(e, T);
@@ -1839,7 +1861,7 @@ function step() {
       if (G.demo) continue;
       G.roundLeaked = true;
       const lost = leakCost(e);
-      G.lives = Math.max(0, G.lives - lost);
+      G.lives = Math.max(0, G.lives - lost); G.lostR[G.round - 1] = (G.lostR[G.round - 1] || 0) + lost;
       sfx.leak(); hurtFx(e, lost);
       if (G.lives <= 0 && !G.over) { G.over = true; onGameOver(); }
       continue;
@@ -1929,7 +1951,7 @@ function endRound() {
   G.leaks[G.round - 1] = G.roundLeaked;
   let bonus = 100 + G.round;
   if (!G.roundLeaked) {
-    G.perfect++;
+    G.perfect++; G.bestPerfect = Math.max(G.bestPerfect, G.perfect);
     const extra = 10 + G.round + Math.min(G.perfect, 5) * 3;
     bonus += extra;
     showBanner(G.perfect >= 2 ? `¡Perfecta ×${G.perfect}!` : '¡Ronda perfecta!', 'new');
@@ -1940,7 +1962,7 @@ function endRound() {
     G.perfect = 0;
     toast(`Ronda ${G.round} superada · +$${bonus}`);
   }
-  G.money += bonus;
+  G.money += bonus; G.earned += bonus;
   G.ev = null; G.sand = false;
   // Granjas y tecnologías que dan plata al final de la ronda
   let extra = 0;
@@ -1952,9 +1974,10 @@ function endRound() {
   }
   if (hasTech('renta')) extra += 30;
   if (hasTech('interes')) extra += Math.min(80, Math.round(G.money * 0.04));
-  if (extra) { G.money += extra; sfx.coin(); }
+  if (extra) { G.money += extra; G.earned += extra; sfx.coin(); }
   bump('moneyPill');
   G.round++;
+  achCheckRound();
   if (G.round > MAXR) { G.round = MAXR; G.won = true; G.over = true; onGameOver(); return; }
   if (V2 && TECH_AFTER.includes(G.round - 1)) { G.techWait = true; setTimeout(() => { if (G.techWait && !G.over && !MENU) openTech(); }, 900); }
   saveRun();
@@ -1973,7 +1996,7 @@ function techDesc(id) { return id === 'ahorro' ? `Ganás $${cofreAmount()} al in
 function pickTech(id) {
   if (!G.techWait) return false;
   G.tech.add(id); G.techWait = false; G.techN++;
-  if (id === 'ahorro') G.money += cofreAmount();
+  if (id === 'ahorro') { G.money += cofreAmount(); G.earned += cofreAmount(); }
   if (id === 'vidas') G.lives += 30;
   restatAll(); saveRun();
   sfx.tech(); showBanner(TECHS[id].n, 'new');
@@ -3165,7 +3188,7 @@ function renderInfo() {
     $('infoClose').onclick = () => select(null);
     $('cutBtn').onclick = () => {
       if (G.money < c) { toast('No te alcanza la plata'); return; }
-      G.money -= c; selTree.cut = true; refreshBlockers(MAP); for (const tw of G.towers) tw.blk = towerBlockers(tw);
+      G.money -= c; G.cuts++; selTree.cut = true; refreshBlockers(MAP); for (const tw of G.towers) tw.blk = towerBlockers(tw);
       addFx({ k: 'pop', x: selTree.x, y: selTree.y, c: '#45a843', r: selTree.r }); sfx.buy(); drawBackground(); toast('Árbol talado'); select(null);
     };
     refreshAfford();
@@ -3219,7 +3242,7 @@ function renderInfo() {
     b.addEventListener('pointerleave', () => { hoverPrev = null; const st = $('twStats'); if (st) st.innerHTML = statsHtml(tw, tw.s); });
   });
   const tb = $('tgtBtn'); if (tb) tb.onclick = () => { tw.target = TORDER[(TORDER.indexOf(tw.target) + 1) % 4]; tb.textContent = `Apunta a ${TARGETS[tw.target]}`; };
-  $('sellBtn').onclick = () => { G.money += sellValue(tw); G.towers = G.towers.filter(t => t !== tw); if (tw.key === 'faro') restatAll(); toast(`Vendiste ${T.art} ${T.name}`); select(null); };
+  $('sellBtn').onclick = () => { G.sold.push({ key: tw.key, mode: tw.mode, pops: tw.pops, earned: tw.earned || 0 }); G.money += sellValue(tw); G.towers = G.towers.filter(t => t !== tw); if (tw.key === 'faro') restatAll(); toast(`Vendiste ${T.art} ${T.name}`); select(null); };
   refreshAfford();
   fitInfo();
 }
@@ -3335,10 +3358,107 @@ function onGameOver() {
   if (better(res, d.best)) d.best = res;
   saveDb();
   placing = null; ghost = null; selected = null; selTree = null;
+  achCheckEnd();
   if (G.won) sfx.win(); else sfx.lose();
   submitScore();
   setTimeout(showOver, 400);
 }
+// ---------- Logros ----------
+// Se guardan en el navegador: { id: fecha en que se consiguió }
+const ACH = [
+  { id: 'ganar', e: '🏆', n: 'Las 40 rondas', d: 'Ganá una partida.' },
+  { id: 'intocable', e: '🛡️', n: 'Intocable', d: 'Ganá sin perder ni una vida.' },
+  { id: 'r20', e: '🚩', n: 'A mitad de camino', d: 'Llegá a la ronda 20.' },
+  { id: 'perfectas', e: '✨', n: 'Diez perfectas', d: 'Superá 10 rondas seguidas sin que se escape ninguna.' },
+  { id: 'gigante', e: '👑', n: 'Cazagigantes', d: 'Reventá un Gelatón.' },
+  { id: 'chanchito', e: '🐷', n: 'Chanchito', d: 'Juntá $5000 al terminar una ronda.' },
+  { id: 'lenador', e: '🪓', n: 'Leñador', d: 'Talá 8 árboles en una partida.' },
+  { id: 'granjero', e: '🌾', n: 'Granjero', d: 'Que tus granjas den $1500 en una partida.' },
+  { id: 'pocas', e: '🎯', n: 'Pocas pero buenas', d: 'Llegá a la ronda 30 con 4 torres o menos.' },
+  { id: 'semana', e: '📅', n: 'Una semana entera', d: 'Jugá el desafío 7 días seguidos.' },
+  { id: 'viajero', e: '🗺️', n: 'Viajero', d: 'Jugá 10 mapas distintos.' },
+  { id: 'campeon', e: '🥇', n: 'Campeón', d: 'Ganá en 5 mapas distintos.' },
+];
+const ACH_KEY = 'gel-logros';
+let ACHS = {};
+try { ACHS = JSON.parse(localStorage.getItem(ACH_KEY)) || {}; } catch (e) {}
+const achInfo = id => ACH.find(a => a.id === id);
+// quiet: sin aviso (por ejemplo, al revisar partidas viejas al abrir el juego)
+function achUnlock(id, quiet) {
+  if (ACHS[id] || !achInfo(id)) return;
+  ACHS[id] = TODAY;
+  try { localStorage.setItem(ACH_KEY, JSON.stringify(ACHS)); } catch (e) {}
+  if (quiet) return;
+  if (G && !G.demo) G.newAch.push(id);
+  const a = achInfo(id);
+  if (!G || !G.over) { toast(`${a.e} Logro: ${a.n}`, 2600); sfx.perfect(); }
+}
+function streakNow() {
+  let streak = 0; const d = dateOf(TODAY);
+  if (!(LOCAL.days[TODAY] && LOCAL.days[TODAY].live)) d.setDate(d.getDate() - 1);
+  for (;;) { const k = keyOf(d); if (LOCAL.days[k] && LOCAL.days[k].live) { streak++; d.setDate(d.getDate() - 1); } else break; }
+  return streak;
+}
+// Logros que salen de todas las partidas guardadas
+function achCheckHistory(quiet) {
+  const recs = Object.values(LOCAL.days).filter(r => r.best);
+  if (recs.some(r => r.best.won)) achUnlock('ganar', quiet);
+  if (recs.some(r => r.best.won || r.best.completed >= 19)) achUnlock('r20', quiet);
+  if (recs.length >= 10) achUnlock('viajero', quiet);
+  if (recs.filter(r => r.best.won).length >= 5) achUnlock('campeon', quiet);
+  if (streakNow() >= 7) achUnlock('semana', quiet);
+}
+const farmMoney = () => G.towers.concat(G.sold).filter(t => t.key === 'granja').reduce((s, t) => s + (t.earned || 0), 0);
+// Al terminar cada ronda (G.round ya es la siguiente)
+function achCheckRound() {
+  if (G.demo) return;
+  if (G.round >= 20) achUnlock('r20');
+  if (G.round >= 30 && G.towers.length <= 4) achUnlock('pocas');
+  if (G.perfect >= 10) achUnlock('perfectas');
+  if (G.money >= 5000) achUnlock('chanchito');
+  if (G.cuts >= 8) achUnlock('lenador');
+  if (farmMoney() >= 1500) achUnlock('granjero');
+}
+function achCheckEnd() {
+  if (G.demo) return;
+  if (G.won) achUnlock('ganar');
+  if (G.won && !G.lostR.some(Boolean)) achUnlock('intocable');
+  achCheckHistory(false);
+}
+achCheckHistory(true);
+
+// ---------- Resumen de la partida ----------
+function summaryHtml() {
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const all = G.towers.concat(G.sold).filter(t => t.pops > 0).sort((a, b) => b.pops - a.pops);
+  const lost = G.lostR.reduce((s, v) => s + (v || 0), 0);
+  const perfect = G.leaks.filter(v => v === false).length;
+  const cells = [['Reventadas', G.pops], ['Plata ganada', '$' + Math.round(G.earned)], ['Rondas perfectas', perfect], ['Vidas perdidas', lost]];
+  let h = `<div class="sum"><div class="sum-grid">${cells.map(([l, v]) => `<div><b>${v}</b><span>${l}</span></div>`).join('')}</div>`;
+  if (all.length) {
+    const t = all[0], U = UPG[t.key], mode = t.mode >= 0 ? ` (${U.modes[t.mode].n})` : '';
+    const pct = G.pops ? Math.round(t.pops / G.pops * 100) : 0;
+    h += `<div class="sum-line">⭐ Mejor torre: <b>${esc(TW[t.key].name + mode)}</b> · ${t.pops} reventadas (${pct}%)</div>`;
+  }
+  let worst = -1; G.lostR.forEach((v, i) => { if (v && (worst < 0 || v > G.lostR[worst])) worst = i; });
+  if (worst >= 0) h += `<div class="sum-line">💥 Peor ronda: la ${worst + 1}, perdiste ${G.lostR[worst]} ${G.lostR[worst] === 1 ? 'vida' : 'vidas'}</div>`;
+  const farm = farmMoney(); if (farm) h += `<div class="sum-line">🌾 Las granjas dieron $${farm}</div>`;
+  if (G.newAch.length) h += `<div class="sum-ach">${G.newAch.map(id => { const a = achInfo(id); return `<span title="${esc(a.d)}">${a.e} ${esc(a.n)}</span>`; }).join('')}</div>`;
+  return h + '</div>';
+}
+function renderAchList() {
+  const box = $('achList'); if (!box) return;
+  const got = ACH.filter(a => ACHS[a.id]).length;
+  $('achCount').textContent = `${got} de ${ACH.length}`;
+  box.innerHTML = '';
+  for (const a of ACH) {
+    const d = document.createElement('div'); d.className = 'ach' + (ACHS[a.id] ? ' got' : '');
+    const e = document.createElement('div'); e.className = 'ach-e'; e.textContent = ACHS[a.id] ? a.e : '🔒';
+    const t = document.createElement('div'); const b = document.createElement('b'); b.textContent = a.n; const s = document.createElement('span'); s.textContent = a.d;
+    t.append(b, s); d.append(e, t); box.appendChild(d);
+  }
+}
+
 const GAME_URL = 'https://maximolibe.github.io/gelatinas-al-ataque/';
 function shareText(withLink) {
   const d = dayRec(dateKey), b = d.best;
@@ -3357,7 +3477,7 @@ function showOver() {
   const title = G.won ? '¡Aguantaste las 40 rondas!' : `Caíste en la ronda ${G.round}`;
   const cur = { completed: completed(), lives: G.lives, won: G.won };
   const sub = G.won ? `Terminaste con ${G.lives} vidas.` : (better(b, cur) ? `Tu mejor en este mapa sigue siendo ${reachedLabel(b).toLowerCase()}.` : 'Es tu mejor resultado en este mapa.');
-  el.innerHTML = `<div class="over-card"><h2>${title}</h2><p>${sub}</p><div class="share" id="shareBox"></div>
+  el.innerHTML = `<div class="over-card"><h2>${title}</h2><p>${sub}</p>${summaryHtml()}<div class="share" id="shareBox"></div>
     <div class="rank-box" id="overRank"></div>
     <div class="over-btns"><button class="btn yellow" id="copyBtn">${canShare() ? 'Compartir' : 'Copiar resultado'}</button><button class="btn green" id="againBtn">Jugar de nuevo</button></div>
     <button class="btn small" id="overMenuBtn">Volver al menú</button>
@@ -3592,9 +3712,8 @@ function renderDays() {
   const keys = Object.keys(LOCAL.days).filter(k => LOCAL.days[k].best);
   const bestEver = keys.reduce((m, k) => Math.max(m, LOCAL.days[k].best.won ? MAXR : LOCAL.days[k].best.completed + 1), 0);
   const wins = keys.filter(k => LOCAL.days[k].best.won).length;
-  let streak = 0; const d = dateOf(TODAY);
-  if (!(LOCAL.days[TODAY] && LOCAL.days[TODAY].live)) d.setDate(d.getDate() - 1);
-  for (;;) { const k = keyOf(d); if (LOCAL.days[k] && LOCAL.days[k].live) { streak++; d.setDate(d.getDate() - 1); } else break; }
+  const streak = streakNow();
+  renderAchList();
   $('statsRow').innerHTML = [['Mapas jugados', keys.length], ['Mejor ronda', bestEver || '–'], ['Victorias', wins], ['Racha', streak]].map(([l, v]) => `<div><b>${v}</b><span>${l}</span></div>`).join('');
   const list = $('daysList'); list.innerHTML = '';
   const cur = dateOf(TODAY);
@@ -3725,6 +3844,7 @@ function saveRun() {
   const o = loadRuns();
   o[dateKey] = { v: 1, at: Date.now(), money: g.money, lives: g.lives, round: g.round, leaks: g.leaks, perfect: g.perfect, pops: g.pops,
     seen: [...g.seen], tech: [...g.tech], techN: g.techN, techWait: g.techWait, cut: cut.map(c => c ? 1 : 0),
+    st: { earned: g.earned, lostR: g.lostR, bestPerfect: g.bestPerfect, cuts: g.cuts, bosses: g.bosses, sold: g.sold },
     towers: g.towers.map(t => ({ id: t.id, key: t.key, x: t.x, y: t.y, mode: t.mode, pot: t.pot, tiers: t.tiers, spent: t.spent, fresh: t.fresh || 0,
       pops: t.pops, target: t.target, age: t.age || 0, earned: t.earned || 0, angle: t.angle })) };
   storeRuns(o);
@@ -3737,6 +3857,7 @@ function resumeRun() {
   refreshBlockers(MAP);
   Object.assign(G, { money: r.money, lives: r.lives, round: r.round, leaks: r.leaks || [], perfect: r.perfect || 0, pops: r.pops || 0, techN: r.techN || 0, techWait: !!r.techWait });
   G.seen = new Set(r.seen || ['1']); G.tech = new Set((r.tech || []).filter(id => TECHS[id])); G.shownMoney = G.money;
+  if (r.st) Object.assign(G, { earned: r.st.earned || 0, lostR: r.st.lostR || [], bestPerfect: r.st.bestPerfect || 0, cuts: r.st.cuts || 0, bosses: r.st.bosses || 0, sold: r.st.sold || [] });
   for (const s of r.towers || []) {
     if (!TW[s.key]) continue;
     const tw = makeTower(s.key, s.x, s.y, s.spent);
