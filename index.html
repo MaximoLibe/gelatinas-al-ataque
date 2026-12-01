@@ -8,6 +8,19 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Gelatinas">
 <meta name="theme-color" content="#8fd3ff">
+<meta name="description" content="Tower defense diario: un mapa nuevo cada día, igual para todos. Aguantá las 40 rondas de gelatinas y compará tu resultado en el ranking.">
+<link rel="icon" type="image/png" href="https://maximolibe.github.io/gelatinas-al-ataque/favicon-64.png">
+<link rel="apple-touch-icon" href="https://maximolibe.github.io/gelatinas-al-ataque/apple-touch-icon.png">
+<link rel="manifest" href="https://maximolibe.github.io/gelatinas-al-ataque/manifest.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Gelatinas al Ataque">
+<meta property="og:description" content="Tower defense diario: un mapa nuevo cada día, igual para todos. Aguantá las 40 rondas de gelatinas y compará tu resultado en el ranking.">
+<meta property="og:url" content="https://maximolibe.github.io/gelatinas-al-ataque/">
+<meta property="og:image" content="https://maximolibe.github.io/gelatinas-al-ataque/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="es_AR">
+<meta name="twitter:card" content="summary_large_image">
 </head>
 <body>
 <title>Gelatinas al Ataque</title>
@@ -3326,10 +3339,13 @@ function onGameOver() {
   submitScore();
   setTimeout(showOver, 400);
 }
-function shareText() {
+const GAME_URL = 'https://maximolibe.github.io/gelatinas-al-ataque/';
+function shareText(withLink) {
   const d = dayRec(dateKey), b = d.best;
-  return `Gelatinas al Ataque #${dayNum} · ${MAPTYPES[MAP.type].name}\n${b.won ? 'Las 40 rondas 🏆' : `Llegué a la ronda ${b.completed + 1}`} · ${d.attempts} ${d.attempts === 1 ? 'intento' : 'intentos'}\n${b.blocks}`;
+  return `Gelatinas al Ataque #${dayNum} · ${MAPTYPES[MAP.type].name}\n${b.won ? 'Las 40 rondas 🏆' : `Llegué a la ronda ${b.completed + 1}`} · ${d.attempts} ${d.attempts === 1 ? 'intento' : 'intentos'}\n${b.blocks}` + (withLink ? '\n' + GAME_URL : '');
 }
+// En el celular se usa el menú de compartir del teléfono (WhatsApp, etc.); en la compu, copiar
+const canShare = () => !!navigator.share && matchMedia('(pointer: coarse)').matches;
 function untilMidnight() {
   const n = new Date(), m = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1), s = Math.max(0, Math.floor((m - n) / 1000));
   return `${pad(Math.floor(s / 3600))}:${pad(Math.floor(s % 3600 / 60))}:${pad(s % 60)}`;
@@ -3343,7 +3359,7 @@ function showOver() {
   const sub = G.won ? `Terminaste con ${G.lives} vidas.` : (better(b, cur) ? `Tu mejor en este mapa sigue siendo ${reachedLabel(b).toLowerCase()}.` : 'Es tu mejor resultado en este mapa.');
   el.innerHTML = `<div class="over-card"><h2>${title}</h2><p>${sub}</p><div class="share" id="shareBox"></div>
     <div class="rank-box" id="overRank"></div>
-    <div class="over-btns"><button class="btn yellow" id="copyBtn">Copiar resultado</button><button class="btn green" id="againBtn">Jugar de nuevo</button></div>
+    <div class="over-btns"><button class="btn yellow" id="copyBtn">${canShare() ? 'Compartir' : 'Copiar resultado'}</button><button class="btn green" id="againBtn">Jugar de nuevo</button></div>
     <button class="btn small" id="overMenuBtn">Volver al menú</button>
     <p>${dateKey === TODAY ? `Mapa nuevo en <b id="cd">${untilMidnight()}</b>` : `Este es el mapa del ${labelOf(dateKey)}.`}</p></div>`;
   $('shareBox').textContent = shareText();
@@ -3351,9 +3367,12 @@ function showOver() {
   renderOverRank();
   clearInterval(cdTimer); cdTimer = setInterval(() => { const c = $('cd'); if (c) c.textContent = untilMidnight(); }, 1000);
   $('copyBtn').addEventListener('click', ev => {
-    const btn = ev.currentTarget, txt = shareText();
-    const fallback = () => { const r = document.createRange(); r.selectNodeContents($('shareBox')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); btn.textContent = 'Copialo con Ctrl+C'; };
-    try { navigator.clipboard.writeText(txt).then(() => { btn.textContent = '¡Copiado!'; setTimeout(() => { btn.textContent = 'Copiar resultado'; }, 1600); }, fallback); } catch (e) { fallback(); }
+    const btn = ev.currentTarget, txt = shareText(true), label = btn.textContent;
+    const fallback = () => { const r = document.createRange(); r.selectNodeContents($('shareBox')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); btn.textContent = canShare() ? 'Copialo y pegalo' : 'Copialo con Ctrl+C'; };
+    const copy = () => { try { navigator.clipboard.writeText(txt).then(() => { btn.textContent = '¡Copiado!'; setTimeout(() => { btn.textContent = label; }, 1600); }, fallback); } catch (e) { fallback(); } };
+    // Si el navegador no deja compartir (por ejemplo, dentro de otra página), se copia
+    if (canShare()) { try { navigator.share({ text: txt }).catch(e => { if (!e || e.name !== 'AbortError') copy(); }); } catch (e) { copy(); } return; }
+    copy();
   });
   $('againBtn').addEventListener('click', restart);
   $('overMenuBtn').addEventListener('click', showMenu);
@@ -3901,7 +3920,7 @@ requestAnimationFrame(frame);
 initOnline();
 
 // Para pruebas automáticas
-window.__gel = { saveRun, loadRun, resumeRun, clearRun, get G() { return G; }, get MAP() { return MAP; }, get ROUNDS() { return ROUNDS; }, TW, GEL, get MOD() { return MOD; }, step, startRound, placeTower, buyMode, buyPot, placeError, newGame, loadDay, price, MAPTYPES, UPG, get ALLOWED() { return ALLOWED; }, play, showMenu, draw, iconCanvas, losClear: (x0, y0, x1, y1) => !losBlocked(MAP.blk, x0, y0, x1, y1), onHill, pickTech, techOffer, get BIO() { return BIO; }, restatAll, shopKeys, select, showMenu, closeMenu, onGameOver, get hoverPrev() { return hoverPrev; } };
+window.__gel = { drawGel, saveRun, loadRun, resumeRun, clearRun, get G() { return G; }, get MAP() { return MAP; }, get ROUNDS() { return ROUNDS; }, TW, GEL, get MOD() { return MOD; }, step, startRound, placeTower, buyMode, buyPot, placeError, newGame, loadDay, price, MAPTYPES, UPG, get ALLOWED() { return ALLOWED; }, play, showMenu, draw, iconCanvas, losClear: (x0, y0, x1, y1) => !losBlocked(MAP.blk, x0, y0, x1, y1), onHill, pickTech, techOffer, get BIO() { return BIO; }, restatAll, shopKeys, select, showMenu, closeMenu, onGameOver, get hoverPrev() { return hoverPrev; } };
 })();
 </script>
 
