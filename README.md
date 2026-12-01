@@ -27,6 +27,15 @@ Los mapas de antes de esa fecha se generan igual que siempre, así sus rankings 
 - **Tecnologías:** antes de la ronda 1 y después de las rondas 10, 20 y 30 se elige una mejora para toda la partida.
 - **Reglas nuevas:** Inflación, Bandada, Hospital y descuentos para las torres nuevas.
 
+## Novedades desde el 2/12/2026
+
+Los mapas de antes se siguen generando igual. Desde el 2/12:
+
+- **Ambientes nuevos:** Otoño (muchos más árboles, pero talarlos cuesta la mitad) y Pantano (las gelatinas van 8% más lentas, pero construir cuesta 8% más). Los ambientes rotan cada 9 días y los mapas cada 10, así la combinación cambia todo el tiempo.
+- **12 tecnologías más (24 en total):** Cazarrecompensas, Munición doble, Filo, Cable de cobre, Bala pesada, Abono, Reciclaje, Muralla, Premio mayor, y tres con contra: Radar, Apuesta y Torres pesadas.
+- **Reglas nuevas:** Día de pago, Sin devoluciones, Gigantes, Laboratorio (4 opciones de tecnología), Genios (una tecnología extra en la ronda 5), Leñadores y Turbo.
+- **Eventos nuevos:** Cosecha, Turbo y Doble o nada. Los eventos salen un poco más seguido.
+
 ## Notas
 
 - El progreso y las estadísticas se guardan en el navegador.

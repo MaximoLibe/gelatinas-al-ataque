@@ -103,7 +103,7 @@ button.pill { color: var(--ink); cursor: pointer; font-weight: 400; line-height:
 .next .chip.ev { background: #ffe9a8; font-weight: 900; padding-left: 8px; }
 .tech-dlg { width: min(640px, calc(100vw - 28px)); }
 .tech-dlg p { margin: 0 0 10px; color: var(--ink-soft); }
-.tech-opts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.tech-opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
 .tech-opt { display: flex; flex-direction: column; gap: 4px; text-align: left; background: #fff; border: 2.5px solid var(--ink); border-radius: 14px; box-shadow: 0 3px 0 var(--ink); padding: 10px; font: inherit; color: var(--ink); cursor: pointer; }
 .tech-opt b { font-family: var(--display); font-weight: 400; font-size: 18px; letter-spacing: .02em; color: #6d3fd6; }
 .tech-opt span { font-size: 13px; line-height: 1.3; }
@@ -208,6 +208,7 @@ dialog ul { padding-left: 18px; display: flex; flex-direction: column; gap: 6px;
 .beast b { display: block; font-family: var(--display); font-weight: 400; font-size: 15px; letter-spacing: .02em; }
 .beast span { font-size: 12px; color: var(--ink-soft); line-height: 1.25; display: block; }
 .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; text-align: center; margin: 6px 0 12px; }
+.nosell { font-size: 12.5px; font-weight: 800; color: var(--ink-soft); align-self: center; }
 /* Resumen de la partida y logros */
 .sum { display: flex; flex-direction: column; gap: 5px; font-size: 13.5px; }
 .sum-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; background: #fff; border: 2px solid var(--ink); border-radius: 12px; padding: 6px 4px; }
@@ -569,9 +570,9 @@ dialog ul { padding-left: 18px; display: flex; flex-direction: column; gap: 6px;
     <li><strong>Agua:</strong> el Barco solo va en el agua. Las demás torres no.</li>
     <li><strong>Torres del día:</strong> en cada mapa hay solo algunas torres (5 de 9 desde el 19/11). Tenés que armar la defensa con lo que hay.</li>
     <li><strong>Torres nuevas:</strong> el <strong>Rayo</strong> salta de gelatina en gelatina; el <strong>Faro</strong> no ataca, pero mejora a las torres de alrededor (y de noche les da luz); la <strong>Granja</strong> da plata al terminar cada ronda.</li>
-    <li><strong>Ambientes:</strong> pradera, desierto (tormentas de arena), nieve (van más rápido, pero el hielo dura más), volcán (lava y erupciones) y noche (se ve menos sin un Faro).</li>
-    <li><strong>Eventos:</strong> algunas rondas traen un caso especial, como Fiebre del oro o Lluvia de meteoros. Se avisa en "Próxima ronda".</li>
-    <li><strong>Tecnologías:</strong> antes de la ronda 1 y después de las rondas 10, 20 y 30 elegís una mejora para toda la partida.</li>
+    <li><strong>Ambientes:</strong> pradera, desierto (tormentas de arena), nieve (van más rápido, pero el hielo dura más), volcán (lava y erupciones), noche (se ve menos sin un Faro), otoño (muchos árboles, pero talarlos cuesta la mitad) y pantano (van más lentas, pero construir cuesta más).</li>
+    <li><strong>Eventos:</strong> algunas rondas traen un caso especial, como Fiebre del oro, Lluvia de meteoros, Turbo o Doble o nada. Se avisa en "Próxima ronda".</li>
+    <li><strong>Tecnologías:</strong> antes de la ronda 1 y después de las rondas 10, 20 y 30 elegís una mejora para toda la partida. Hay 24 y cada partida te ofrece algunas; ojo, que algunas tienen contra.</li>
     <li>Tocá una torre para <strong>mejorarla</strong>. Elegís un <strong>modo de ataque</strong> entre tres (cambia cómo ataca, y tiene 3 niveles) y un <strong>potenciador</strong> entre tres (2 niveles). Una vez elegidos no se cambian.</li>
     <li><strong>Vender:</strong> lo que compraste en la pausa (antes de empezar la ronda) se devuelve entero. Una vez que arranca la ronda, se devuelve el 70%.</li>
     <li>Tocá un árbol para <strong>talarlo</strong>.</li>
@@ -644,6 +645,9 @@ const TODAY = keyOf(new Date());
 // Los días anteriores se generan exactamente igual que antes (para que sus rankings sigan valiendo).
 const V2_FROM = '2026-11-19';
 const isV2 = k => k >= V2_FROM;
+// Desde este día: más tecnologías, reglas, eventos y dos ambientes nuevos (los días anteriores no cambian)
+const V3_FROM = '2026-12-02';
+const isV3 = k => k >= V3_FROM;
 
 // ---------- Gelatinas ----------
 const GEL = {
@@ -697,19 +701,33 @@ const MODS_V2 = MODS.concat([
   { name: 'Tormenta eléctrica', desc: 'el Rayo y sus mejoras cuestan 25% menos.', discount: { rayo: 0.75 } },
   { name: 'Luces largas', desc: 'el Faro y sus mejoras cuestan 25% menos.', discount: { faro: 0.75 } }
 ]);
+const MODS_V3 = MODS_V2.concat([
+  { name: 'Día de pago', desc: 'ganás $40 extra al terminar cada ronda, pero empezás con $150 menos.', income: 40, money: -150 },
+  { name: 'Sin devoluciones', desc: 'no se puede vender, pero empezás con $300 extra.', noSell: true, money: 300 },
+  { name: 'Gigantes', desc: 'las Mamá gelatina y los Caramelos llegan 4 rondas antes.', bigEarly: 4 },
+  { name: 'Laboratorio', desc: 'cada vez que elegís tecnología tenés 4 opciones en vez de 3.', techChoices: 4 },
+  { name: 'Genios', desc: 'elegís una tecnología extra después de la ronda 5.', techExtra: 5 },
+  { name: 'Leñadores', desc: 'talar árboles es gratis.', freeTrees: true },
+  { name: 'Turbo', desc: 'todas van 8% más rápido, pero cada capa da 25% más plata.', speed: 1.08, gainMul: 1.25 }
+]);
 // Ambientes: cambian el fondo y traen una condición propia
 const BIOMES = {
   pradera: { name: 'Pradera verde', desc: '', ground: '#80d25b', patch: ['rgba(98,186,70,.35)', 'rgba(160,225,110,.35)'], tuft: '#5fae3f', dots: ['#fff6a8', '#ffffff'], edge: '#c59a5a', road: '#f2d69c', mid: '#f8e5ba', grit: 'rgba(160,120,70,.45)', tree: 'round', hill: ['#7d6a55', '#c4ad86', '#d8c39b'] },
   desierto: { name: 'Desierto', desc: 'Cada tanto se levanta una tormenta de arena y las torres ven 25% menos.', ground: '#eccb85', patch: ['rgba(214,170,90,.35)', 'rgba(255,232,170,.45)'], tuft: '#c79a52', dots: ['#d9824f', '#fff3d6'], edge: '#a8743e', road: '#d9a868', mid: '#e3b97c', grit: 'rgba(120,80,40,.4)', tree: 'cactus', hill: ['#a8743e', '#dcae6c', '#ecc68a'], sand: true },
   nieve: { name: 'Nieve', desc: 'El hielo las hace 5% más rápidas, pero lo congelado dura 30% más.', ground: '#e9f3fa', patch: ['rgba(190,215,235,.45)', 'rgba(255,255,255,.7)'], tuft: '#b3cadb', dots: ['#cfe6f5', '#ffffff'], edge: '#8fa9bd', road: '#c6d8e5', mid: '#d9e7f0', grit: 'rgba(90,120,150,.35)', tree: 'pine', hill: ['#8aa0b4', '#dfe9f1', '#ffffff'], speed: 1.05, freezeMul: 1.3 },
   volcan: { name: 'Volcán', desc: 'Hay lagos de lava donde no se construye y cada tanto una erupción revienta capas.', ground: '#5d4b47', patch: ['rgba(35,25,25,.35)', 'rgba(130,95,80,.35)'], tuft: '#3d302e', dots: ['#ff7a1a', '#ffb02e'], edge: '#2b2222', road: '#8a7468', mid: '#9c867a', grit: 'rgba(30,20,20,.45)', tree: 'dead', hill: ['#2f2626', '#6b5a55', '#7f6c66'], erupt: true },
-  noche: { name: 'Noche', desc: 'Las torres ven 15% menos, salvo cerca de un Faro o arriba de una colina.', ground: '#3f7a4c', patch: ['rgba(20,60,40,.35)', 'rgba(90,150,100,.25)'], tuft: '#2d5e3a', dots: ['#fff6a8', '#cfe7ff'], edge: '#6e5638', road: '#a98f66', mid: '#b59c74', grit: 'rgba(60,40,20,.45)', tree: 'round', hill: ['#5a4b3e', '#8f7c62', '#a08b70'], night: true }
+  noche: { name: 'Noche', desc: 'Las torres ven 15% menos, salvo cerca de un Faro o arriba de una colina.', ground: '#3f7a4c', patch: ['rgba(20,60,40,.35)', 'rgba(90,150,100,.25)'], tuft: '#2d5e3a', dots: ['#fff6a8', '#cfe7ff'], edge: '#6e5638', road: '#a98f66', mid: '#b59c74', grit: 'rgba(60,40,20,.45)', tree: 'round', hill: ['#5a4b3e', '#8f7c62', '#a08b70'], night: true },
+  // Nuevos (desde el 2/12)
+  otono: { name: 'Otoño', desc: 'Hay muchos más árboles, pero talarlos cuesta la mitad.', ground: '#c9b45e', patch: ['rgba(214,128,50,.35)', 'rgba(240,200,110,.4)'], tuft: '#a98a3c', dots: ['#e0662a', '#f5c04a'], edge: '#9a6b3a', road: '#e6c88e', mid: '#f0d9a8', grit: 'rgba(130,90,50,.45)', tree: 'round', leaf: ['#b8501c', '#dc7a28', '#f3b145'], hill: ['#8a6a45', '#c9a66e', '#dcbd85'], moreTrees: 5, halfTrees: true },
+  pantano: { name: 'Pantano', desc: 'En el barro van 8% más lentas, pero construir cuesta 8% más.', ground: '#6f8f55', patch: ['rgba(60,85,45,.4)', 'rgba(120,140,80,.35)'], tuft: '#4f6b3b', dots: ['#b9d27a', '#d7e8a0'], edge: '#5a4a32', road: '#8f7b55', mid: '#a08b63', grit: 'rgba(50,40,25,.5)', tree: 'round', leaf: ['#2f5a35', '#3f7344', '#5c8f55'], hill: ['#4f4636', '#7d7055', '#8f8266'], speed: 0.92, costMul: 1.08 }
 };
 // Rotan cada 7 días (y los mapas cada 10), así se combinan distinto durante 70 días
 const BIO_CYCLE = ['nieve', 'volcan', 'pradera', 'desierto', 'noche', 'pradera', 'noche'];
+// Desde el 2/12: ciclo de 9 días (los mapas son de 10), así cada mapa va cambiando de ambiente
+const BIO_CYCLE_V3 = ['otono', 'nieve', 'pradera', 'pantano', 'volcan', 'desierto', 'noche', 'otono', 'noche'];
 function genBiome(key, type) {
   if (!isV2(key)) return 'pradera';
-  const b = BIO_CYCLE[((numOf(key) - numOf(V2_FROM)) % 7 + 7) % 7];
+  const b = isV3(key) ? BIO_CYCLE_V3[((numOf(key) - numOf(V3_FROM)) % 9 + 9) % 9] : BIO_CYCLE[((numOf(key) - numOf(V2_FROM)) % 7 + 7) % 7];
   if (type === 'islas' && b !== 'noche') return 'pradera';
   return b;
 }
@@ -720,9 +738,14 @@ const EVENTS = {
   niebla: { name: 'Niebla espesa', desc: 'muchas vienen camufladas.' },
   burbujas: { name: 'Lluvia de burbujas', desc: 'todas traen escudo.' },
   viento: { name: 'Viento en contra', desc: 'vienen más, pero 15% más lentas.' },
-  meteoros: { name: 'Lluvia de meteoros', desc: 'caen bolas de fuego que revientan capas.' }
+  meteoros: { name: 'Lluvia de meteoros', desc: 'caen bolas de fuego que revientan capas.' },
+  // Nuevos (desde el 2/12)
+  cosecha: { name: 'Cosecha', desc: 'al terminar la ronda ganás $150 extra.' },
+  turbo: { name: 'Turbo', desc: 'van 20% más rápido, pero cada capa da el doble de plata.' },
+  doble: { name: 'Doble o nada', desc: 'si no se escapa ninguna, el premio de la ronda es el triple.' }
 };
-const EV_KEYS = Object.keys(EVENTS);
+const EV_KEYS = ['oro', 'estampida', 'niebla', 'burbujas', 'viento', 'meteoros'];
+const EV_KEYS_V3 = EV_KEYS.concat(['cosecha', 'turbo', 'doble']);
 // Tecnologías: antes de la ronda 1 y después de las rondas 10, 20 y 30 elegís una de tres
 const TECHS = {
   mira: { n: 'Mira telescópica', d: 'Todas las torres +10% de alcance.' },
@@ -736,9 +759,26 @@ const TECHS = {
   interes: { n: 'Interés', d: 'Al terminar cada ronda ganás 4% de tu plata (hasta $80).' },
   vidas: { n: 'Curitas', d: '+30 vidas ahora.' },
   plomo: { n: 'Botas de plomo', d: 'Todas las gelatinas van 6% más lentas.' },
-  renta: { n: 'Sueldo', d: '+$30 al terminar cada ronda.' }
+  renta: { n: 'Sueldo', d: '+$30 al terminar cada ronda.' },
+  // Nuevas (desde el 2/12). Algunas tienen contra.
+  cazador: { n: 'Cazarrecompensas', d: 'Las gelatinas grandes (Mamá, Caramelo y Gelatón) dan el triple de plata.' },
+  municion: { n: 'Munición doble', d: 'La Honda y el Barco tiran una piedra más por disparo.', need: ['honda', 'barco'] },
+  filo: { n: 'Filo', d: 'Lo que tiran la Honda, el Erizo y el Barco atraviesa una gelatina más.', need: ['honda', 'erizo', 'barco'] },
+  cobre: { n: 'Cable de cobre', d: 'El Rayo salta a 2 gelatinas más.', need: ['rayo'] },
+  calibre: { n: 'Bala pesada', d: 'El Francotirador pega 1 más.', need: ['vigia'] },
+  abono: { n: 'Abono', d: 'Las granjas dan 30% más plata.', need: ['granja'] },
+  reciclaje: { n: 'Reciclaje', d: 'Al vender te devuelven 90% en vez de 70%.' },
+  muralla: { n: 'Muralla', d: 'Las gelatinas que se escapan te sacan 25% menos vidas.' },
+  premio: { n: 'Premio mayor', d: 'El premio por ronda perfecta es el doble.' },
+  radar: { n: 'Radar', d: 'Todas las torres ven camufladas, pero atacan 10% más lento.' },
+  apuesta: { n: 'Apuesta', d: 'Cada capa da 30% más plata, pero todo cuesta 10% más.' },
+  pesadas: { n: 'Torres pesadas', d: 'Las torres que pegan, pegan 1 más, pero atacan 25% más lento.' }
 };
+// Las tecnologías que se ofrecen en cada versión (el orden importa: de él sale qué te toca cada día)
+const TECH_IDS_V2 = ['mira', 'engranajes', 'polvora', 'acero', 'lentes', 'hielo', 'ofertas', 'ahorro', 'interes', 'vidas', 'plomo', 'renta'];
+const TECH_IDS_V3 = Object.keys(TECHS);
 const TECH_AFTER = [10, 20, 30];
+const techRounds = () => MOD && MOD.techExtra ? [MOD.techExtra].concat(TECH_AFTER) : TECH_AFTER;
 const cofreAmount = () => 200 + 30 * G.round;
 const MAPTYPES = {
   pradera: { name: 'Camino largo', desc: 'un camino largo, sin trucos.' },
@@ -1143,7 +1183,7 @@ function genMap(key, bio) {
     if (clash(o.x, o.y, o.r)) continue;
     m.rocks.push(o);
   }
-  const nT = m.lands ? 5 : 7 + Math.floor(rng() * 5); let guard = 0;
+  const nT = (m.lands ? 5 : 7 + Math.floor(rng() * 5)) + ((BIOMES[bio] && BIOMES[bio].moreTrees) || 0); let guard = 0;
   while (m.trees.length < nT && guard++ < 500) {
     const t = { x: 15 + rng() * (LW - 30), y: 15 + rng() * (LH - 30), r: 15 + rng() * 9, cut: false };
     if (dPath(t.x, t.y) < PATH_W / 2 + t.r + 6) continue;
@@ -1205,7 +1245,7 @@ function towerBlockers(tw) {
 // ---------- Rondas ----------
 function genRounds(key, MOD) {
   const rng = mulberry32(hashStr('gel-rounds:' + key));
-  const U = { 1: 1, 2: 3, 3: 6, 4: 9, S: 11, 5: 13, X: 14, B: 15, L: 18, A: 21 - (MOD.armorEarly || 0), M: 24, C: 27 };
+  const U = { 1: 1, 2: 3, 3: 6, 4: 9, S: 11, 5: 13, X: 14, B: 15, L: 18, A: 21 - (MOD.armorEarly || 0), M: 24 - (MOD.bigEarly || 0), C: 27 - (MOD.bigEarly || 0) };
   const v2 = isV2(key);
   if (v2) { U.K = 18 - (MOD.healEarly || 0); U.V = 21 - (MOD.flyEarly || 0); U.R = 25; }
   const camoStart = 12 + Math.floor(rng() * 3) - (MOD.camoEarly || 0);
@@ -1251,8 +1291,9 @@ function genRounds(key, MOD) {
       t += count * g.spacing * (0.5 + rng() * 0.5) + 0.4;
       budget -= count * rbe;
     }
-    if (v2 && n >= 6 && !BOSS[n] && rng() < 0.2) {
-      const ev = EV_KEYS[Math.floor(rng() * EV_KEYS.length)];
+    const v3 = isV3(key), evKeys = v3 ? EV_KEYS_V3 : EV_KEYS;
+    if (v2 && n >= 6 && !BOSS[n] && rng() < (v3 ? 0.25 : 0.2)) {
+      const ev = evKeys[Math.floor(rng() * evKeys.length)];
       groups.ev = ev;
       for (const g of groups) {
         if (ev === 'estampida') { g.spacing *= 0.55; g.start *= 0.6; }
@@ -1269,10 +1310,10 @@ function genRounds(key, MOD) {
 // ---------- Día actual ----------
 let dateKey, dayNum, MOD, MAP, ROUNDS, ALLOWED, BIO = BIOMES.pradera, V2 = false, modSpeed = 1;
 const hasTech = id => !!(G && G.tech && G.tech.has(id));
-const price = (key, c) => Math.round(c * ((MOD.discount && MOD.discount[key]) || 1) * (MOD.inflation || 1) * (hasTech('ofertas') ? 0.9 : 1) / 5) * 5;
+const price = (key, c) => Math.round(c * ((MOD.discount && MOD.discount[key]) || 1) * (MOD.inflation || 1) * (BIO.costMul || 1) * (hasTech('ofertas') ? 0.9 : 1) * (hasTech('apuesta') ? 1.1 : 1) / 5) * 5;
 function setDay(key) {
   dateKey = key; dayNum = numOf(key); V2 = isV2(key);
-  const list = V2 ? MODS_V2 : MODS;
+  const list = isV3(key) ? MODS_V3 : V2 ? MODS_V2 : MODS;
   MOD = list[hashStr('gel-mod:' + key) % list.length]; modSpeed = MOD.speed || 1;
   const bio = genBiome(key, genTypeOf(key)); BIO = BIOMES[bio];
   MAP = genMap(key, bio); ROUNDS = genRounds(key, MOD); ALLOWED = genAllowed(key, MAP, MOD, bio);
@@ -1417,6 +1458,7 @@ function speedOf(e) {
   if (e.frozen > 0) return 0;
   let s = BASE * GEL[e.t].speed * modSpeed * zoneMult(e.pi, e.d) * (BIO.speed || 1);
   if (G.ev === 'viento') s *= 0.85;
+  if (G.ev === 'turbo') s *= 1.2;
   if (hasTech('plomo')) s *= 0.94;
   if (e.slow > 0) s *= e.slowF || 0.5;
   if (e.bossSlow > 0) s *= 0.6;
@@ -1509,7 +1551,8 @@ function damage(e, dmg, src) {
     if (e.hp > 0) return true;
     if (T.boss) { G.shake = 14; G.slowmo = 0.9; sfx.boom(); sfx.win(); showBanner('¡Gelatón reventado!', 'boss'); confetti(e.x, e.y, 70); }
   } else dmg -= 1;
-  const gain = (T.boss ? 60 : (T.hp ? 6 : 1)) * (G.round <= 20 ? 1 : G.round <= 30 ? 0.6 : 0.4) * (G.ev === 'oro' ? 2 : 1);
+  const gain = (T.boss ? 60 : (T.hp ? 6 : 1)) * (G.round <= 20 ? 1 : G.round <= 30 ? 0.6 : 0.4) * (G.ev === 'oro' || G.ev === 'turbo' ? 2 : 1)
+    * (MOD.gainMul || 1) * (hasTech('apuesta') ? 1.3 : 1) * ((T.hp || T.boss) && hasTech('cazador') ? 3 : 1);
   e.alive = false; G.money += gain; G.pops++; G.earned += gain;
   if (T.boss && !G.demo) { G.bosses++; achUnlock('gigante'); }
   if (src.tower) src.tower.pops++;
@@ -1860,7 +1903,7 @@ function step() {
       e.alive = false;
       if (G.demo) continue;
       G.roundLeaked = true;
-      const lost = leakCost(e);
+      const lost = hasTech('muralla') ? Math.max(1, Math.round(leakCost(e) * 0.75)) : leakCost(e);
       G.lives = Math.max(0, G.lives - lost); G.lostR[G.round - 1] = (G.lostR[G.round - 1] || 0) + lost;
       sfx.leak(); hurtFx(e, lost);
       if (G.lives <= 0 && !G.over) { G.over = true; onGameOver(); }
@@ -1950,10 +1993,12 @@ function endRound() {
   G.inRound = false;
   G.leaks[G.round - 1] = G.roundLeaked;
   let bonus = 100 + G.round;
+  const ev = G.ev;
   if (!G.roundLeaked) {
     G.perfect++; G.bestPerfect = Math.max(G.bestPerfect, G.perfect);
-    const extra = 10 + G.round + Math.min(G.perfect, 5) * 3;
+    const extra = (10 + G.round + Math.min(G.perfect, 5) * 3) * (hasTech('premio') ? 2 : 1);
     bonus += extra;
+    if (ev === 'doble') { bonus *= 3; showBanner('¡Doble o nada: premio triple!', 'new'); }
     showBanner(G.perfect >= 2 ? `¡Perfecta ×${G.perfect}!` : '¡Ronda perfecta!', 'new');
     sfx.perfect();
     for (let i = 0; i < 4; i++) confetti(LW * (0.15 + i * 0.23), LH + 10, 14);
@@ -1973,13 +2018,15 @@ function endRound() {
     floatText(tw.x, tw.y - 22, `+$${amt}`, '#ffd43b', 20); burst(tw.x, tw.y, '#ffd43b', 6, 120, 3, 'star');
   }
   if (hasTech('renta')) extra += 30;
+  if (MOD.income) extra += MOD.income;
+  if (ev === 'cosecha') extra += 150;
   if (hasTech('interes')) extra += Math.min(80, Math.round(G.money * 0.04));
   if (extra) { G.money += extra; G.earned += extra; sfx.coin(); }
   bump('moneyPill');
   G.round++;
   achCheckRound();
   if (G.round > MAXR) { G.round = MAXR; G.won = true; G.over = true; onGameOver(); return; }
-  if (V2 && TECH_AFTER.includes(G.round - 1)) { G.techWait = true; setTimeout(() => { if (G.techWait && !G.over && !MENU) openTech(); }, 900); }
+  if (V2 && techRounds().includes(G.round - 1)) { G.techWait = true; setTimeout(() => { if (G.techWait && !G.over && !MENU) openTech(); }, 900); }
   saveRun();
   renderControls();
   if (autoStart) setTimeout(() => { if (autoStart && !G.inRound && !G.over && !G.techWait) startRound(); }, 700);
@@ -1988,9 +2035,9 @@ function endRound() {
 // ---------- Tecnologías ----------
 function techOffer() {
   const rng = mulberry32(hashStr('gel-tech:' + dateKey + ':' + G.techN));
-  const pool = Object.keys(TECHS).filter(id => !G.tech.has(id) && (!TECHS[id].need || TECHS[id].need.some(k => ALLOWED.has(k))));
+  const pool = (isV3(dateKey) ? TECH_IDS_V3 : TECH_IDS_V2).filter(id => !G.tech.has(id) && (!TECHS[id].need || TECHS[id].need.some(k => ALLOWED.has(k))));
   for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
-  return pool.slice(0, 3);
+  return pool.slice(0, MOD.techChoices || 3);
 }
 function techDesc(id) { return id === 'ahorro' ? `Ganás $${cofreAmount()} al instante.` : TECHS[id].d; }
 function pickTech(id) {
@@ -2092,6 +2139,13 @@ function computeStats(tw) {
     if (T.has('acero') && (k === 'honda' || k === 'erizo' || k === 'barco')) s.armor = true;
     if (T.has('lentes') && (k === 'honda' || k === 'barco' || k === 'rayo')) s.camo = true;
     if (T.has('hielo') && k === 'escarcha') chill(s);
+    if (T.has('municion') && (k === 'honda' || k === 'barco')) { s.count = (s.count || 1) + 1; s.spread = Math.max(s.spread || 0, 0.12); }
+    if (T.has('filo') && (k === 'honda' || k === 'erizo' || k === 'barco')) s.pierce = (s.pierce || 1) + 1;
+    if (T.has('cobre') && k === 'rayo') s.jumps += 2;
+    if (T.has('calibre') && k === 'vigia') s.dmg += 1;
+    if (T.has('abono') && k === 'granja') s.incomeMul = (s.incomeMul || 1) * 1.3;
+    if (T.has('radar') && k !== 'granja') { s.camo = true; s.rate *= 1.1; }
+    if (T.has('pesadas') && s.dmg > 0 && k !== 'granja') { s.dmg += 1; s.rate *= 1.25; }
   }
   if (tw.high) { s.dmg += 1; s.range = Infinity; }
   // Ayuda de los faros cercanos (se toma la mejor de cada cosa)
@@ -2134,8 +2188,8 @@ function buyPot(tw, idx) {
   return true;
 }
 // Lo gastado en la pausa (antes de empezar la ronda) se devuelve entero; lo demás, al 70%
-const sellValue = tw => { const f = Math.min(tw.fresh || 0, tw.spent); return Math.floor(f + (tw.spent - f) * 0.7); };
-const treeCost = t => Math.round((40 + t.r * 4) / 5) * 5;
+const sellValue = tw => { const f = Math.min(tw.fresh || 0, tw.spent); return Math.floor(f + (tw.spent - f) * (hasTech('reciclaje') ? 0.9 : 0.7)); };
+const treeCost = t => MOD.freeTrees ? 0 : Math.round((40 + t.r * 4) * (BIO.halfTrees ? 0.5 : 1) / 5) * 5;
 
 // ---------- Dibujo ----------
 const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
@@ -2247,10 +2301,11 @@ function drawTree(g, t) {
     g.fillStyle = '#5a4a46'; g.beginPath(); g.arc(t.x - t.r * 0.25, t.y - t.r * 0.3, t.r * 0.3, 0, Math.PI * 2); g.fill();
   } else {
     const night = !!BIO.night;
-    g.fillStyle = night ? '#24603a' : '#2f8a33';
+    const L = BIO.leaf || (night ? ['#24603a', '#2f7444', '#3f8a55'] : ['#2f8a33', '#45a843', '#67c45a']);
+    g.fillStyle = L[0];
     g.beginPath(); g.arc(t.x, t.y, t.r, 0, Math.PI * 2); g.fill(); g.stroke();
-    g.fillStyle = night ? '#2f7444' : '#45a843'; g.beginPath(); g.arc(t.x - t.r * 0.18, t.y - t.r * 0.2, t.r * 0.72, 0, Math.PI * 2); g.fill();
-    g.fillStyle = night ? '#3f8a55' : '#67c45a'; g.beginPath(); g.arc(t.x - t.r * 0.35, t.y - t.r * 0.38, t.r * 0.32, 0, Math.PI * 2); g.fill();
+    g.fillStyle = L[1]; g.beginPath(); g.arc(t.x - t.r * 0.18, t.y - t.r * 0.2, t.r * 0.72, 0, Math.PI * 2); g.fill();
+    g.fillStyle = L[2]; g.beginPath(); g.arc(t.x - t.r * 0.35, t.y - t.r * 0.38, t.r * 0.32, 0, Math.PI * 2); g.fill();
   }
 }
 function drawHill(g, h) {
@@ -3184,7 +3239,7 @@ function renderInfo() {
     const c = treeCost(selTree);
     el.hidden = false; placeInfo(selTree.x); el.classList.add('short');
     el.innerHTML = `<div class="info-head"><div class="grow"><h3>Árbol</h3><small>Tapa lugar y la visión de las torres</small></div><button class="btn small x" id="infoClose" aria-label="Cerrar">✕</button></div>
-      <div class="info-row"><button class="btn small green" id="cutBtn" data-cost="${c}">Talar por $${c}</button></div>`;
+      <div class="info-row"><button class="btn small green" id="cutBtn" data-cost="${c}">${c ? `Talar por $${c}` : 'Talar gratis'}</button></div>`;
     $('infoClose').onclick = () => select(null);
     $('cutBtn').onclick = () => {
       if (G.money < c) { toast('No te alcanza la plata'); return; }
@@ -3225,7 +3280,7 @@ function renderInfo() {
   h += `<div class="info-row">`;
   if (['proj', 'bomb', 'hitscan', 'chain'].includes(tw.s.kind)) h += `<button class="btn small" id="tgtBtn">Apunta a ${TARGETS[tw.target]}</button>`;
   const sv = sellValue(tw), full = sv >= tw.spent && tw.spent > 0;
-  h += `<button class="btn small red" id="sellBtn" title="${full ? 'Comprada en esta pausa: se devuelve todo' : 'Se devuelve el 70% de lo gastado (lo comprado en esta pausa, entero)'}">Vender $${sv}${full ? ' (todo)' : ''}</button></div>`;
+  h += MOD.noSell ? `<span class="nosell">Hoy no se vende</span></div>` : `<button class="btn small red" id="sellBtn" title="${full ? 'Comprada en esta pausa: se devuelve todo' : `Se devuelve el ${hasTech('reciclaje') ? 90 : 70}% de lo gastado (lo comprado en esta pausa, entero)`}">Vender $${sv}${full ? ' (todo)' : ''}</button></div>`;
   hoverPrev = null;
   el.innerHTML = h;
   iconCanvas(el.querySelector('canvas.ic'), tw.key, tw);
@@ -3242,7 +3297,7 @@ function renderInfo() {
     b.addEventListener('pointerleave', () => { hoverPrev = null; const st = $('twStats'); if (st) st.innerHTML = statsHtml(tw, tw.s); });
   });
   const tb = $('tgtBtn'); if (tb) tb.onclick = () => { tw.target = TORDER[(TORDER.indexOf(tw.target) + 1) % 4]; tb.textContent = `Apunta a ${TARGETS[tw.target]}`; };
-  $('sellBtn').onclick = () => { G.sold.push({ key: tw.key, mode: tw.mode, pops: tw.pops, earned: tw.earned || 0 }); G.money += sellValue(tw); G.towers = G.towers.filter(t => t !== tw); if (tw.key === 'faro') restatAll(); toast(`Vendiste ${T.art} ${T.name}`); select(null); };
+  if ($('sellBtn')) $('sellBtn').onclick = () => { G.sold.push({ key: tw.key, mode: tw.mode, pops: tw.pops, earned: tw.earned || 0 }); G.money += sellValue(tw); G.towers = G.towers.filter(t => t !== tw); if (tw.key === 'faro') restatAll(); toast(`Vendiste ${T.art} ${T.name}`); select(null); };
   refreshAfford();
   fitInfo();
 }
