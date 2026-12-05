@@ -3635,20 +3635,30 @@ async function markStart(k) {
   if (!fbOn()) { RK.pendingStart = k; return; }
   RK.pendingStart = null;
   const ts = window.firebase.firestore.FieldValue.serverTimestamp(), name = getNick().slice(0, 16);
-  try { await dayDoc(k).update({ start: ts, name }); }
-  catch (e) {
-    if (e && e.code === 'not-found') {
-      try { await dayDoc(k).set({ name, start: ts, completed: -1, lives: 0, won: false, attempts: 0 }); } catch (e2) {}
-    }
+  // Ojo: actualizar un documento que no existe lo rechazan las reglas (no da "not-found"),
+  // así que primero se mira si ya existe y, si no, se crea.
+  for (let i = 0; i < 3; i++) {
+    try {
+      const snap = await dayDoc(k).get();
+      if (snap.exists) await dayDoc(k).update({ start: ts, name });
+      else await dayDoc(k).set({ name, start: ts, completed: -1, lives: 0, won: false, attempts: 0 });
+      RK.started = k; return;
+    } catch (e) { await new Promise(r => setTimeout(r, 1500 * (i + 1))); }
   }
 }
 async function submitFirebase() {
   const k = dateKey, L = LOCAL.days[k]; if (!L || !L.best) return;
   const ts = window.firebase.firestore.FieldValue.serverTimestamp(), name = getNick().slice(0, 16);
-  const mine = (RK.day[k] || []).find(s => s.id === RK.myId);
+  // Se lee el documento del servidor (no la copia local, que puede no haber llegado todavía)
+  let snap = await dayDoc(k).get();
+  if (!snap.exists) { await markStart(k); snap = await dayDoc(k).get(); } // no se pudo anotar el inicio al empezar
+  const mine = snap.exists ? snap.data() : null;
   const R = mine && mine.completed >= 0 ? mine : null;
   const upd = { name, attempts: Math.max(L.attempts, (mine && mine.attempts) || 0) };
-  if (better(L.best, R)) Object.assign(upd, { completed: L.best.completed, lives: L.best.lives, won: !!L.best.won, at: ts });
+  if (better(L.best, R)) {
+    try { await dayDoc(k).update(Object.assign({}, upd, { completed: L.best.completed, lives: L.best.lives, won: !!L.best.won, at: ts })); return; }
+    catch (e) { try { await dayDoc(k).update(upd); } catch (e2) {} throw e; } // si el resultado no entra, al menos se suman los intentos
+  }
   await dayDoc(k).update(upd);
 }
 function subscribeScores() {
