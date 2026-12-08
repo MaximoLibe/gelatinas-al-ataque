@@ -36,6 +36,10 @@ Los mapas de antes se siguen generando igual. Desde el 2/12:
 - **Reglas nuevas:** Día de pago, Sin devoluciones, Gigantes, Laboratorio (4 opciones de tecnología), Genios (una tecnología extra en la ronda 5), Leñadores y Turbo.
 - **Eventos nuevos:** Cosecha, Turbo y Doble o nada. Los eventos salen un poco más seguido.
 
+## Fiestas
+
+Del 1/12 al 6/1 (según la fecha de la compu) el juego se decora: gorros de Papá Noel en las gelatinas, nieve, adornos en los árboles y luces en el menú. Es solo decoración: no cambia los mapas ni las reglas. Para verlo fuera de fecha se puede agregar `?navidad=1` al link (o `?navidad=0` para sacarlo).
+
 ## Notas
 
 - El progreso y las estadísticas se guardan en el navegador.

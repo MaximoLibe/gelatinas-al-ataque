@@ -453,14 +453,31 @@ dialog ul { padding-left: 18px; display: flex; flex-direction: column; gap: 6px;
 .tuto-hl { outline: 4px solid var(--yellow); outline-offset: 3px; animation: tutoPulse 1.1s ease-in-out infinite; }
 @keyframes tutoPulse { 50% { outline-color: rgba(255,201,51,.25); } }
 @keyframes tutoIn { from { opacity: 0; transform: translateY(6px); } }
+/* Fiestas */
+.xmas-msg { display: none; }
+.xmas .xmas-msg { display: block; margin: -6px 0 0; font-family: var(--display); font-size: 20px; color: #e03b3b; -webkit-text-stroke: 1px var(--ink); paint-order: stroke fill; }
+.xmas .menu-card { padding-top: 30px; }
+.xmas .menu-card::before { content: ''; position: absolute; left: 14px; right: 14px; top: 2px; height: 22px; pointer-events: none;
+  background: radial-gradient(circle at 50% 70%, #ff4d4d 0 4.5px, transparent 5px) 0 0 / 56px 22px,
+              radial-gradient(circle at 50% 70%, #ffd43b 0 4.5px, transparent 5px) 14px 0 / 56px 22px,
+              radial-gradient(circle at 50% 70%, #3fbf5f 0 4.5px, transparent 5px) 28px 0 / 56px 22px,
+              radial-gradient(circle at 50% 70%, #4da3ff 0 4.5px, transparent 5px) 42px 0 / 56px 22px,
+              radial-gradient(ellipse 60% 40% at 50% 0, transparent 0 9px, var(--ink) 9.5px 11px, transparent 11.5px) 0 0 / 14px 22px;
+  animation: xmasBlink 1.6s steps(2) infinite; }
+@keyframes xmasBlink { 50% { filter: brightness(1.35) saturate(1.3); } }
+.hat { display: none; }
+.xmas .hat { display: inline-block; position: relative; width: 0; height: 0; }
+.xmas .hat::before { content: ''; position: absolute; left: -.2em; top: -.98em; width: .8em; height: .66em; transform: rotate(-20deg); pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 50'%3E%3Cg stroke='%2322304a' stroke-width='3' stroke-linejoin='round'%3E%3Cpath d='M6 40 Q16 6 44 8 Q52 14 50 24 L46 40 Z' fill='%23e03b3b'/%3E%3Ccircle cx='50' cy='25' r='6' fill='%23fff'/%3E%3Crect x='2' y='36' width='50' height='11' rx='5.5' fill='%23fff'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation-duration: .01s !important; } }
 </style>
 
 <div class="menu" id="menu">
   <div class="menu-card">
     <button class="btn small menu-x" id="mClose" aria-label="Volver a la partida" title="Volver a la partida" hidden>✕</button>
-    <h1 class="logo big">Gelatinas <span>al Ataque</span></h1>
+    <h1 class="logo big"><i class="hat"></i>Gelatinas <span>al Ataque</span></h1>
     <p class="menu-sub">Un tower defense nuevo cada día</p>
+    <p class="xmas-msg">¡Felices fiestas!</p>
     <div class="menu-day">
       <div class="md-title"><span id="mDay">Desafío #1</span><span class="old-tag" id="mOld" hidden>Mapa viejo</span><span class="new-tag" id="mNew" hidden>Con novedades</span></div>
       <div class="md-row map"><b>Mapa:</b> <span id="mMap"></span></div>
@@ -486,7 +503,7 @@ dialog ul { padding-left: 18px; display: flex; flex-direction: column; gap: 6px;
 
 <div class="app">
   <header>
-    <h1 class="logo">Gelatinas <span>al Ataque</span></h1>
+    <h1 class="logo"><i class="hat"></i>Gelatinas <span>al Ataque</span></h1>
     <div class="day">
       <div class="day-line"><span id="dayLabel">Desafío #1</span><span class="old-tag" id="oldTag" hidden>Mapa viejo</span><button class="linkbtn" id="todayBtn" hidden>Volver a hoy</button></div>
       <div class="chips">
@@ -620,6 +637,15 @@ const LW = 960, LH = 600, PATH_W = 46, TR = 17, DT = 1 / 60, MAXR = 40, BASE = 8
 const NOLOS = new Set(['freeze', 'ring', 'bomb', 'field', 'support', 'farm']);
 // Reloj visual (no se acelera con ×4) e interpolación entre pasos de simulación
 let VT = 0, ALPHA = 1;
+// Fiestas: del 1/12 al 6/1 (según la fecha real de la compu) todo se ve navideño. Es solo decoración: no cambia el mapa ni las reglas.
+// Para probar: ?navidad=1 o ?navidad=0 en el link.
+const XMAS = (() => {
+  const q = new URLSearchParams(location.search).get('navidad');
+  if (q === '1' || q === '0') return q === '1';
+  const n = new Date(), m = n.getMonth(), d = n.getDate();
+  return m === 11 || (m === 0 && d <= 6);
+})();
+document.documentElement.classList.toggle('xmas', XMAS);
 
 // ---------- Azar con semilla ----------
 function hashStr(s) {
@@ -2307,6 +2333,25 @@ function drawTree(g, t) {
     g.fillStyle = L[1]; g.beginPath(); g.arc(t.x - t.r * 0.18, t.y - t.r * 0.2, t.r * 0.72, 0, Math.PI * 2); g.fill();
     g.fillStyle = L[2]; g.beginPath(); g.arc(t.x - t.r * 0.35, t.y - t.r * 0.38, t.r * 0.32, 0, Math.PI * 2); g.fill();
   }
+  if (XMAS && kind !== 'dead') drawTreeXmas(g, t, kind);
+}
+// Adornos de las fiestas (la posición sale de las coordenadas del árbol, no del azar del día)
+function drawTreeXmas(g, t, kind) {
+  const cols = ['#ff4d4d', '#ffd43b', '#4da3ff', '#ff86d6', '#ffffff'];
+  const spots = kind === 'pine' ? [[-0.45, 0.45], [0.4, 0.3], [-0.15, -0.1], [0.25, -0.35], [-0.6, 0.62], [0.62, 0.6]]
+    : kind === 'cactus' ? [[0, -0.4], [0, 0.35]]
+    : [[-0.55, 0.15], [0.5, -0.2], [0.15, 0.55], [-0.1, -0.6], [0.6, 0.45]];
+  g.lineWidth = 1.5; g.strokeStyle = '#22304a';
+  spots.forEach(([sx, sy], i) => {
+    g.fillStyle = cols[(i + Math.round(t.x + t.y)) % cols.length];
+    g.beginPath(); g.arc(t.x + sx * t.r, t.y + sy * t.r, Math.max(2.4, t.r * 0.13), 0, Math.PI * 2); g.fill(); g.stroke();
+  });
+  if (kind === 'pine') { // estrella en la punta
+    const cx = t.x, cy = t.y - t.r * 1.2, R = Math.max(5, t.r * 0.3);
+    g.fillStyle = '#ffd43b'; g.lineWidth = 2; g.beginPath();
+    for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, rr = k % 2 ? R * 0.45 : R; g.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr); }
+    g.closePath(); g.fill(); g.stroke();
+  }
 }
 function drawHill(g, h) {
   const HC = BIO.hill;
@@ -2448,7 +2493,11 @@ function drawWeather(g) {
   } else if (MAP.bio === 'nieve') {
     g.fillStyle = 'rgba(255,255,255,.85)';
     for (let i = 0; i < 46; i++) { const x = (i * 97 + Math.sin(VT + i) * 18 + VT * 12) % LW, y = (i * 53 + VT * (28 + (i % 5) * 6)) % LH; g.beginPath(); g.arc(x, y, 1.6 + (i % 3) * 0.7, 0, Math.PI * 2); g.fill(); }
-  } else if (MAP.bio === 'volcan') {
+  } else if (XMAS && MAP.bio !== 'volcan' && MAP.bio !== 'desierto') {
+    // Nevada suave de las fiestas (más liviana que la del ambiente nieve)
+    for (let i = 0; i < 34; i++) { const x = (i * 113 + Math.sin(VT * 0.8 + i) * 22 + VT * 8) % LW, y = (i * 67 + VT * (20 + (i % 4) * 5)) % LH; g.fillStyle = `rgba(255,255,255,${0.75 + (i % 3) * 0.1})`; g.beginPath(); g.arc(x, y, 1.8 + (i % 3) * 0.7, 0, Math.PI * 2); g.fill(); }
+  }
+  if (MAP.bio === 'volcan') {
     for (let i = 0; i < 22; i++) { const x = (i * 131 + Math.sin(VT * 0.8 + i) * 20) % LW, y = LH - ((i * 71 + VT * (22 + (i % 4) * 8)) % LH), a = 0.4 + 0.4 * Math.sin(VT * 4 + i); g.fillStyle = `rgba(255,${120 + (i % 3) * 40},40,${a})`; g.beginPath(); g.arc(x, y, 1.8, 0, Math.PI * 2); g.fill(); }
   }
   if (G.sand) {
@@ -2801,6 +2850,15 @@ function drawGel(g, e, noUpright) {
     g.fillStyle = '#ffd43b'; g.strokeStyle = '#22304a'; g.lineWidth = 2.5; g.lineJoin = 'round';
     g.beginPath(); g.moveTo(-r * 0.48, -r * 0.8); g.lineTo(-r * 0.56, -r * 1.22); g.lineTo(-r * 0.24, -r * 0.98); g.lineTo(0, -r * 1.32); g.lineTo(r * 0.24, -r * 0.98); g.lineTo(r * 0.56, -r * 1.22); g.lineTo(r * 0.48, -r * 0.8); g.closePath(); g.fill(); g.stroke();
     g.fillStyle = '#ff5a5a'; g.beginPath(); g.arc(0, -r * 0.92, 3.5, 0, Math.PI * 2); g.fill();
+  }
+  if (XMAS && shape !== 'crown' && !T.healer && !T.mother) { // gorro de Papá Noel
+    g.save(); g.translate(r * 0.12, -r * 0.78); g.rotate(0.28 + Math.sin(VT * 5 + e.id) * 0.06);
+    g.fillStyle = '#e03b3b'; g.strokeStyle = '#22304a'; g.lineWidth = 2; g.lineJoin = 'round';
+    g.beginPath(); g.moveTo(-r * 0.55, 0); g.quadraticCurveTo(-r * 0.2, -r * 0.95, r * 0.55, -r * 0.78); g.lineTo(r * 0.5, 0); g.closePath(); g.fill(); g.stroke();
+    g.fillStyle = '#fff';
+    g.beginPath(); g.roundRect(-r * 0.65, -r * 0.12, r * 1.3, r * 0.28, r * 0.14); g.fill(); g.stroke();
+    g.beginPath(); g.arc(r * 0.58, -r * 0.78, Math.max(2.5, r * 0.17), 0, Math.PI * 2); g.fill(); g.stroke();
+    g.restore();
   }
   g.globalAlpha = 1;
   if (e.burnT > 0) {
