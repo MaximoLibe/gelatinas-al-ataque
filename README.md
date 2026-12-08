@@ -38,7 +38,7 @@ Los mapas de antes se siguen generando igual. Desde el 2/12:
 
 ## Fiestas
 
-Del 1/12 al 6/1 (según la fecha de la compu) el juego se decora: gorros de Papá Noel en las gelatinas, nieve, adornos en los árboles y luces en el menú. Es solo decoración: no cambia los mapas ni las reglas. Para verlo fuera de fecha se puede agregar `?navidad=1` al link (o `?navidad=0` para sacarlo).
+Del 1/12 al 6/1 (según la fecha de la compu) el juego se decora: gorros de Papá Noel en las gelatinas, nieve, adornos en los árboles, luces en el menú y logo e ícono de la pestaña navideños. Es solo decoración: no cambia los mapas ni las reglas. Para verlo fuera de fecha se puede agregar `?navidad=1` al link (o `?navidad=0` para sacarlo).
 
 ## Notas
 

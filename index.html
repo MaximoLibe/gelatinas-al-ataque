@@ -465,6 +465,9 @@ dialog ul { padding-left: 18px; display: flex; flex-direction: column; gap: 6px;
               radial-gradient(ellipse 60% 40% at 50% 0, transparent 0 9px, var(--ink) 9.5px 11px, transparent 11.5px) 0 0 / 14px 22px;
   animation: xmasBlink 1.6s steps(2) infinite; }
 @keyframes xmasBlink { 50% { filter: brightness(1.35) saturate(1.3); } }
+.xmas .logo span { color: #ff5a5a; }
+.xmas .logo span::after { content: ''; display: inline-block; width: .85em; height: .68em; margin-left: .08em; vertical-align: .35em; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 40'%3E%3Cg stroke='%2322304a' stroke-width='2.5' stroke-linejoin='round'%3E%3Cpath d='M25 24 Q14 30 3 22 Q8 20 6 15 Q12 17 14 12 Q18 17 25 24Z' fill='%233fa34d'/%3E%3Cpath d='M25 24 Q36 30 47 22 Q42 20 44 15 Q38 17 36 12 Q32 17 25 24Z' fill='%234fbf5f'/%3E%3Ccircle cx='21' cy='20' r='5' fill='%23e03b3b'/%3E%3Ccircle cx='29' cy='20' r='5' fill='%23e03b3b'/%3E%3Ccircle cx='25' cy='13' r='5' fill='%23e03b3b'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat; }
 .hat { display: none; }
 .xmas .hat { display: inline-block; position: relative; width: 0; height: 0; }
 .xmas .hat::before { content: ''; position: absolute; left: -.2em; top: -.98em; width: .8em; height: .66em; transform: rotate(-20deg); pointer-events: none;
@@ -4162,6 +4165,23 @@ function frame(t) {
 }
 requestAnimationFrame(frame);
 initOnline();
+
+// Fiestas: el ícono de la pestaña también se pone el gorro (vuelve solo al normal después del 6/1)
+if (XMAS) {
+  try {
+    const n = 64, c = document.createElement('canvas'); c.width = c.height = n; const h = c.getContext('2d');
+    h.fillStyle = '#8fd3ff'; h.fillRect(0, 0, n, n);
+    h.fillStyle = '#fff'; h.beginPath(); h.ellipse(n / 2, n * 0.88, n * 0.66, n * 0.24, 0, 0, Math.PI * 2); h.fill();
+    const T = GEL['1'], sc = n * 0.3 / T.r;
+    h.save(); h.setTransform(sc, 0, 0, sc, n / 2, n * 0.62);
+    drawGel(h, { t: '1', x: 0, y: 0, id: 3, dx: 1, dy: 0, frozen: 0, slow: 0, hp: 1, maxHp: 1, shield: 0, regen: false, camo: false, phased: false, hopT: 1, burnT: 0 }, true);
+    h.restore();
+    h.globalCompositeOperation = 'destination-in'; h.beginPath(); h.roundRect(0, 0, n, n, n * 0.22); h.fill();
+    let link = document.querySelector('link[rel="icon"]');
+    if (!link) { link = document.createElement('link'); link.rel = 'icon'; document.head.appendChild(link); }
+    link.type = 'image/png'; link.href = c.toDataURL('image/png');
+  } catch (e) {}
+}
 
 // Para pruebas automáticas
 window.__gel = { drawGel, saveRun, loadRun, resumeRun, clearRun, get G() { return G; }, get MAP() { return MAP; }, get ROUNDS() { return ROUNDS; }, TW, GEL, get MOD() { return MOD; }, step, startRound, placeTower, buyMode, buyPot, placeError, newGame, loadDay, price, MAPTYPES, UPG, get ALLOWED() { return ALLOWED; }, play, showMenu, draw, iconCanvas, losClear: (x0, y0, x1, y1) => !losBlocked(MAP.blk, x0, y0, x1, y1), onHill, pickTech, techOffer, get BIO() { return BIO; }, restatAll, shopKeys, select, showMenu, closeMenu, onGameOver, get hoverPrev() { return hoverPrev; } };
