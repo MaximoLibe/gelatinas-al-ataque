@@ -11,7 +11,7 @@ Abrí `index.html` en cualquier navegador. No necesita instalar nada.
 - Cada torre elige un **modo de ataque** (3 niveles) y un **potenciador** (2 niveles).
 - Árboles, rocas y colinas tapan la visión de las torres. Solo el Francotirador sube a las colinas.
 - El Barco solo va en el agua.
-- Hay 10 tipos de mapa: Camino largo, Barro y hielo, Dos entradas, Túneles, El Ocho, Portales, Islas, Cruce, Río y puente, y Espiral.
+- Hay 12 tipos de mapa: Camino largo, Barro y hielo, Dos entradas, Túneles, El Ocho, Portales, Islas, Cruce, Río y puente, Espiral, Bifurcación y Dos frentes.
 
 Atajos: teclas 1 a 5 para elegir torre, Espacio para empezar la ronda, F para cambiar la velocidad, Esc para cancelar.
 
@@ -35,6 +35,19 @@ Los mapas de antes se siguen generando igual. Desde el 2/12:
 - **12 tecnologías más (24 en total):** Cazarrecompensas, Munición doble, Filo, Cable de cobre, Bala pesada, Abono, Reciclaje, Muralla, Premio mayor, y tres con contra: Radar, Apuesta y Torres pesadas.
 - **Reglas nuevas:** Día de pago, Sin devoluciones, Gigantes, Laboratorio (4 opciones de tecnología), Genios (una tecnología extra en la ronda 5), Leñadores y Turbo.
 - **Eventos nuevos:** Cosecha, Turbo y Doble o nada. Los eventos salen un poco más seguido.
+
+## Novedades desde el 18/12/2026
+
+Los mapas de antes se siguen generando igual. Desde el 18/12:
+
+- **Torres nuevas (11 en total):** Trampera (deja clavos, miel o minas en el camino) y Ventilador (empuja a las gelatinas para atrás).
+- **Gelatinas nuevas:** Capitana (apura a las de alrededor), Burbujera (les pone escudos), Piñata (da mucha plata y no saca vidas) y la Reina, una jefa que llama a su guardia y llega en las rondas 25, 35 y 40.
+- **Mapas nuevos:** Bifurcación (el camino se abre en dos y se vuelve a juntar) y Dos frentes (llegan por los dos costados y van al centro).
+- **6 ambientes nuevos (13 en total):** Playa (más agua y Barco 20% más barato), Valle dulce (van 6% más rápido, pero cada capa da 15% más plata), Ciudad (torres 8% más baratas, pero sacar edificios cuesta el doble), Ciudad del futuro (el Rayo cuesta 20% menos y salta a 2 más), Fondo del mar (van 10% más lentas, pero las explosiones son más chicas) y Luna (las torres llegan 10% más lejos, pero ellas van 6% más rápido). Cada día toca un ambiente distinto y no se repite hasta pasar por los 13.
+- **8 tecnologías más (32 en total):** Caja de clavos, Aspas nuevas, Taller, Última defensa, Seguro de vida, Alfiler, Cazajefes y Valiente.
+- **Reglas nuevas:** Vendaval, Ferretería, Escolta real, Aperitivo, Botiquín y Cumpleaños.
+- **Eventos nuevos:** Piñata, Apagón y Desfile.
+- **3 logros nuevos (15 en total).**
 
 ## Fiestas
 

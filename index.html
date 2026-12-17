@@ -585,14 +585,15 @@ dialog ul { padding-left: 18px; display: flex; flex-direction: column; gap: 6px;
   <ul>
     <li>Las gelatinas tienen <strong>capas</strong>: cada golpe les saca una y quedan más chicas y más rápidas.</li>
     <li>Cada capa que rompés te da $1 (desde la ronda 21 rinde menos), y cada ronda superada te da un bono. Si una gelatina llega al final, perdés tantas vidas como capas le quedaban.</li>
-    <li><strong>Visión:</strong> árboles, rocas y colinas tapan la vista. Al ubicar o tocar una torre, la zona roja es lo que no ve y las flechitas del camino muestran dónde pega (verde) y dónde no (rojo). El Mortero, la Escarcha y el Anillo de fuego no necesitan ver.</li>
+    <li><strong>Visión:</strong> árboles, rocas y colinas tapan la vista. Al ubicar o tocar una torre, la zona roja es lo que no ve y las flechitas del camino muestran dónde pega (verde) y dónde no (rojo). El Mortero, la Escarcha, la Trampera, el Ventilador y el Anillo de fuego no necesitan ver.</li>
     <li><strong>Colinas:</strong> solo el Francotirador puede subir. Desde abajo tiene alcance largo; desde arriba ve todo el mapa por encima de los obstáculos y pega +1.</li>
     <li><strong>Agua:</strong> el Barco solo va en el agua. Las demás torres no.</li>
-    <li><strong>Torres del día:</strong> en cada mapa hay solo algunas torres (5 de 9 desde el 19/11). Tenés que armar la defensa con lo que hay.</li>
-    <li><strong>Torres nuevas:</strong> el <strong>Rayo</strong> salta de gelatina en gelatina; el <strong>Faro</strong> no ataca, pero mejora a las torres de alrededor (y de noche les da luz); la <strong>Granja</strong> da plata al terminar cada ronda.</li>
-    <li><strong>Ambientes:</strong> pradera, desierto (tormentas de arena), nieve (van más rápido, pero el hielo dura más), volcán (lava y erupciones), noche (se ve menos sin un Faro), otoño (muchos árboles, pero talarlos cuesta la mitad) y pantano (van más lentas, pero construir cuesta más).</li>
-    <li><strong>Eventos:</strong> algunas rondas traen un caso especial, como Fiebre del oro, Lluvia de meteoros, Turbo o Doble o nada. Se avisa en "Próxima ronda".</li>
-    <li><strong>Tecnologías:</strong> antes de la ronda 1 y después de las rondas 10, 20 y 30 elegís una mejora para toda la partida. Hay 24 y cada partida te ofrece algunas; ojo, que algunas tienen contra.</li>
+    <li><strong>Torres del día:</strong> en cada mapa hay solo algunas torres (5 de 11 desde el 18/12). Tenés que armar la defensa con lo que hay.</li>
+    <li><strong>Torres nuevas:</strong> el <strong>Rayo</strong> salta de gelatina en gelatina; el <strong>Faro</strong> no ataca, pero mejora a las torres de alrededor (y de noche les da luz); la <strong>Granja</strong> da plata al terminar cada ronda; la <strong>Trampera</strong> deja trampas en el camino (pinchan también a las camufladas, pero no a las voladoras); el <strong>Ventilador</strong> las empuja para atrás.</li>
+    <li><strong>Jefes:</strong> el Gelatón llega en las rondas 20, 30, 35 y 40. Desde el 18/12 también viene la <strong>Reina</strong>, en las rondas 25, 35 y 40.</li>
+    <li><strong>Ambientes:</strong> pradera, desierto (tormentas de arena), nieve (van más rápido, pero el hielo dura más), volcán (lava y erupciones), noche (se ve menos sin un Faro), otoño (muchos árboles, pero talarlos cuesta la mitad), pantano (van más lentas, pero construir cuesta más), playa (más agua y Barco más barato), valle dulce (van más rápido, pero dan más plata), ciudad (torres más baratas, edificios caros de sacar), ciudad del futuro (el Rayo es más barato y salta más), fondo del mar (van más lentas, explosiones más chicas) y luna (las torres llegan más lejos, pero ellas van más rápido).</li>
+    <li><strong>Eventos:</strong> algunas rondas traen un caso especial, como Fiebre del oro, Lluvia de meteoros, Piñata o Doble o nada. Se avisa en "Próxima ronda".</li>
+    <li><strong>Tecnologías:</strong> antes de la ronda 1 y después de las rondas 10, 20 y 30 elegís una mejora para toda la partida. Hay 32 y cada partida te ofrece algunas; ojo, que algunas tienen contra.</li>
     <li>Tocá una torre para <strong>mejorarla</strong>. Elegís un <strong>modo de ataque</strong> entre tres (cambia cómo ataca, y tiene 3 niveles) y un <strong>potenciador</strong> entre tres (2 niveles). Una vez elegidos no se cambian.</li>
     <li><strong>Vender:</strong> lo que compraste en la pausa (antes de empezar la ronda) se devuelve entero. Una vez que arranca la ronda, se devuelve el 70%.</li>
     <li>Tocá un árbol para <strong>talarlo</strong>.</li>
@@ -637,7 +638,7 @@ dialog ul { padding-left: 18px; display: flex; flex-direction: column; gap: 6px;
 (function () {
 'use strict';
 const LW = 960, LH = 600, PATH_W = 46, TR = 17, DT = 1 / 60, MAXR = 40, BASE = 82, STEP = 2;
-const NOLOS = new Set(['freeze', 'ring', 'bomb', 'field', 'support', 'farm']);
+const NOLOS = new Set(['freeze', 'ring', 'bomb', 'field', 'support', 'farm', 'trap', 'wind']);
 // Reloj visual (no se acelera con ×4) e interpolación entre pasos de simulación
 let VT = 0, ALPHA = 1;
 // Fiestas: del 1/12 al 6/1 (según la fecha real de la compu) todo se ve navideño. Es solo decoración: no cambia el mapa ni las reglas.
@@ -677,6 +678,9 @@ const isV2 = k => k >= V2_FROM;
 // Desde este día: más tecnologías, reglas, eventos y dos ambientes nuevos (los días anteriores no cambian)
 const V3_FROM = '2026-12-02';
 const isV3 = k => k >= V3_FROM;
+// Desde este día: Trampera y Ventilador, gelatinas nuevas con otra jefa, mapas, ambientes, tecnologías, reglas y eventos
+const V4_FROM = '2026-12-18';
+const isV4 = k => k >= V4_FROM;
 
 // ---------- Gelatinas ----------
 const GEL = {
@@ -696,12 +700,18 @@ const GEL = {
   // Nuevas (desde el 19/11)
   R: { name: 'Cometa', color: '#ffb01f', color2: '#ff5a1f', dark: '#a3460a', speed: 4.4, r: 12.5, child: [5], rank: 6, desc: 'Rapidísima: cruza el mapa en un suspiro. Adentro trae una rosa.' },
   V: { name: 'Voladora', color: '#7fd8ff', dark: '#2a7fae', speed: 1.4, r: 14, child: [3, 3], rank: 6.2, flyer: true, desc: 'Vuela derecho por encima de todo, sin seguir el camino. Las bombas del Mortero y el Anillo de fuego no la alcanzan.' },
-  K: { name: 'Curandera', color: '#f4f7ff', color2: '#ff4d6d', dark: '#7d86ad', speed: 1.25, r: 14.5, child: [4, 4], rank: 6.5, healer: true, desc: 'Cada tanto cura a las de alrededor y les devuelve capas.' }
+  K: { name: 'Curandera', color: '#f4f7ff', color2: '#ff4d6d', dark: '#7d86ad', speed: 1.25, r: 14.5, child: [4, 4], rank: 6.5, healer: true, desc: 'Cada tanto cura a las de alrededor y les devuelve capas.' },
+  // Nuevas (desde el 18/12)
+  W: { name: 'Capitana', color: '#22b8c7', dark: '#0d6570', speed: 1.5, r: 14.5, child: [4, 4], rank: 6.6, captain: true, desc: 'Las que van cerca de ella corren 25% más rápido. Conviene reventarla primero.' },
+  N: { name: 'Burbujera', color: '#b9a2ff', color2: '#e6f7ff', dark: '#5f45b0', speed: 1.2, r: 14.5, child: [4, 4], rank: 6.7, bubbler: true, desc: 'Cada tanto les pone un escudo de burbuja a las de alrededor.' },
+  P: { name: 'Piñata', color: '#ff6ac1', color2: '#ffd43b', dark: '#9c2a72', speed: 0.85, r: 20, child: null, rank: 8.5, hp: 20, pinata: true, desc: 'Si la reventás, da mucha plata. Si se escapa, no te saca vidas.' },
+  Q: { name: 'Reina', color: '#ff5f8f', dark: '#9c1f4c', speed: 0.42, r: 31, child: ['K', 'W', 'N'], rank: 19, boss: true, queen: true, desc: 'La otra jefa: tiene menos vida que el Gelatón, pero cada tanto llama a su guardia.' }
 };
 const CHAIN = [1, 2, 3, 4, 5];
 const RBE_CACHE = {};
 function rbeT(t, hp) {
   if (t === 'G') return hp + 44;
+  if (t === 'Q') return hp + rbeT('K') + rbeT('W') + rbeT('N');
   if (RBE_CACHE[t] != null) return RBE_CACHE[t];
   const T = GEL[t];
   let v = T.hp || 1;
@@ -739,6 +749,14 @@ const MODS_V3 = MODS_V2.concat([
   { name: 'Leñadores', desc: 'talar árboles es gratis.', freeTrees: true },
   { name: 'Turbo', desc: 'todas van 8% más rápido, pero cada capa da 25% más plata.', speed: 1.08, gainMul: 1.25 }
 ]);
+const MODS_V4 = MODS_V3.concat([
+  { name: 'Vendaval', desc: 'el Ventilador y sus mejoras cuestan 25% menos.', discount: { ventilador: 0.75 } },
+  { name: 'Ferretería', desc: 'la Trampera y sus mejoras cuestan 25% menos.', discount: { trampera: 0.75 } },
+  { name: 'Escolta real', desc: 'las capitanas y las burbujeras llegan 5 rondas antes.', escortEarly: 5 },
+  { name: 'Aperitivo', desc: 'en la ronda 10 viene una Reina chiquita.', miniBoss: true },
+  { name: 'Botiquín', desc: 'empezás con 150 vidas, pero con $150 menos.', lives: 150, money: -150 },
+  { name: 'Cumpleaños', desc: 'cada 5 rondas viene una piñata llena de plata.', pinataEvery: 5 }
+]);
 // Ambientes: cambian el fondo y traen una condición propia
 const BIOMES = {
   pradera: { name: 'Pradera verde', desc: '', ground: '#80d25b', patch: ['rgba(98,186,70,.35)', 'rgba(160,225,110,.35)'], tuft: '#5fae3f', dots: ['#fff6a8', '#ffffff'], edge: '#c59a5a', road: '#f2d69c', mid: '#f8e5ba', grit: 'rgba(160,120,70,.45)', tree: 'round', hill: ['#7d6a55', '#c4ad86', '#d8c39b'] },
@@ -748,13 +766,26 @@ const BIOMES = {
   noche: { name: 'Noche', desc: 'Las torres ven 15% menos, salvo cerca de un Faro o arriba de una colina.', ground: '#3f7a4c', patch: ['rgba(20,60,40,.35)', 'rgba(90,150,100,.25)'], tuft: '#2d5e3a', dots: ['#fff6a8', '#cfe7ff'], edge: '#6e5638', road: '#a98f66', mid: '#b59c74', grit: 'rgba(60,40,20,.45)', tree: 'round', hill: ['#5a4b3e', '#8f7c62', '#a08b70'], night: true },
   // Nuevos (desde el 2/12)
   otono: { name: 'Otoño', desc: 'Hay muchos más árboles, pero talarlos cuesta la mitad.', ground: '#c9b45e', patch: ['rgba(214,128,50,.35)', 'rgba(240,200,110,.4)'], tuft: '#a98a3c', dots: ['#e0662a', '#f5c04a'], edge: '#9a6b3a', road: '#e6c88e', mid: '#f0d9a8', grit: 'rgba(130,90,50,.45)', tree: 'round', leaf: ['#b8501c', '#dc7a28', '#f3b145'], hill: ['#8a6a45', '#c9a66e', '#dcbd85'], moreTrees: 5, halfTrees: true },
-  pantano: { name: 'Pantano', desc: 'En el barro van 8% más lentas, pero construir cuesta 8% más.', ground: '#6f8f55', patch: ['rgba(60,85,45,.4)', 'rgba(120,140,80,.35)'], tuft: '#4f6b3b', dots: ['#b9d27a', '#d7e8a0'], edge: '#5a4a32', road: '#8f7b55', mid: '#a08b63', grit: 'rgba(50,40,25,.5)', tree: 'round', leaf: ['#2f5a35', '#3f7344', '#5c8f55'], hill: ['#4f4636', '#7d7055', '#8f8266'], speed: 0.92, costMul: 1.08 }
+  pantano: { name: 'Pantano', desc: 'En el barro van 8% más lentas, pero construir cuesta 8% más.', ground: '#6f8f55', patch: ['rgba(60,85,45,.4)', 'rgba(120,140,80,.35)'], tuft: '#4f6b3b', dots: ['#b9d27a', '#d7e8a0'], edge: '#5a4a32', road: '#8f7b55', mid: '#a08b63', grit: 'rgba(50,40,25,.5)', tree: 'round', leaf: ['#2f5a35', '#3f7344', '#5c8f55'], hill: ['#4f4636', '#7d7055', '#8f8266'], speed: 0.92, costMul: 1.08 },
+  // Nuevos (desde el 18/12)
+  playa: { name: 'Playa', desc: 'Hay más agua y el Barco cuesta 20% menos.', ground: '#f6e2ae', patch: ['rgba(235,205,140,.45)', 'rgba(255,245,215,.6)'], tuft: '#d9bd7c', dots: ['#ff9f8a', '#ffffff'], edge: '#b58a55', road: '#e2bf85', mid: '#edd2a0', grit: 'rgba(140,100,60,.35)', tree: 'palm', hill: ['#b58f5c', '#e6c88f', '#f3dcae'], morePonds: 1, discount: { barco: 0.8 }, hot: true },
+  dulce: { name: 'Valle dulce', desc: 'Con tanta azúcar van 6% más rápido, pero cada capa da 15% más plata.', ground: '#ffc9e0', patch: ['rgba(255,170,205,.45)', 'rgba(255,240,248,.6)'], tuft: '#f09dc0', dots: ['#8fe0d0', '#fff6a8'], edge: '#8a5238', road: '#c98d63', mid: '#daa57d', grit: 'rgba(255,255,255,.75)', tree: 'lolly', hill: ['#8a5238', '#b9785a', '#fff1e2'], water: ['#d86aa5', '#ff9ccb'], speed: 1.06, gainMul: 1.15 },
+  ciudad: { name: 'Ciudad', desc: 'En vez de árboles hay edificios: demolerlos cuesta el doble, pero las torres cuestan 8% menos.', ground: '#b8c2cc', patch: ['rgba(150,162,175,.35)', 'rgba(225,230,236,.5)'], tuft: null, dots: ['#ffd43b', '#ffffff'], edge: '#2f3540', road: '#555d6b', mid: '#5d6676', grit: 'rgba(255,255,255,.25)', dash: '#ffe680', tree: 'building', treeName: 'Edificio', treeMul: 2, hill: ['#6b7380', '#a3acb8', '#c6ced8'], decor: 'tiles', costMul: 0.92, noSnow: false },
+  tecno: { name: 'Ciudad del futuro', desc: 'Hay electricidad en el aire: el Rayo cuesta 20% menos y salta a 2 gelatinas más.', ground: '#26304a', patch: ['rgba(60,90,150,.3)', 'rgba(20,28,45,.45)'], tuft: null, dots: ['#4fd1ff', '#c58bff'], edge: '#151b2b', road: '#46506a', mid: '#525d7a', grit: 'rgba(79,209,255,.5)', dash: '#4fd1ff', tree: 'server', treeName: 'Antena', hill: ['#151b2b', '#3a4563', '#4e5a7d'], water: ['#127e96', '#2fd6ec'], decor: 'circuit', discount: { rayo: 0.8 }, jumps: 2, noSnow: true },
+  oceano: { name: 'Fondo del mar', desc: 'Bajo el agua van 10% más lentas, pero las explosiones son 15% más chicas.', ground: '#2b8fae', patch: ['rgba(20,95,130,.4)', 'rgba(120,210,230,.25)'], tuft: '#3fb58f', dots: ['#ffd4a8', '#ffffff'], edge: '#b8935e', road: '#ecd29c', mid: '#f4e1b6', grit: 'rgba(150,110,60,.35)', tree: 'coral', treeName: 'Coral', hill: ['#1d6f8f', '#7c8f94', '#a2b4b8'], water: ['#11506e', '#1a6a8f'], decor: 'caustic', speed: 0.9, blastMul: 0.85, noSnow: true, bubbles: true },
+  luna: { name: 'Luna', desc: 'Con poca gravedad las torres llegan 10% más lejos, pero las gelatinas van 6% más rápido.', ground: '#a9aab7', patch: ['rgba(120,122,138,.35)', 'rgba(215,216,226,.45)'], tuft: null, dots: ['#ffffff', '#d7d8e2'], edge: '#5d5f72', road: '#cfd0db', mid: '#dcdde6', grit: 'rgba(80,82,100,.35)', tree: 'crystal', treeName: 'Cristal', hill: ['#5d5f72', '#9a9cad', '#bfc0cd'], water: ['#4a3f8f', '#7d6fe0'], decor: 'craters', speed: 1.06, rangeMul: 1.1, noSnow: true }
 };
 // Rotan cada 7 días (y los mapas cada 10), así se combinan distinto durante 70 días
 const BIO_CYCLE = ['nieve', 'volcan', 'pradera', 'desierto', 'noche', 'pradera', 'noche'];
 // Desde el 2/12: ciclo de 9 días (los mapas son de 10), así cada mapa va cambiando de ambiente
 const BIO_CYCLE_V3 = ['otono', 'nieve', 'pradera', 'pantano', 'volcan', 'desierto', 'noche', 'otono', 'noche'];
+// Desde el 18/12: los 13 ambientes, uno distinto cada día (los mapas son 12, así la combinación cambia siempre)
+const BIO_CYCLE_V4 = ['dulce', 'ciudad', 'playa', 'otono', 'tecno', 'pradera', 'oceano', 'nieve', 'luna', 'volcan', 'pantano', 'desierto', 'noche'];
 function genBiome(key, type) {
+  if (isV4(key)) {
+    const b = BIO_CYCLE_V4[(numOf(key) - numOf(V4_FROM)) % 13];
+    return type === 'islas' && b !== 'noche' && b !== 'playa' ? 'pradera' : b;
+  }
   if (!isV2(key)) return 'pradera';
   const b = isV3(key) ? BIO_CYCLE_V3[((numOf(key) - numOf(V3_FROM)) % 9 + 9) % 9] : BIO_CYCLE[((numOf(key) - numOf(V2_FROM)) % 7 + 7) % 7];
   if (type === 'islas' && b !== 'noche') return 'pradera';
@@ -771,10 +802,15 @@ const EVENTS = {
   // Nuevos (desde el 2/12)
   cosecha: { name: 'Cosecha', desc: 'al terminar la ronda ganás $150 extra.' },
   turbo: { name: 'Turbo', desc: 'van 20% más rápido, pero cada capa da el doble de plata.' },
-  doble: { name: 'Doble o nada', desc: 'si no se escapa ninguna, el premio de la ronda es el triple.' }
+  doble: { name: 'Doble o nada', desc: 'si no se escapa ninguna, el premio de la ronda es el triple.' },
+  // Nuevos (desde el 18/12)
+  pinata: { name: 'Piñata', desc: 'viene una piñata: si la reventás, da mucha plata.' },
+  apagon: { name: 'Apagón', desc: 'las torres ven 20% menos, salvo cerca de un Faro.' },
+  desfile: { name: 'Desfile', desc: 'vienen bien separadas, pero 10% más rápido.' }
 };
 const EV_KEYS = ['oro', 'estampida', 'niebla', 'burbujas', 'viento', 'meteoros'];
 const EV_KEYS_V3 = EV_KEYS.concat(['cosecha', 'turbo', 'doble']);
+const EV_KEYS_V4 = EV_KEYS_V3.concat(['pinata', 'apagon', 'desfile']);
 // Tecnologías: antes de la ronda 1 y después de las rondas 10, 20 y 30 elegís una de tres
 const TECHS = {
   mira: { n: 'Mira telescópica', d: 'Todas las torres +10% de alcance.' },
@@ -801,11 +837,21 @@ const TECHS = {
   premio: { n: 'Premio mayor', d: 'El premio por ronda perfecta es el doble.' },
   radar: { n: 'Radar', d: 'Todas las torres ven camufladas, pero atacan 10% más lento.' },
   apuesta: { n: 'Apuesta', d: 'Cada capa da 30% más plata, pero todo cuesta 10% más.' },
-  pesadas: { n: 'Torres pesadas', d: 'Las torres que pegan, pegan 1 más, pero atacan 25% más lento.' }
+  pesadas: { n: 'Torres pesadas', d: 'Las torres que pegan, pegan 1 más, pero atacan 25% más lento.' },
+  // Nuevas (desde el 18/12)
+  trampas: { n: 'Caja de clavos', d: 'La Trampera puede tener 6 trampas más y cada una aguanta 2 pisadas más.', need: ['trampera'] },
+  aspas: { n: 'Aspas nuevas', d: 'El Ventilador empuja 40% más lejos y sopla 15% más rápido.', need: ['ventilador'] },
+  taller: { n: 'Taller', d: 'Las mejoras de las torres cuestan 15% menos.' },
+  ultima: { n: 'Última defensa', d: 'En el último tramo del camino, las gelatinas van 20% más lentas.' },
+  seguro: { n: 'Seguro de vida', d: 'La primera que se escapa en cada ronda no te saca vidas (los jefes sí).' },
+  alfiler: { n: 'Alfiler', d: 'Los escudos de burbuja se rompen de un solo golpe.' },
+  cazajefes: { n: 'Cazajefes', d: 'Las torres pegan 2 más a Mamá, Caramelo, Piñata, Reina y Gelatón.' },
+  valiente: { n: 'Valiente', d: 'Ganás $450 ahora, pero perdés 30 vidas.' }
 };
 // Las tecnologías que se ofrecen en cada versión (el orden importa: de él sale qué te toca cada día)
 const TECH_IDS_V2 = ['mira', 'engranajes', 'polvora', 'acero', 'lentes', 'hielo', 'ofertas', 'ahorro', 'interes', 'vidas', 'plomo', 'renta'];
-const TECH_IDS_V3 = Object.keys(TECHS);
+const TECH_IDS_V3 = TECH_IDS_V2.concat(['cazador', 'municion', 'filo', 'cobre', 'calibre', 'abono', 'reciclaje', 'muralla', 'premio', 'radar', 'apuesta', 'pesadas']);
+const TECH_IDS_V4 = TECH_IDS_V3.concat(['trampas', 'aspas', 'taller', 'ultima', 'seguro', 'alfiler', 'cazajefes', 'valiente']);
 const TECH_AFTER = [10, 20, 30];
 const techRounds = () => MOD && MOD.techExtra ? [MOD.techExtra].concat(TECH_AFTER) : TECH_AFTER;
 const cofreAmount = () => 200 + 30 * G.round;
@@ -819,12 +865,15 @@ const MAPTYPES = {
   islas: { name: 'Islas', desc: 'solo se construye en tierra firme, y el Barco va en todo el mar.' },
   cruce: { name: 'Cruce', desc: 'dos caminos que se cruzan: ahí se juntan todas.' },
   puente: { name: 'Río y puente', desc: 'un río corta el mapa y el camino lo cruza por un puente. El Barco navega el río.' },
-  espiral: { name: 'Espiral', desc: 'el camino da vueltas y termina en el centro del mapa.' }
+  espiral: { name: 'Espiral', desc: 'el camino da vueltas y termina en el centro del mapa.' },
+  bifurca: { name: 'Bifurcación', desc: 'el camino se abre en dos y después se vuelve a juntar.' },
+  frentes: { name: 'Dos frentes', desc: 'llegan por los dos costados y van todas al centro. Empezás con $200 extra.', money: 200 }
 };
 const TYPE_CYCLE = ['pradera', 'barro', 'doble', 'tunel', 'ocho', 'portal', 'islas'];
 const TYPE_CYCLE_V2 = ['cruce', 'pradera', 'puente', 'barro', 'doble', 'espiral', 'tunel', 'ocho', 'portal', 'islas'];
 const V2_NUM = numOf(V2_FROM);
-const genTypeOf = k => isV2(k) ? TYPE_CYCLE_V2[((numOf(k) - V2_NUM) % 10 + 10) % 10] : TYPE_CYCLE[((numOf(k) - 1) % 7 + 7) % 7];
+const TYPE_CYCLE_V4 = ['bifurca', 'pradera', 'frentes', 'barro', 'puente', 'doble', 'espiral', 'tunel', 'cruce', 'ocho', 'portal', 'islas'];
+const genTypeOf = k => isV4(k) ? TYPE_CYCLE_V4[(numOf(k) - numOf(V4_FROM)) % 12] : isV2(k) ? TYPE_CYCLE_V2[((numOf(k) - V2_NUM) % 10 + 10) % 10] : TYPE_CYCLE[((numOf(k) - 1) % 7 + 7) % 7];
 
 // ---------- Torres ----------
 const TW = {
@@ -855,9 +904,17 @@ const TW = {
   },
   granja: { name: 'Granja', art: 'la', cost: 450, desc: 'Da plata al terminar cada ronda',
     base: { kind: 'farm', range: 100, rate: 1.0, dmg: 1, pierce: 1, income: 45, grow: 0, growCap: 1, bees: 0 },
+  },
+  // Nuevas (desde el 18/12)
+  trampera: { name: 'Trampera', art: 'la', cost: 320, desc: 'Deja trampas de clavos en el camino',
+    base: { kind: 'trap', range: 110, rate: 1.5, dmg: 1, uses: 4, max: 8 },
+  },
+  ventilador: { name: 'Ventilador', art: 'el', cost: 340, desc: 'Las empuja para atrás',
+    base: { kind: 'wind', range: 105, rate: 2.4, dmg: 0, push: 80, targets: 8 },
   }
 };
 const TKEYS = Object.keys(TW);
+const TKEYS_V2 = ['honda', 'erizo', 'mortero', 'escarcha', 'vigia', 'barco', 'rayo', 'faro', 'granja'];
 const OLD_TKEYS = ['honda', 'erizo', 'mortero', 'escarcha', 'vigia', 'barco'];
 const NOATK = new Set(['faro', 'granja']);
 
@@ -991,11 +1048,37 @@ const UPG = {
     { n: 'Colmena', lv: [
       ['Colmena', 'Abejas que pican a 2 gelatinas cerca', s => { s.bees = 2; }],
       ['Enjambre', 'Pican a 4 y ven camufladas', s => { s.bees = 4; s.camo = true; }],
-      ['Abeja reina', '+1 de daño, rompen corazas y $20 más por ronda', s => { s.dmg += 1; s.armor = true; s.income += 20; }] ] } ] }
+      ['Abeja reina', '+1 de daño, rompen corazas y $20 más por ronda', s => { s.dmg += 1; s.armor = true; s.income += 20; }] ] } ] },
+  trampera: { pots: ['alcance', 'ritmo', 'coraza'], modes: [
+    { n: 'Clavos', lv: [
+      ['Clavos largos', 'Cada trampa aguanta 4 pisadas más', s => { s.uses += 4; }],
+      ['Fábrica de clavos', 'Pone trampas 35% más rápido', s => { s.rate *= 0.65; }],
+      ['Alfombra de clavos', '+1 de daño y el doble de trampas a la vez', s => { s.dmg += 1; s.max *= 2; }] ] },
+    { n: 'Miel', lv: [
+      ['Miel', 'Las que pisan quedan lentas 2 segundos', s => { s.glue = 2; s.uses += 2; }],
+      ['Miel espesa', 'Frena más, por 3,5 segundos, y aguanta 4 pisadas más', s => { s.glue = 3.5; s.slowF = 0.4; s.uses += 4; }],
+      ['Miel picante', '+1 de daño y las deja quemando', s => { s.dmg += 1; s.burn = 3; }] ] },
+    { n: 'Minas', lv: [
+      ['Minas', 'Explotan al pisarlas y rompen corazas', s => { s.explodeHit = 36; s.armor = true; s.uses = 1; }],
+      ['Minas grandes', 'Explosión más grande y +1 de daño', s => { s.explodeHit = 48; s.dmg += 1; }],
+      ['Campo minado', '+2 de daño y pone minas 40% más rápido', s => { s.dmg += 2; s.rate *= 0.6; }] ] } ] },
+  ventilador: { pots: ['alcance', 'ritmo', 'vision'], modes: [
+    { n: 'Huracán', lv: [
+      ['Soplido fuerte', 'Las empuja 50% más lejos', s => { s.push *= 1.5; }],
+      ['Vendaval', 'Empuja al doble de gelatinas a la vez', s => { s.targets *= 2; }],
+      ['Huracán', 'Empuja otro 50% más lejos y les saca 1 capa', s => { s.push *= 1.5; s.dmg += 1; }] ] },
+    { n: 'Aire frío', lv: [
+      ['Brisa helada', 'Además quedan lentas 1,5 segundos', s => { s.cold = 1.5; }],
+      ['Viento polar', 'Lentas 3 segundos y a 4 gelatinas más', s => { s.cold = 3; s.targets += 4; }],
+      ['Ventisca', 'También las congela un momento', s => { s.freezeHit = 0.8; }] ] },
+    { n: 'Cuchillas', lv: [
+      ['Cuchillas de aire', 'Saca capas y sopla el doble de rápido, pero empuja menos', s => { s.dmg += 1; s.rate *= 0.5; s.push *= 0.5; }],
+      ['Aspas filosas', 'Pega a 5 más y rompe los escudos', s => { s.targets += 5; s.deshield = true; }],
+      ['Tornado', '+2 de daño y rompe corazas', s => { s.dmg += 2; s.armor = true; }] ] } ] }
 };
 const MODE_MUL = [0.6, 1.3, 3.6], POT_MUL = [0.45, 1.0];
-const modeCost = (key, lvl) => price(key, TW[key].cost * MODE_MUL[lvl]);
-const potCost = (key, lvl) => price(key, TW[key].cost * POT_MUL[lvl]);
+const modeCost = (key, lvl) => price(key, TW[key].cost * MODE_MUL[lvl] * (hasTech('taller') ? 0.85 : 1));
+const potCost = (key, lvl) => price(key, TW[key].cost * POT_MUL[lvl] * (hasTech('taller') ? 0.85 : 1));
 
 // Torres disponibles por día: 4 de 6, con al menos una de área y una de un solo objetivo
 function genAllowed(key, m, mod, bio) {
@@ -1004,17 +1087,21 @@ function genAllowed(key, m, mod, bio) {
   if (isV2(key)) {
     // 5 de 9: siempre con área, con un solo objetivo y como mucho una torre que no ataca
     const water = m.ponds.length > 0 || !!m.lands;
+    // Desde el 18/12 son 5 de 11, con 3 torres que peguen como mínimo
+    const v4 = isV4(key), KEYS = v4 ? TKEYS : TKEYS_V2;
     let forced = [];
     if (type === 'islas' || type === 'puente') forced.push('barco');
     if (BIOMES[bio].night) forced.push('faro');
+    if (v4 && BIOMES[bio].discount) for (const k in BIOMES[bio].discount) if (!forced.includes(k)) forced.push(k);
     if (mod.discount) for (const k in mod.discount) if (!forced.includes(k)) forced.push(k);
     if (!water) forced = forced.filter(k => k !== 'barco');
     if (forced.includes('faro') && forced.includes('granja')) forced = forced.filter(k => k !== 'granja');
     for (let tries = 0; tries < 200; tries++) {
-      const pool = TKEYS.filter(k => !forced.includes(k)), pick = forced.slice();
+      const pool = KEYS.filter(k => !forced.includes(k)), pick = forced.slice();
       while (pick.length < 5) pick.push(pool.splice(Math.floor(rng() * pool.length), 1)[0]);
       if (pick.includes('barco') && !water) continue;
       if (pick.filter(k => NOATK.has(k)).length > 1) continue;
+      if (v4 && pick.filter(k => !NOATK.has(k) && k !== 'ventilador' && k !== 'escarcha').length < 3) continue;
       if (!pick.some(k => k === 'erizo' || k === 'mortero' || k === 'rayo')) continue;
       if (!pick.some(k => k === 'honda' || k === 'vigia' || k === 'barco')) continue;
       return new Set(pick);
@@ -1035,7 +1122,7 @@ function genAllowed(key, m, mod, bio) {
 }
 
 // Formas de las gelatinas difíciles (para distinguirlas de un vistazo)
-const SHAPES = { S: 'tall', X: 'ghost', B: 'gem', L: 'flame', A: 'hex', M: 'bell', C: 'candy', G: 'crown', R: 'star' };
+const SHAPES = { S: 'tall', X: 'ghost', B: 'gem', L: 'flame', A: 'hex', M: 'bell', C: 'candy', G: 'crown', R: 'star', Q: 'crown', P: 'candy' };
 const TARGETS = { first: 'la primera', last: 'la última', strong: 'la más fuerte', close: 'la más cerca' };
 const TORDER = ['first', 'last', 'strong', 'close'];
 
@@ -1123,6 +1210,23 @@ function genMap(key, bio) {
       raw.push([cx + Math.cos(a) * rr * 1.62, cy + fy * Math.sin(a) * rr]);
     }
     m.paths.push(mkPath(raw));
+  } else if (type === 'bifurca') {
+    // Un solo camino que se abre en dos ramales con curvas y se vuelve a juntar antes de salir
+    const cy = LH / 2 + (rng() - 0.5) * 20, w = 62 + rng() * 22, x0 = 130, x1 = LW - 130, fy = rng() < 0.5 ? 1 : -1;
+    for (const sg of [1, -1]) {
+      const raw = [];
+      for (let x = -60; x <= LW + 60; x += 2) {
+        const f = Math.max(0, Math.min(1, (x - x0) / (x1 - x0))), open = Math.min(1, Math.sin(Math.PI * f) * 2.6);
+        raw.push([x, cy + sg * open * (150 - fy * sg * w * Math.sin(f * Math.PI * 6))]);
+      }
+      m.paths.push(mkPath(raw));
+    }
+  } else if (type === 'frentes') {
+    // Dos caminos, uno por costado, que terminan juntos en el centro
+    const j = () => (rng() - 0.5) * 24, fl = rng() < 0.5;
+    const A = [[-60, 100], [60, 100 + j()], [230, 80 + j()], [385, 115], [395, 205], [250, 240 + j()], [105, 270], [75, 370], [160, 470 + j()], [310, 505], [430, 455], [LW / 2, LH / 2]];
+    m.paths.push(mkPath(spline(flipY(A, fl))));
+    m.paths.push(mkPath(spline(flipY(A.map(([x, y]) => [LW - x, LH - y]), fl))));
   } else if (type === 'doble') {
     const fl = rng() < 0.5;
     m.paths.push(mkPath(spline(flipY(zigCtrl(rng, 45, 262, 6 + Math.floor(rng() * 2)), fl))));
@@ -1185,7 +1289,7 @@ function genMap(key, bio) {
       m.ponds.push({ x, y, rx: 38, ry: 24, river: true });
     }
   } else {
-    const nP = 1 + (rng() < 0.5 ? 1 : 0);
+    const nP = 1 + (rng() < 0.5 ? 1 : 0) + ((BIOMES[bio] && BIOMES[bio].morePonds) || 0);
     for (let k = 0; k < 300 && m.ponds.length < nP; k++) {
       const p = { x: 70 + rng() * (LW - 140), y: 55 + rng() * (LH - 110), rx: 48 + rng() * 40, ry: 30 + rng() * 20 };
       if (k > 200) { p.rx *= 0.75; p.ry *= 0.8; }
@@ -1277,16 +1381,21 @@ function genRounds(key, MOD) {
   const U = { 1: 1, 2: 3, 3: 6, 4: 9, S: 11, 5: 13, X: 14, B: 15, L: 18, A: 21 - (MOD.armorEarly || 0), M: 24 - (MOD.bigEarly || 0), C: 27 - (MOD.bigEarly || 0) };
   const v2 = isV2(key);
   if (v2) { U.K = 18 - (MOD.healEarly || 0); U.V = 21 - (MOD.flyEarly || 0); U.R = 25; }
+  const v4 = isV4(key);
+  if (v4) { U.W = 22 - (MOD.escortEarly || 0); U.N = 26 - (MOD.escortEarly || 0); }
   const camoStart = 12 + Math.floor(rng() * 3) - (MOD.camoEarly || 0);
   const regenStart = 10 + Math.floor(rng() * 3);
   const shieldStart = 17 + Math.floor(rng() * 3);
   const BOSS = { 20: [1, 300], 30: [1, 700], 35: [2, 800], 40: [3, 1200] };
+  // Desde el 18/12 también viene la Reina: [cuántos Gelatones, vida, vida de la Reina]
+  if (v4) { BOSS[25] = [0, 0, 260]; BOSS[35] = [1, 800, 600]; BOSS[40] = [2, 1200, 1000]; if (MOD.miniBoss) BOSS[10] = [0, 0, 40]; }
   const rounds = [];
   for (let n = 1; n <= MAXR; n++) {
     let budget = Math.round((12 + 6 * n + 0.62 * n * n) * (MOD.swarm ? 1.1 : 1) * (1 + Math.max(0, n - 22) * 0.06));
     const types = Object.keys(U).filter(t => U[t] <= n).sort((a, b) => U[a] - U[b]);
     const groups = []; let t = 0;
     if (BOSS[n]) for (let i = 0; i < BOSS[n][0]; i++) groups.push({ type: 'G', count: 1, hp: BOSS[n][1], spacing: 1, start: 2 + i * 5 });
+    if (BOSS[n] && BOSS[n][2]) groups.push({ type: 'Q', count: 1, hp: BOSS[n][2], spacing: 1, start: 2 + BOSS[n][0] * 5 });
     const intro = types.find(ty => U[ty] === n && n > 1);
     if (intro) {
       const rbe = rbeT(intro), count = Math.max(2, Math.min(12, Math.floor(budget * 0.3 / rbe)));
@@ -1320,7 +1429,7 @@ function genRounds(key, MOD) {
       t += count * g.spacing * (0.5 + rng() * 0.5) + 0.4;
       budget -= count * rbe;
     }
-    const v3 = isV3(key), evKeys = v3 ? EV_KEYS_V3 : EV_KEYS;
+    const v3 = isV3(key), evKeys = v4 ? EV_KEYS_V4 : v3 ? EV_KEYS_V3 : EV_KEYS;
     if (v2 && n >= 6 && !BOSS[n] && rng() < (v3 ? 0.25 : 0.2)) {
       const ev = evKeys[Math.floor(rng() * evKeys.length)];
       groups.ev = ev;
@@ -1329,8 +1438,10 @@ function genRounds(key, MOD) {
         else if (ev === 'niebla' && g.type !== 'A' && rng() < 0.65) g.camo = true;
         else if (ev === 'burbujas') g.shield = Math.max(g.shield || 0, 1);
         else if (ev === 'viento') g.count = Math.ceil(g.count * 1.2);
+        else if (ev === 'desfile') g.spacing *= 1.5;
       }
     }
+    if (groups.ev === 'pinata' || (MOD.pinataEvery && n % MOD.pinataEvery === 0)) groups.push({ type: 'P', count: 1, hp: 8 + n * 3, spacing: 1, start: 1.5 });
     rounds.push(groups);
   }
   return rounds;
@@ -1339,10 +1450,10 @@ function genRounds(key, MOD) {
 // ---------- Día actual ----------
 let dateKey, dayNum, MOD, MAP, ROUNDS, ALLOWED, BIO = BIOMES.pradera, V2 = false, modSpeed = 1;
 const hasTech = id => !!(G && G.tech && G.tech.has(id));
-const price = (key, c) => Math.round(c * ((MOD.discount && MOD.discount[key]) || 1) * (MOD.inflation || 1) * (BIO.costMul || 1) * (hasTech('ofertas') ? 0.9 : 1) * (hasTech('apuesta') ? 1.1 : 1) / 5) * 5;
+const price = (key, c) => Math.round(c * ((MOD.discount && MOD.discount[key]) || 1) * (MOD.inflation || 1) * (BIO.costMul || 1) * ((BIO.discount && BIO.discount[key]) || 1) * (hasTech('ofertas') ? 0.9 : 1) * (hasTech('apuesta') ? 1.1 : 1) / 5) * 5;
 function setDay(key) {
   dateKey = key; dayNum = numOf(key); V2 = isV2(key);
-  const list = isV3(key) ? MODS_V3 : V2 ? MODS_V2 : MODS;
+  const list = isV4(key) ? MODS_V4 : isV3(key) ? MODS_V3 : V2 ? MODS_V2 : MODS;
   MOD = list[hashStr('gel-mod:' + key) % list.length]; modSpeed = MOD.speed || 1;
   const bio = genBiome(key, genTypeOf(key)); BIO = BIOMES[bio];
   MAP = genMap(key, bio); ROUNDS = genRounds(key, MOD); ALLOWED = genAllowed(key, MAP, MOD, bio);
@@ -1413,6 +1524,7 @@ const sfx = {
   place() { tone(300, 0.08, 'sine', 0.4, 1.5); },
   buy() { tone(660, 0.06, 'square', 0.15); setTimeout(() => tone(990, 0.08, 'square', 0.15), 60); },
   frost() { tone(1800, 0.12, 'sine', 0.12, 0.5); },
+  wind() { const n = performance.now(); if (n - (SND.lastWind || 0) < 160) return; SND.lastWind = n; noise(0.28, 0.16, 1500); },
   zap() { const n = performance.now(); if (n - (SND.lastZap || 0) < 60) return; SND.lastZap = n; tone(1500 + Math.random() * 400, 0.06, 'sawtooth', 0.08, 0.4); },
   heal() { tone(700, 0.15, 'sine', 0.15, 1.5); },
   coin() { tone(1250, 0.06, 'square', 0.12); setTimeout(() => tone(1650, 0.1, 'square', 0.12), 70); },
@@ -1428,10 +1540,10 @@ try { autoStart = localStorage.getItem('gel-auto') === '1'; } catch (e) {}
 
 let MENU = true;
 function newGame(demo) {
-  G = { money: 750 + (MOD.money || 0), lives: MOD.lives || 100, round: 1, inRound: false, roundT: 0, spawnQ: [], spawnN: 0,
+  G = { money: 750 + (MOD.money || 0) + (MAPTYPES[MAP.type].money || 0), lives: MOD.lives || 100, round: 1, inRound: false, roundT: 0, spawnQ: [], spawnN: 0,
     enemies: [], towers: [], projs: [], fx: [], time: 0, over: false, won: false, pops: 0, leaks: [], roundLeaked: false, recorded: false, shake: 0, seen: new Set(['1']),
     demo: !!demo, demoT: 0.2, parts: [], texts: [], combo: 0, comboT: 0, slowmo: 0, perfect: 0,
-    tech: new Set(), techWait: false, techN: 0, ev: null, sand: false, meteors: [], eruptT: 14,
+    tech: new Set(), techWait: false, techN: 0, ev: null, sand: false, meteors: [], eruptT: 14, traps: [], saved: false,
     // Para el resumen final y los logros
     earned: 0, lostR: [], bestPerfect: 0, cuts: 0, bosses: 0, sold: [], newAch: [] };
   G.shownMoney = G.money;
@@ -1455,11 +1567,12 @@ function placeDemoTowers() {
 }
 const DEMO_POOL = ['1', '2', '3', '4', '5', 'S', 'X', 'B', 'L', 'A', 'M', 'C'];
 const DEMO_POOL_V2 = DEMO_POOL.concat(['R', 'V', 'K']);
+const DEMO_POOL_V4 = DEMO_POOL_V2.concat(['W', 'N', 'P']);
 function demoSpawn() {
   G.demoT -= DT;
   if (G.demoT > 0 || G.enemies.length > 45) return;
   G.demoT = 0.55;
-  const pool = V2 ? DEMO_POOL_V2 : DEMO_POOL, t = pool[Math.floor(Math.random() * pool.length)];
+  const pool = isV4(dateKey) ? DEMO_POOL_V4 : V2 ? DEMO_POOL_V2 : DEMO_POOL, t = pool[Math.floor(Math.random() * pool.length)];
   G.enemies.push(makeEnemy(t, 0, { camo: Math.random() < 0.12, regen: Math.random() < 0.12, shield: Math.random() < 0.12 ? 2 : 0 }, pathFor(t)));
 }
 // Las voladoras usan las rutas aéreas; el resto, los caminos (alternando si hay varios)
@@ -1475,7 +1588,7 @@ function makeEnemy(t, d, o, pi) {
   const e = { id: ++eid, t, pi: pi || 0, d: Math.max(0, d), camo: !!o.camo, regen: !!o.regen, top: o.top || chainTop(t), rt: 0, shield: o.shield || 0,
     hp, maxHp: hp, alive: true, frozen: 0, thaw: 0, slow: 0, bossSlow: 0, perma: 0, immune: 0, hidden: false, phased: false,
     hopT: 1.2 + Math.random(), hopping: 0, spawnT: 1.5, spawned: 0, burnT: 0, burnTick: 0, burnSrc: null, slowF: 0.5, flashT: -1, x: 0, y: 0, dx: 1, dy: 0,
-    fly: !!MAP.paths[pi || 0].air, healT: 2 + Math.random(), mark: 0 };
+    fly: !!MAP.paths[pi || 0].air, healT: 2 + Math.random(), mark: 0, boost: 0, push: 0, windT: 0 };
   placeEnemy(e); e.px = e.x; e.py = e.y;
   return e;
 }
@@ -1488,7 +1601,10 @@ function speedOf(e) {
   let s = BASE * GEL[e.t].speed * modSpeed * zoneMult(e.pi, e.d) * (BIO.speed || 1);
   if (G.ev === 'viento') s *= 0.85;
   if (G.ev === 'turbo') s *= 1.2;
+  if (G.ev === 'desfile') s *= 1.1;
+  if (e.boost > 0) s *= 1.25;
   if (hasTech('plomo')) s *= 0.94;
+  if (hasTech('ultima') && e.d > MAP.paths[e.pi].len * 0.75) s *= 0.8;
   if (e.slow > 0) s *= e.slowF || 0.5;
   if (e.bossSlow > 0) s *= 0.6;
   return s;
@@ -1567,23 +1683,25 @@ function damage(e, dmg, src) {
   if (!targetable(e) || dmg <= 0) return false;
   if (e.fly && src.ground) return false;
   if (e.mark > 0) dmg += 1;
+  if (e.maxHp > 0 && src.tower && src.pid !== -1 && hasTech('cazajefes')) dmg += 2;
   const T = GEL[e.t];
   if (T.armored && !src.armor) return false;
   if (T.noBlast && src.blast) return false;
   if (e.shield > 0) {
-    e.shield--; e.flashT = VT; addFx({ k: 'shield', x: e.x, y: e.y, r: T.r }); sfx.bubble();
+    e.shield = hasTech('alfiler') ? 0 : e.shield - 1; e.flashT = VT; addFx({ k: 'shield', x: e.x, y: e.y, r: T.r }); sfx.bubble();
     if (!e.shield) burst(e.x, e.y, '#a8e1ff', 10, 140, 3);
     return true;
   }
   if (e.maxHp > 0) {
     const take = Math.min(e.hp, dmg); e.hp -= take; dmg -= take; e.flashT = VT;
     if (e.hp > 0) return true;
-    if (T.boss) { G.shake = 14; G.slowmo = 0.9; sfx.boom(); sfx.win(); showBanner('¡Gelatón reventado!', 'boss'); confetti(e.x, e.y, 70); }
+    if (T.boss) { G.shake = 14; G.slowmo = 0.9; sfx.boom(); sfx.win(); showBanner(T.queen ? '¡Reina reventada!' : '¡Gelatón reventado!', 'boss'); confetti(e.x, e.y, 70); }
+    if (T.pinata && !G.demo) { sfx.coin(); sfx.perfect(); showBanner('¡Piñata!', 'new'); confetti(e.x, e.y, 50); achUnlock('pinata'); }
   } else dmg -= 1;
-  const gain = (T.boss ? 60 : (T.hp ? 6 : 1)) * (G.round <= 20 ? 1 : G.round <= 30 ? 0.6 : 0.4) * (G.ev === 'oro' || G.ev === 'turbo' ? 2 : 1)
-    * (MOD.gainMul || 1) * (hasTech('apuesta') ? 1.3 : 1) * ((T.hp || T.boss) && hasTech('cazador') ? 3 : 1);
+  const gain = T.pinata ? 120 + 6 * G.round : (T.boss ? 60 : (T.hp ? 6 : 1)) * (G.round <= 20 ? 1 : G.round <= 30 ? 0.6 : 0.4) * (G.ev === 'oro' || G.ev === 'turbo' ? 2 : 1)
+    * (MOD.gainMul || 1) * (BIO.gainMul || 1) * (hasTech('apuesta') ? 1.3 : 1) * ((T.hp || T.boss) && hasTech('cazador') ? 3 : 1);
   e.alive = false; G.money += gain; G.pops++; G.earned += gain;
-  if (T.boss && !G.demo) { G.bosses++; achUnlock('gigante'); }
+  if (T.boss && !G.demo) { G.bosses++; achUnlock(T.queen ? 'reina' : 'gigante'); }
   if (src.tower) src.tower.pops++;
   addFx({ k: 'pop', x: e.x, y: e.y, c: T.color, r: T.r });
   popBurst(e, T);
@@ -1594,7 +1712,7 @@ function damage(e, dmg, src) {
     const gap = T.boss ? 22 : T.r > 16 ? 14 : 9;
     for (let i = 0; i < T.child.length; i++) {
       const c = makeEnemy(T.child[i], e.d - i * gap, { camo: e.camo, regen: e.regen, top: e.top }, e.pi);
-      c.immune = src.pid; c.slow = e.slow;
+      c.immune = src.pid; c.slow = e.slow; c.push = e.push; c.windT = e.windT;
       G.enemies.push(c);
       if (i === 0 && dmg > 0) damage(c, dmg, src);
     }
@@ -1664,9 +1782,80 @@ function applyBurn(e, dur, tower) {
   e.burnT = Math.max(e.burnT, dur); e.burnSrc = tower;
 }
 
+// Trampera: puntos del camino que alcanza (se recalculan si cambia el alcance)
+function trapSpots(tw, R) {
+  if (tw.spots && tw.spotsR === R) return tw.spots;
+  const out = [];
+  for (let pi = 0; pi < MAP.ground; pi++) {
+    const p = MAP.paths[pi].pts;
+    for (let i = 4; i < p.length - 8; i += 4) {
+      const q = p[i];
+      if (q[0] < 6 || q[0] > LW - 6 || q[1] < 6 || q[1] > LH - 6 || (q[0] - tw.x) ** 2 + (q[1] - tw.y) ** 2 > R * R || pathHidden(pi, i * STEP)) continue;
+      out.push(q);
+    }
+  }
+  tw.spotsR = R; return (tw.spots = out);
+}
+function layTrap(tw, R) {
+  const s = tw.s, mine = G.traps.filter(t => t.tower === tw); if (mine.length >= s.max) return false;
+  const spots = trapSpots(tw, R); if (!spots.length) return false;
+  // De varios lugares al azar se queda con el más lejos de sus otras trampas
+  let best = null, bv = -1;
+  for (let k = 0; k < 8; k++) {
+    const q = spots[Math.floor(Math.random() * spots.length)];
+    let v = 1e9; for (const t of mine) v = Math.min(v, (t.x - q[0]) ** 2 + (t.y - q[1]) ** 2);
+    if (v > bv) { bv = v; best = q; }
+  }
+  const x = best[0] + (Math.random() - 0.5) * 12, y = best[1] + (Math.random() - 0.5) * 12;
+  tw.angle = Math.atan2(y - tw.y, x - tw.x);
+  G.traps.push({ id: ++pid, x, y, uses: s.uses, hit: new Set(), tower: tw, k: tw.tiers[0] > 0 ? tw.mode : -1, t0: VT });
+  return true;
+}
+function stepTraps() {
+  if (!G.traps.length) return;
+  for (const t of G.traps) {
+    const s = t.tower.s;
+    for (const e of G.enemies) {
+      if (t.uses <= 0) break;
+      if (!targetable(e) || e.fly || t.hit.has(e.id) || e.immune === t.id) continue;
+      const rr = GEL[e.t].r * 0.7 + 11;
+      if ((e.x - t.x) ** 2 + (e.y - t.y) ** 2 > rr * rr) continue;
+      t.hit.add(e.id);
+      if (s.explodeHit) { t.uses = 0; explode(t.x, t.y, s, t.tower, s.explodeHit, 14, true); sfx.boom(); break; }
+      t.uses--;
+      if (s.glue && !GEL[e.t].boss) { e.slow = Math.max(e.slow, s.glue); e.slowF = s.slowF || 0.5; }
+      if (s.burn) applyBurn(e, s.burn, t.tower);
+      const ex = e.x, ey = e.y;
+      if (!damage(e, s.dmg, { pid: t.id, armor: !!s.armor, blast: false, tower: t.tower, ground: true })) { addFx({ k: 'clank', x: ex, y: ey }); sfx.clank(); }
+    }
+  }
+  G.traps = G.traps.filter(t => t.uses > 0 && G.towers.includes(t.tower));
+}
+
 function fireTower(tw) {
   const s = tw.s, R = effRange(tw);
   switch (s.kind) {
+    case 'trap': return (G.inRound || G.demo) && layTrap(tw, R);
+    case 'wind': {
+      // Sopla a las más adelantadas. Cada una solo se puede empujar cada tanto, así no quedan trabadas.
+      const list = inRange(tw, R, true).filter(e => s.dmg > 0 || (e.windT <= 0 && !GEL[e.t].boss)); if (!list.length) return false;
+      list.sort((a, b) => b.d - a.d);
+      const src = { pid: ++pid, armor: !!s.armor, blast: false, tower: tw };
+      tw.angle = Math.atan2(list[0].y - tw.y, list[0].x - tw.x);
+      for (const e of list.slice(0, s.targets)) {
+        const T = GEL[e.t];
+        if (e.windT <= 0 && !T.boss) {
+          e.push = s.push * (T.r > 16 ? 0.5 : 1); e.windT = 2.6; tw.pushed = (tw.pushed || 0) + 1;
+          if (s.cold && !T.noFreeze) { e.slow = Math.max(e.slow, s.cold); e.slowF = 0.5; }
+          if (s.freezeHit && !T.noFreeze) e.frozen = Math.max(e.frozen, s.freezeHit * (BIO.freezeMul || 1));
+        }
+        if (s.deshield && e.shield > 0) { e.shield = 0; burst(e.x, e.y, '#a8e1ff', 8, 130, 3); sfx.bubble(); }
+        if (s.dmg > 0) { const ex = e.x, ey = e.y; if (!damage(e, s.dmg, src)) addFx({ k: 'clank', x: ex, y: ey }); }
+      }
+      addFx({ k: 'wind', x: tw.x, y: tw.y, r: R, a: tw.angle, c: s.cold ? '#bff0ff' : s.armor ? '#ffe9a8' : '#ffffff' });
+      sfx.wind();
+      return true;
+    }
     case 'proj': {
       const t = findTarget(tw, R); if (!t) return false;
       const p = lead(t, tw.x, tw.y, s.speed);
@@ -1819,7 +2008,7 @@ function fireTower(tw) {
 function spawnFromQueue(s) {
   const e = makeEnemy(s.t, 0, { camo: s.camo, regen: s.regen, shield: s.shield, hp: s.hp }, pathFor(s.t));
   G.enemies.push(e);
-  if (s.t === 'G') { G.shake = 6; sfx.boss(); }
+  if (GEL[s.t].boss) { G.shake = 6; sfx.boss(); }
   const flag = s.regen && !G.seen.has('regen') ? 'regen' : s.shield && !G.seen.has('shield') ? 'shield' : !G.seen.has(s.t) ? s.t : null;
   if (flag) {
     G.seen.add(flag);
@@ -1836,6 +2025,7 @@ function envMul(high, lit) {
   let k = 1;
   if (BIO.night && !lit) k *= 0.85;
   if (G.sand) k *= 0.75;
+  if (G.ev === 'apagon' && !lit) k *= 0.8;
   return k;
 }
 function effRange(tw) { const R = tw.s.range; return R === Infinity ? R : R * envMul(tw.high, tw.lit); }
@@ -1890,6 +2080,26 @@ function step() {
     const T = GEL[e.t];
     if (T.phase) e.phased = ((G.time + e.id * 0.37) % 2.4) > 1.45;
     if (e.mark > 0) e.mark -= DT;
+    if (e.boost > 0) e.boost -= DT;
+    if (e.windT > 0) e.windT -= DT;
+    if (e.push > 0) { const b = Math.min(e.push, 320 * DT); e.push -= b; e.d = Math.max(0, e.d - b); placeEnemy(e); }
+    if (T.captain && !e.hidden) for (const o of E) if (o !== e && o.alive && !GEL[o.t].captain && !GEL[o.t].boss && (o.x - e.x) ** 2 + (o.y - e.y) ** 2 < 85 * 85) o.boost = 0.15;
+    if (T.bubbler && !e.hidden && e.x > 0 && e.x < LW) {
+      e.healT -= DT;
+      if (e.healT <= 0) {
+        e.healT = 3.4; let n = 0;
+        for (const o of E) if (o !== e && n < 6 && o.alive && !o.shield && !GEL[o.t].boss && !GEL[o.t].bubbler && (o.x - e.x) ** 2 + (o.y - e.y) ** 2 < 80 * 80) { o.shield = 1; n++; }
+        if (n) { addFx({ k: 'bubble', x: e.x, y: e.y }); sfx.bubble(); }
+      }
+    }
+    if (T.queen && !e.hidden && e.x > 0 && e.x < LW && e.spawned < 8) {
+      e.spawnT -= DT;
+      if (e.spawnT <= 0) {
+        e.spawnT = 4; e.spawned++;
+        for (let k = 0; k < 2; k++) { const c = makeEnemy(e.maxHp < 100 ? 2 : 5, e.d + 26 + k * 16, {}, e.pi); c.shield = 1; G.enemies.push(c); }
+        addFx({ k: 'bubble', x: e.x, y: e.y });
+      }
+    }
     if (T.healer && !e.hidden && e.x > 0 && e.x < LW) {
       e.healT -= DT;
       if (e.healT <= 0) {
@@ -1931,7 +2141,9 @@ function step() {
     if (e.d >= MAP.paths[e.pi].len) {
       e.alive = false;
       if (G.demo) continue;
+      if (T.pinata) { toast('Se escapó la piñata. No perdés vidas.'); continue; }
       G.roundLeaked = true;
+      if (hasTech('seguro') && !G.saved && !T.boss) { G.saved = true; floatText(Math.min(LW - 40, Math.max(40, e.x)), Math.min(LH - 30, Math.max(30, e.y)), '¡Seguro!', '#8fe3ff', 20); continue; }
       const lost = hasTech('muralla') ? Math.max(1, Math.round(leakCost(e) * 0.75)) : leakCost(e);
       G.lives = Math.max(0, G.lives - lost); G.lostR[G.round - 1] = (G.lostR[G.round - 1] || 0) + lost;
       sfx.leak(); hurtFx(e, lost);
@@ -1940,6 +2152,7 @@ function step() {
     }
     placeEnemy(e);
   }
+  stepTraps();
   for (const tw of G.towers) {
     tw.cd -= DT;
     if (tw.cd > 0) continue;
@@ -2009,12 +2222,12 @@ function startRound() {
   for (const tw of G.towers) tw.fresh = 0;
   // Si se recarga la página en medio de la ronda, se sigue desde el comienzo de esta ronda
   saveRun();
-  G.spawnQ = q; G.roundT = 0; G.inRound = true; G.roundLeaked = false;
+  G.spawnQ = q; G.roundT = 0; G.inRound = true; G.roundLeaked = false; G.saved = false; G.traps = [];
   if (selected) renderInfo();
   G.ev = ROUNDS[G.round - 1].ev || null; G.meteorT = 2; G.eruptT = 10;
-  const boss = ROUNDS[G.round - 1].some(g => g.type === 'G');
+  const boss = ROUNDS[G.round - 1].some(g => GEL[g.type].boss), onlyQ = boss && !ROUNDS[G.round - 1].some(g => g.type === 'G');
   if (G.ev) { showBanner(`¡${EVENTS[G.ev].name}!`, 'new'); toast(`Esta ronda: ${EVENTS[G.ev].desc}`, 3000); }
-  else showBanner(boss ? '¡Llega el Gelatón!' : `Ronda ${G.round}`, boss ? 'boss' : '');
+  else showBanner(boss ? (onlyQ ? '¡Llega la Reina!' : '¡Llega el Gelatón!') : `Ronda ${G.round}`, boss ? 'boss' : '');
   sfx.start();
   renderControls();
 }
@@ -2037,7 +2250,7 @@ function endRound() {
     toast(`Ronda ${G.round} superada · +$${bonus}`);
   }
   G.money += bonus; G.earned += bonus;
-  G.ev = null; G.sand = false;
+  G.ev = null; G.sand = false; G.traps = [];
   // Granjas y tecnologías que dan plata al final de la ronda
   let extra = 0;
   for (const tw of G.towers) {
@@ -2064,7 +2277,7 @@ function endRound() {
 // ---------- Tecnologías ----------
 function techOffer() {
   const rng = mulberry32(hashStr('gel-tech:' + dateKey + ':' + G.techN));
-  const pool = (isV3(dateKey) ? TECH_IDS_V3 : TECH_IDS_V2).filter(id => !G.tech.has(id) && (!TECHS[id].need || TECHS[id].need.some(k => ALLOWED.has(k))));
+  const pool = (isV4(dateKey) ? TECH_IDS_V4 : isV3(dateKey) ? TECH_IDS_V3 : TECH_IDS_V2).filter(id => !G.tech.has(id) && (!TECHS[id].need || TECHS[id].need.some(k => ALLOWED.has(k))));
   for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
   return pool.slice(0, MOD.techChoices || 3);
 }
@@ -2074,6 +2287,7 @@ function pickTech(id) {
   G.tech.add(id); G.techWait = false; G.techN++;
   if (id === 'ahorro') { G.money += cofreAmount(); G.earned += cofreAmount(); }
   if (id === 'vidas') G.lives += 30;
+  if (id === 'valiente') { G.money += 450; G.earned += 450; G.lives = Math.max(1, G.lives - 30); }
   restatAll(); saveRun();
   sfx.tech(); showBanner(TECHS[id].n, 'new');
   for (let i = 0; i < 3; i++) confetti(LW * (0.25 + i * 0.25), LH + 10, 10);
@@ -2110,7 +2324,7 @@ function placeError(key, x, y) {
   if (x < TR || y < TR || x > LW - TR || y > LH - TR) return 'Fuera del mapa';
   if (distToPaths(MAP, x, y) < PATH_W / 2 + TR - 3) return 'No se puede sobre el camino';
   if (MAP.rocks.some(o => Math.hypot(o.x - x, o.y - y) < o.r + TR - 3)) return 'Hay una roca';
-  if (MAP.trees.some(t => !t.cut && Math.hypot(t.x - x, t.y - y) < t.r + TR - 4)) return 'Hay un árbol: tocalo para talarlo';
+  if (MAP.trees.some(t => !t.cut && Math.hypot(t.x - x, t.y - y) < t.r + TR - 4)) return BIO.treeName ? `Hay un ${BIO.treeName.toLowerCase()}: tocalo para sacarlo` : 'Hay un árbol: tocalo para talarlo';
   const hill = onHill(x, y);
   if (!hill && MAP.hills.some(h => inEllipse(h, x, y, TR - 2))) return 'Muy pegado a la colina';
   if (MAP.lava.some(p => inEllipse(p, x, y, TR - 4))) return 'Ahí hay lava: no se puede construir';
@@ -2172,6 +2386,15 @@ function computeStats(tw) {
     if (T.has('filo') && (k === 'honda' || k === 'erizo' || k === 'barco')) s.pierce = (s.pierce || 1) + 1;
     if (T.has('cobre') && k === 'rayo') s.jumps += 2;
     if (T.has('calibre') && k === 'vigia') s.dmg += 1;
+  }
+  // Lo que cambia el ambiente (desde el 18/12)
+  if (BIO.jumps && k === 'rayo') s.jumps += BIO.jumps;
+  if (BIO.blastMul) { if (typeof s.blast === 'number') s.blast *= BIO.blastMul; if (s.explodeHit) s.explodeHit *= BIO.blastMul; }
+  if (BIO.rangeMul && k !== 'granja' && s.range !== Infinity) s.range *= BIO.rangeMul;
+  if (G && G.tech && G.tech.size && k !== 'faro') {
+    const T = G.tech;
+    if (T.has('trampas') && k === 'trampera') { s.max += 6; if (!s.explodeHit) s.uses += 2; }
+    if (T.has('aspas') && k === 'ventilador') { s.push *= 1.4; s.rate *= 0.85; }
     if (T.has('abono') && k === 'granja') s.incomeMul = (s.incomeMul || 1) * 1.3;
     if (T.has('radar') && k !== 'granja') { s.camo = true; s.rate *= 1.1; }
     if (T.has('pesadas') && s.dmg > 0 && k !== 'granja') { s.dmg += 1; s.rate *= 1.25; }
@@ -2218,7 +2441,8 @@ function buyPot(tw, idx) {
 }
 // Lo gastado en la pausa (antes de empezar la ronda) se devuelve entero; lo demás, al 70%
 const sellValue = tw => { const f = Math.min(tw.fresh || 0, tw.spent); return Math.floor(f + (tw.spent - f) * (hasTech('reciclaje') ? 0.9 : 0.7)); };
-const treeCost = t => MOD.freeTrees ? 0 : Math.round((40 + t.r * 4) * (BIO.halfTrees ? 0.5 : 1) / 5) * 5;
+const treeCost = t => MOD.freeTrees ? 0 : Math.round((40 + t.r * 4) * (BIO.halfTrees ? 0.5 : 1) * (BIO.treeMul || 1) / 5) * 5;
+const treeName = () => BIO.treeName || 'Árbol';
 
 // ---------- Dibujo ----------
 const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
@@ -2289,11 +2513,12 @@ function strokePath(g, path) {
   g.lineTo(p[p.length - 1][0], p[p.length - 1][1]);
 }
 function drawPond(g, p) {
-  g.fillStyle = '#3d9fd6'; g.beginPath(); g.ellipse(p.x, p.y + 3, p.rx + 5, p.ry + 5, 0, 0, Math.PI * 2); g.fill();
-  g.fillStyle = '#5cc6f2'; g.beginPath(); g.ellipse(p.x, p.y, p.rx, p.ry, 0, 0, Math.PI * 2); g.fill();
+  const WC = BIO.water || ['#3d9fd6', '#5cc6f2'];
+  g.fillStyle = WC[0]; g.beginPath(); g.ellipse(p.x, p.y + 3, p.rx + 5, p.ry + 5, 0, 0, Math.PI * 2); g.fill();
+  g.fillStyle = WC[1]; g.beginPath(); g.ellipse(p.x, p.y, p.rx, p.ry, 0, 0, Math.PI * 2); g.fill();
   g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 3;
   g.beginPath(); g.ellipse(p.x - p.rx * 0.25, p.y - p.ry * 0.3, p.rx * 0.35, p.ry * 0.25, 0, Math.PI * 1.1, Math.PI * 1.7); g.stroke();
-  g.fillStyle = '#5fbf4a';
+  g.fillStyle = BIO.water ? '#fff1e2' : '#5fbf4a';
   for (let k = 0; k < 3; k++) { const a = k * 2.1 + p.x * 0.01; g.beginPath(); g.arc(p.x + Math.cos(a) * p.rx * 0.6, p.y + Math.sin(a) * p.ry * 0.55, 5, 0.4, Math.PI * 2 - 0.2); g.lineTo(p.x + Math.cos(a) * p.rx * 0.6, p.y + Math.sin(a) * p.ry * 0.55); g.fill(); }
 }
 function drawLava(g, p) {
@@ -2323,6 +2548,48 @@ function drawTree(g, t) {
     for (const sg of [-1, 1]) { g.beginPath(); g.ellipse(t.x + sg * t.r * 0.62, t.y - t.r * 0.15 * sg, w * 0.55, t.r * 0.45, 0, 0, Math.PI * 2); g.fill(); g.stroke(); }
     g.strokeStyle = '#2f6e32'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(t.x, t.y - t.r * 0.8); g.lineTo(t.x, t.y + t.r * 0.8); g.stroke();
     g.fillStyle = '#ff86d6'; g.beginPath(); g.arc(t.x, t.y - t.r * 1.0, 3.2, 0, Math.PI * 2); g.fill();
+  } else if (kind === 'palm') { // palmera vista de arriba
+    for (let i = 0; i < 7; i++) {
+      const a = i * Math.PI * 2 / 7 + t.x * 0.05, c = Math.cos(a), s = Math.sin(a), L = t.r * 1.12;
+      g.fillStyle = i % 2 ? '#3fa24a' : '#57bf5c';
+      g.beginPath(); g.moveTo(t.x, t.y); g.quadraticCurveTo(t.x + c * L * 0.5 - s * t.r * 0.42, t.y + s * L * 0.5 + c * t.r * 0.42, t.x + c * L, t.y + s * L);
+      g.quadraticCurveTo(t.x + c * L * 0.5 + s * t.r * 0.3, t.y + s * L * 0.5 - c * t.r * 0.3, t.x, t.y); g.closePath(); g.fill(); g.lineWidth = 2; g.stroke();
+    }
+    g.fillStyle = '#8a5a2b'; for (const [dx, dy] of [[-0.14, -0.1], [0.16, -0.06], [0, 0.17]]) { g.beginPath(); g.arc(t.x + dx * t.r, t.y + dy * t.r, t.r * 0.17, 0, Math.PI * 2); g.fill(); g.lineWidth = 1.5; g.stroke(); }
+  } else if (kind === 'building') { // edificio visto de arriba
+    const S = t.r * 0.95, C = [['#e07a5f', '#c4604a'], ['#81b29a', '#5f927b'], ['#f2cc8f', '#d1a865'], ['#8fa8d6', '#6c86b8']][Math.round(t.x + t.y) % 4];
+    g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(t.x - S + 6, t.y - S + 7, S * 2, S * 2);
+    g.fillStyle = C[1]; g.beginPath(); g.rect(t.x - S, t.y - S, S * 2, S * 2); g.fill(); g.stroke();
+    g.fillStyle = C[0]; g.fillRect(t.x - S + 4, t.y - S + 4, S * 2 - 8, S * 2 - 8);
+    g.fillStyle = '#d6dbe2'; g.beginPath(); g.rect(t.x - S * 0.15, t.y - S * 0.55, S * 0.6, S * 0.45); g.fill(); g.lineWidth = 1.5; g.stroke();
+    g.fillStyle = '#5b6373'; g.beginPath(); g.arc(t.x - S * 0.45, t.y + S * 0.4, S * 0.2, 0, Math.PI * 2); g.fill(); g.stroke();
+  } else if (kind === 'server') { // antena con luz
+    g.fillStyle = '#151b2b'; g.beginPath(); for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; g.lineTo(t.x + Math.cos(a) * t.r, t.y + Math.sin(a) * t.r); } g.closePath(); g.fill(); g.stroke();
+    g.fillStyle = '#3a4563'; g.beginPath(); for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; g.lineTo(t.x + Math.cos(a) * t.r * 0.72, t.y + Math.sin(a) * t.r * 0.72); } g.closePath(); g.fill();
+    const gl = g.createRadialGradient(t.x, t.y, 1, t.x, t.y, t.r * 0.6); gl.addColorStop(0, '#ffffff'); gl.addColorStop(0.4, t.x % 2 < 1 ? '#4fd1ff' : '#c58bff'); gl.addColorStop(1, 'rgba(79,209,255,0)');
+    g.fillStyle = gl; g.beginPath(); g.arc(t.x, t.y, t.r * 0.6, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = 'rgba(79,209,255,.8)'; g.lineWidth = 1.5; for (let i = 0; i < 3; i++) { const a = i * 2.1 + t.y * 0.1; g.beginPath(); g.moveTo(t.x + Math.cos(a) * t.r * 0.75, t.y + Math.sin(a) * t.r * 0.75); g.lineTo(t.x + Math.cos(a) * t.r * 1.25, t.y + Math.sin(a) * t.r * 1.25); g.stroke(); g.fillStyle = '#4fd1ff'; g.beginPath(); g.arc(t.x + Math.cos(a) * t.r * 1.3, t.y + Math.sin(a) * t.r * 1.3, 2.2, 0, Math.PI * 2); g.fill(); }
+  } else if (kind === 'coral') { // coral con ramitas
+    const col = ['#ff7f6e', '#ffa94d', '#c77dff'][Math.round(t.x) % 3];
+    g.strokeStyle = '#22304a'; g.lineCap = 'round';
+    const br = (x, y, a, L, w, d) => { const x2 = x + Math.cos(a) * L, y2 = y + Math.sin(a) * L; for (const [c, lw] of [['#22304a', w + 3], [col, w]]) { g.strokeStyle = c; g.lineWidth = lw; g.beginPath(); g.moveTo(x, y); g.lineTo(x2, y2); g.stroke(); } if (d > 0) { br(x2, y2, a - 0.55, L * 0.7, w * 0.75, d - 1); br(x2, y2, a + 0.5, L * 0.7, w * 0.75, d - 1); } else { g.fillStyle = '#fff3e0'; g.beginPath(); g.arc(x2, y2, w * 0.45, 0, Math.PI * 2); g.fill(); } };
+    for (let i = 0; i < 3; i++) br(t.x, t.y + t.r * 0.3, -Math.PI / 2 + (i - 1) * 0.75, t.r * 0.55, t.r * 0.32, 2);
+    g.fillStyle = col; g.strokeStyle = '#22304a'; g.lineWidth = 2; g.beginPath(); g.ellipse(t.x, t.y + t.r * 0.35, t.r * 0.45, t.r * 0.25, 0, 0, Math.PI * 2); g.fill(); g.stroke();
+  } else if (kind === 'crystal') { // cristales lunares
+    const cols = [['#b48cff', '#e2d4ff'], ['#7fd8ff', '#d9f4ff']][Math.round(t.y) % 2];
+    for (const [dx, h, w, a] of [[-0.45, 1.0, 0.32, -0.35], [0.42, 0.9, 0.3, 0.3], [0, 1.35, 0.38, 0]]) {
+      g.save(); g.translate(t.x + dx * t.r, t.y + t.r * 0.45); g.rotate(a);
+      g.fillStyle = cols[0]; g.beginPath(); g.moveTo(-w * t.r, 0); g.lineTo(-w * t.r, -h * t.r * 0.7); g.lineTo(0, -h * t.r); g.lineTo(w * t.r, -h * t.r * 0.7); g.lineTo(w * t.r, 0); g.closePath(); g.fill(); g.lineWidth = 2; g.stroke();
+      g.fillStyle = cols[1]; g.beginPath(); g.moveTo(-w * t.r * 0.3, -t.r * 0.1); g.lineTo(-w * t.r * 0.3, -h * t.r * 0.65); g.lineTo(0, -h * t.r * 0.88); g.lineTo(0, -t.r * 0.1); g.closePath(); g.fill();
+      g.restore();
+    }
+  } else if (kind === 'lolly') { // chupetín en espiral
+    const P = [['#ff5f8f', '#fff1f6'], ['#39c2b0', '#eafffb'], ['#ffb02e', '#fff7dc']][Math.round(t.x) % 3];
+    g.strokeStyle = '#22304a'; g.lineWidth = 7; g.lineCap = 'round'; g.beginPath(); g.moveTo(t.x, t.y); g.lineTo(t.x, t.y + t.r * 1.35); g.stroke();
+    g.strokeStyle = '#fff'; g.lineWidth = 3.5; g.stroke();
+    g.fillStyle = P[0]; g.strokeStyle = '#22304a'; g.lineWidth = 2.5; g.beginPath(); g.arc(t.x, t.y, t.r, 0, Math.PI * 2); g.fill(); g.stroke();
+    g.strokeStyle = P[1]; g.lineWidth = t.r * 0.2; g.beginPath();
+    for (let k = 0; k <= 60; k++) { const a = k / 60 * Math.PI * 4.6, rr = t.r * 0.82 * k / 60; g.lineTo(t.x + Math.cos(a) * rr, t.y + Math.sin(a) * rr); } g.stroke();
   } else if (kind === 'dead') {
     g.fillStyle = '#3a2f2c'; g.beginPath(); g.arc(t.x, t.y, t.r * 0.85, 0, Math.PI * 2); g.fill(); g.stroke();
     g.strokeStyle = '#ff7a1a'; g.lineWidth = 2;
@@ -2336,7 +2603,7 @@ function drawTree(g, t) {
     g.fillStyle = L[1]; g.beginPath(); g.arc(t.x - t.r * 0.18, t.y - t.r * 0.2, t.r * 0.72, 0, Math.PI * 2); g.fill();
     g.fillStyle = L[2]; g.beginPath(); g.arc(t.x - t.r * 0.35, t.y - t.r * 0.38, t.r * 0.32, 0, Math.PI * 2); g.fill();
   }
-  if (XMAS && kind !== 'dead') drawTreeXmas(g, t, kind);
+  if (XMAS && ['pine', 'round', 'cactus', 'palm'].includes(kind)) drawTreeXmas(g, t, kind);
 }
 // Adornos de las fiestas (la posición sale de las coordenadas del árbol, no del azar del día)
 function drawTreeXmas(g, t, kind) {
@@ -2395,25 +2662,54 @@ function drawBackground() {
     g.fillStyle = BIO.ground; g.fillRect(0, 0, LW, LH);
     for (let i = 0; i < 26; i++) { g.fillStyle = r() < 0.5 ? BIO.patch[0] : BIO.patch[1]; g.beginPath(); g.ellipse(r() * LW, r() * LH, 40 + r() * 90, 25 + r() * 50, r() * 3, 0, Math.PI * 2); g.fill(); }
   }
-  g.strokeStyle = BIO.tuft; g.lineWidth = 2; g.lineCap = 'round';
-  for (let i = 0; i < 160; i++) { const x = r() * LW, y = r() * LH; if (!onLand(x, y)) continue; g.beginPath(); g.moveTo(x - 3, y - 4); g.lineTo(x, y + 2); g.lineTo(x + 3, y - 5); g.stroke(); }
+  // Detalles del suelo de los ambientes nuevos (desde el 18/12)
+  const dr = mulberry32(hashStr('gel-decor2:' + dateKey));
+  if (BIO.decor === 'tiles') {
+    g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 1.5;
+    for (let x = 0; x <= LW; x += 48) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, LH); g.stroke(); }
+    for (let y = 0; y <= LH; y += 48) { g.beginPath(); g.moveTo(0, y); g.lineTo(LW, y); g.stroke(); }
+    for (let i = 0; i < 10; i++) { const x = dr() * LW, y = dr() * LH; g.fillStyle = '#7cc46a'; g.strokeStyle = '#22304a'; g.lineWidth = 2; g.beginPath(); g.arc(x, y, 7, 0, Math.PI * 2); g.fill(); g.stroke(); }
+  } else if (BIO.decor === 'circuit') {
+    g.lineWidth = 2; g.lineCap = 'round';
+    for (let i = 0; i < 34; i++) {
+      let x = Math.round(dr() * LW / 24) * 24, y = Math.round(dr() * LH / 24) * 24; g.strokeStyle = dr() < 0.6 ? 'rgba(79,209,255,.35)' : 'rgba(197,139,255,.35)';
+      g.beginPath(); g.moveTo(x, y);
+      for (let k = 0; k < 3; k++) { if (dr() < 0.5) x += (dr() < 0.5 ? -1 : 1) * 48; else y += (dr() < 0.5 ? -1 : 1) * 48; g.lineTo(x, y); }
+      g.stroke(); g.fillStyle = g.strokeStyle; g.beginPath(); g.arc(x, y, 3.5, 0, Math.PI * 2); g.fill();
+    }
+  } else if (BIO.decor === 'caustic') {
+    g.strokeStyle = 'rgba(190,240,255,.22)'; g.lineWidth = 2.5;
+    for (let i = 0; i < 60; i++) { const x = dr() * LW, y = dr() * LH, s = 10 + dr() * 18; g.beginPath(); g.moveTo(x - s, y); g.quadraticCurveTo(x - s / 2, y - s * 0.5, x, y); g.quadraticCurveTo(x + s / 2, y + s * 0.5, x + s, y); g.stroke(); }
+    g.fillStyle = '#3fb58f'; g.strokeStyle = '#22304a'; g.lineWidth = 1.5;
+    for (let i = 0; i < 14; i++) { const x = dr() * LW, y = dr() * LH; for (const a of [-0.4, 0, 0.4]) { g.beginPath(); g.ellipse(x + Math.sin(a) * 8, y - 7, 2.5, 8, a, 0, Math.PI * 2); g.fill(); g.stroke(); } }
+  } else if (BIO.decor === 'craters') {
+    for (let i = 0; i < 22; i++) {
+      const x = dr() * LW, y = dr() * LH, rr = 8 + dr() * 26;
+      g.fillStyle = 'rgba(90,92,110,.28)'; g.beginPath(); g.ellipse(x, y, rr, rr * 0.8, 0, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = 'rgba(255,255,255,.45)'; g.lineWidth = 2; g.beginPath(); g.ellipse(x, y, rr, rr * 0.8, 0, 0.2, Math.PI * 0.9); g.stroke();
+    }
+  }
+  g.strokeStyle = BIO.tuft || 'transparent'; g.lineWidth = 2; g.lineCap = 'round';
+  for (let i = 0; i < (BIO.tuft ? 160 : 0); i++) { const x = r() * LW, y = r() * LH; if (!onLand(x, y)) continue; g.beginPath(); g.moveTo(x - 3, y - 4); g.lineTo(x, y + 2); g.lineTo(x + 3, y - 5); g.stroke(); }
   for (let i = 0; i < 40; i++) { const x = r() * LW, y = r() * LH; if (!onLand(x, y)) continue; g.fillStyle = r() < 0.5 ? BIO.dots[0] : BIO.dots[1]; g.beginPath(); g.arc(x, y, 2.2, 0, Math.PI * 2); g.fill(); }
   if (MAP.river) {
     // Río: una franja continua con reflejos
     const rv = MAP.river;
     g.lineJoin = 'round'; g.lineCap = 'round';
-    for (const [col, w] of [['#2f86b8', 92], ['#3d9fd6', 84], ['#5cc6f2', 72]]) { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); rv.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke(); }
+    const WC = BIO.water || ['#3d9fd6', '#5cc6f2'];
+    for (const [col, w] of [[BIO.water ? '#b04f86' : '#2f86b8', 92], [WC[0], 84], [WC[1], 72]]) { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); rv.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke(); }
     g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 2.5;
     for (let i = 1; i < rv.length - 1; i += 2) { const [x, y] = rv[i]; g.beginPath(); g.moveTo(x - 14 + (i % 3) * 8, y - 4); g.quadraticCurveTo(x - 6 + (i % 3) * 8, y - 9, x + 2 + (i % 3) * 8, y - 4); g.stroke(); }
   }
   for (const p of MAP.ponds) if (!p.river) drawPond(g, p);
   for (const p of MAP.lava) drawLava(g, p);
   g.lineJoin = 'round'; g.lineCap = 'round';
+  // Primero los bordes de todos los caminos, así donde se juntan queda un cruce limpio
+  for (const path of MAP.paths) if (!path.air) { strokePath(g, path); g.strokeStyle = 'rgba(0,0,0,.12)'; g.lineWidth = PATH_W + 14; g.stroke(); }
+  for (const path of MAP.paths) if (!path.air) { strokePath(g, path); g.strokeStyle = isl ? '#7a4a22' : BIO.edge; g.lineWidth = PATH_W + 8; g.stroke(); }
   for (const path of MAP.paths) {
     if (path.air) continue;
     const pi = MAP.paths.indexOf(path);
-    strokePath(g, path); g.strokeStyle = 'rgba(0,0,0,.12)'; g.lineWidth = PATH_W + 14; g.stroke();
-    strokePath(g, path); g.strokeStyle = isl ? '#7a4a22' : BIO.edge; g.lineWidth = PATH_W + 8; g.stroke();
     strokePath(g, path); g.strokeStyle = isl ? '#c48a4f' : BIO.road; g.lineWidth = PATH_W; g.stroke();
     if (isl) {
       g.strokeStyle = '#8f5a2c'; g.lineWidth = 2;
@@ -2425,6 +2721,7 @@ function drawBackground() {
       }
     } else {
       strokePath(g, path); g.strokeStyle = BIO.mid; g.lineWidth = PATH_W * 0.45; g.stroke();
+      if (BIO.dash) { strokePath(g, path); g.strokeStyle = BIO.dash; g.lineWidth = 3; g.setLineDash([16, 14]); g.stroke(); g.setLineDash([]); }
       for (let i = 0; i < path.pts.length; i += 23) { const p = path.pts[i]; g.fillStyle = BIO.grit; g.beginPath(); g.arc(p[0] + (r() - 0.5) * PATH_W * 0.7, p[1] + (r() - 0.5) * PATH_W * 0.7, 1.5 + r() * 2, 0, Math.PI * 2); g.fill(); }
     }
     for (const z of path.zones) {
@@ -2478,6 +2775,28 @@ function drawBackground() {
   // De noche todo el fondo queda más oscuro (las gelatinas y torres se dibujan encima, con luz)
   if (BIO.night) { g.fillStyle = 'rgba(12,20,60,.34)'; g.fillRect(0, 0, LW, LH); }
 }
+// Trampas de la Trampera en el piso: clavos, charquito de miel o mina
+function drawTraps(g) {
+  for (const t of G.traps) {
+    const s = t.tower.s, pop = Math.min(1, (VT - t.t0) / 0.15), gold = t.tower.tiers[0] >= 3;
+    g.save(); g.translate(t.x, t.y); g.scale(pop, pop); g.lineJoin = 'round';
+    g.strokeStyle = '#22304a'; g.lineWidth = 1.8;
+    if (t.k === 1) {
+      g.fillStyle = gold ? 'rgba(255,120,30,.92)' : 'rgba(255,180,40,.92)'; g.beginPath();
+      for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6, rr = i % 2 ? 9 : 12; g.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } g.closePath(); g.fill(); g.stroke();
+      g.fillStyle = 'rgba(255,255,255,.75)'; g.beginPath(); g.ellipse(-3, -3, 3.2, 1.8, -0.5, 0, Math.PI * 2); g.fill();
+    } else if (t.k === 2) {
+      g.fillStyle = '#3a3f4b'; g.beginPath(); g.arc(0, 0, 8.5, 0, Math.PI * 2); g.fill(); g.stroke();
+      g.fillStyle = Math.sin(VT * 9 + t.id) > 0 ? '#ff4d4d' : '#7a1f26'; g.beginPath(); g.arc(0, 0, 3.4, 0, Math.PI * 2); g.fill();
+      if (gold) { g.strokeStyle = '#ffc933'; g.beginPath(); g.arc(0, 0, 6, 0, Math.PI * 2); g.stroke(); }
+    } else {
+      g.fillStyle = gold ? '#ffc933' : '#e3e8ee'; g.beginPath();
+      for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 + t.id, rr = i % 2 ? 4 : 11; g.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } g.closePath(); g.fill(); g.stroke();
+      if (s.armor) { g.fillStyle = '#ff5a5a'; g.beginPath(); g.arc(0, 0, 2.2, 0, Math.PI * 2); g.fill(); }
+    }
+    g.restore();
+  }
+}
 // Clima y luces que se mueven: nieve, brasas, luciérnagas, arena y luz de los faros
 function drawWeather(g) {
   if (BIO.night) {
@@ -2496,9 +2815,17 @@ function drawWeather(g) {
   } else if (MAP.bio === 'nieve') {
     g.fillStyle = 'rgba(255,255,255,.85)';
     for (let i = 0; i < 46; i++) { const x = (i * 97 + Math.sin(VT + i) * 18 + VT * 12) % LW, y = (i * 53 + VT * (28 + (i % 5) * 6)) % LH; g.beginPath(); g.arc(x, y, 1.6 + (i % 3) * 0.7, 0, Math.PI * 2); g.fill(); }
-  } else if (XMAS && MAP.bio !== 'volcan' && MAP.bio !== 'desierto') {
+  } else if (XMAS && MAP.bio !== 'volcan' && MAP.bio !== 'desierto' && !BIO.hot && !BIO.noSnow) {
     // Nevada suave de las fiestas (más liviana que la del ambiente nieve)
     for (let i = 0; i < 34; i++) { const x = (i * 113 + Math.sin(VT * 0.8 + i) * 22 + VT * 8) % LW, y = (i * 67 + VT * (20 + (i % 4) * 5)) % LH; g.fillStyle = `rgba(255,255,255,${0.75 + (i % 3) * 0.1})`; g.beginPath(); g.arc(x, y, 1.8 + (i % 3) * 0.7, 0, Math.PI * 2); g.fill(); }
+  }
+  if (BIO.bubbles) { // burbujas que suben
+    g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 1.5;
+    for (let i = 0; i < 26; i++) { const x = (i * 149 + Math.sin(VT * 1.3 + i) * 10) % LW, y = LH - ((i * 83 + VT * (26 + (i % 4) * 7)) % LH); g.beginPath(); g.arc(x, y, 2 + (i % 3) * 1.3, 0, Math.PI * 2); g.stroke(); }
+  } else if (MAP.bio === 'tecno') { // chispitas que titilan
+    for (let i = 0; i < 20; i++) { const x = (i * 211 + 37) % LW, y = (i * 127 + 59) % LH, a = Math.max(0, Math.sin(VT * 3 + i * 1.9)); g.fillStyle = `rgba(79,209,255,${0.7 * a})`; g.beginPath(); g.arc(x, y, 2, 0, Math.PI * 2); g.fill(); }
+  } else if (MAP.bio === 'luna') { // polvo lunar que flota lento
+    for (let i = 0; i < 16; i++) { const x = (i * 173 + VT * 6) % LW, y = (i * 97 + Math.sin(VT * 0.7 + i) * 14 + 40) % LH; g.fillStyle = 'rgba(255,255,255,.55)'; g.beginPath(); g.arc(x, y, 1.6, 0, Math.PI * 2); g.fill(); }
   }
   if (MAP.bio === 'volcan') {
     for (let i = 0; i < 22; i++) { const x = (i * 131 + Math.sin(VT * 0.8 + i) * 20) % LW, y = LH - ((i * 71 + VT * (22 + (i % 4) * 8)) % LH), a = 0.4 + 0.4 * Math.sin(VT * 4 + i); g.fillStyle = `rgba(255,${120 + (i % 3) * 40},40,${a})`; g.beginPath(); g.arc(x, y, 1.8, 0, Math.PI * 2); g.fill(); }
@@ -2718,6 +3045,37 @@ function drawTower(g, key, x, y, angle, tiers, spin, alpha, high, tw) {
       g.fillStyle = gold ? '#ffc933' : '#ffe680'; g.beginPath(); g.arc(0, 0, r * (m === 0 ? 0.5 : 0.42), 0, TAU); g.fill(); g.stroke();
       g.fillStyle = '#fff'; g.beginPath(); g.arc(-2, -2, 2.2, 0, TAU); g.fill();
     }
+  } else if (key === 'trampera') {
+    disc(m === 1 ? '#f0a830' : m === 2 ? '#6b7484' : '#b98a5a'); trim();
+    g.fillStyle = 'rgba(0,0,0,.2)'; g.beginPath(); g.arc(0, 0, r * 0.66, 0, TAU); g.fill();
+    g.rotate(angle);
+    g.fillStyle = m === 2 ? '#454c59' : '#8a5a2b'; g.beginPath(); g.rect(4, -6, 15, 12); g.fill(); g.stroke(); // boca por donde salen
+    g.rotate(-angle); upright(g);
+    if (m === 1) { // Miel: frasco
+      g.fillStyle = '#ffd46a'; g.beginPath(); g.ellipse(0, 1, 8, 8.5, 0, 0, TAU); g.fill(); g.stroke();
+      g.fillStyle = '#8a5a2b'; g.fillRect(-6, -10, 12, 4.5); g.strokeRect(-6, -10, 12, 4.5);
+      g.fillStyle = '#e07b12'; g.beginPath(); g.arc(0, 2, 3.4, 0, TAU); g.fill();
+    } else if (m === 2) { // Minas
+      g.fillStyle = '#2d3440'; g.beginPath(); g.arc(0, 0, 8.5, 0, TAU); g.fill(); g.stroke();
+      g.fillStyle = Math.sin(VT * 7) > 0 ? '#ff4d4d' : '#8f2530'; g.beginPath(); g.arc(0, 0, 4, 0, TAU); g.fill();
+    } else { // Clavos
+      g.fillStyle = gold ? '#ffc933' : '#e3e8ee'; const n = m === 0 ? 7 : 5;
+      g.beginPath(); for (let i = 0; i < n * 2; i++) { const a = i * Math.PI / n - Math.PI / 2, rr = i % 2 ? 4 : 11.5; g.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } g.closePath(); g.fill(); g.stroke();
+      g.fillStyle = INK; g.beginPath(); g.arc(0, 0, 1.8, 0, TAU); g.fill();
+    }
+  } else if (key === 'ventilador') {
+    disc(m === 1 ? '#d3f1ff' : m === 2 ? '#8c93a3' : '#6fc3b2'); trim();
+    g.fillStyle = m === 2 ? '#5a6070' : 'rgba(34,48,74,.3)'; g.beginPath(); g.arc(0, 0, r * 0.78, 0, TAU); g.fill();
+    const n = m === 0 ? 5 : m === 2 ? 3 : 4, spinV = tw && tw.kickT && VT - tw.kickT < 0.6 ? 26 : 5;
+    g.save(); g.rotate(VT * spinV);
+    g.fillStyle = m === 1 ? '#6fc8f0' : m === 2 ? '#e3e8ee' : '#fff'; g.lineWidth = 1.8;
+    for (let i = 0; i < n; i++) {
+      g.save(); g.rotate(i * TAU / n); g.beginPath(); g.moveTo(0, 0);
+      if (m === 2) { g.lineTo(5, -r * 0.82); g.lineTo(-4, -r * 0.5); } else { g.quadraticCurveTo(r * 0.55, -r * 0.35, r * 0.12, -r * 0.74); g.quadraticCurveTo(-r * 0.22, -r * 0.5, 0, 0); }
+      g.closePath(); g.fill(); g.stroke(); g.restore();
+    }
+    g.restore();
+    g.fillStyle = gold ? '#ffc933' : '#ff7a5a'; g.lineWidth = 2; g.beginPath(); g.arc(0, 0, 4, 0, TAU); g.fill(); g.stroke();
   } else if (key === 'granja') {
     const box = (x0, y0, w, h, rr) => { g.beginPath(); g.moveTo(x0 + rr, y0); g.arcTo(x0 + w, y0, x0 + w, y0 + h, rr); g.arcTo(x0 + w, y0 + h, x0, y0 + h, rr); g.arcTo(x0, y0 + h, x0, y0, rr); g.arcTo(x0, y0, x0 + w, y0, rr); g.closePath(); };
     g.fillStyle = '#8a5a2b'; box(-r, -r, r * 2, r * 2, 6); g.fill(); g.stroke();
@@ -2807,6 +3165,8 @@ function drawGel(g, e, noUpright) {
   if (T.color2) {
     g.save(); body(); g.clip();
     if (e.t === 'B') { g.fillStyle = T.color2; g.fillRect(0, -r * 1.2, r * 1.3, r * 2.4); }
+    else if (e.t === 'P') { for (const [k, c] of [[-0.55, T.color2], [0, '#4fd1ff'], [0.55, T.color2]]) { g.fillStyle = c; g.fillRect(-r, r * k - r * 0.12, r * 2, r * 0.24); } }
+    else if (e.t === 'N') { g.fillStyle = 'rgba(230,247,255,.75)'; for (let k = 0; k < 4; k++) { const a = k * 1.7 + 0.5; g.beginPath(); g.arc(Math.cos(a) * r * 0.6, Math.sin(a) * r * 0.55 + r * 0.2, r * (0.14 + k % 2 * 0.08), 0, Math.PI * 2); g.fill(); } }
     else if (e.t === 'L') { g.fillStyle = T.color2; for (let k = 0; k < 5; k++) { const a = k * 1.3 + e.id; g.beginPath(); g.arc(Math.cos(a) * r * 0.55, Math.sin(a) * r * 0.5, r * 0.18, 0, Math.PI * 2); g.fill(); } }
     else if (e.t === 'C') {
       g.strokeStyle = T.color2; g.lineWidth = 4;
@@ -2849,12 +3209,32 @@ function drawGel(g, e, noUpright) {
     g.fillStyle = '#fff'; g.strokeStyle = '#22304a'; g.lineWidth = 2;
     g.beginPath(); g.moveTo(-r * 0.55, -r * 0.7); g.lineTo(-r * 0.45, -r * 1.2); g.lineTo(r * 0.45, -r * 1.2); g.lineTo(r * 0.55, -r * 0.7); g.closePath(); g.fill(); g.stroke();
     g.fillStyle = T.color2; g.fillRect(-r * 0.09, -r * 1.12, r * 0.18, r * 0.36); g.fillRect(-r * 0.2, -r * 1.0, r * 0.4, r * 0.13);
-  }  if (shape === 'crown') {
+  }
+  if (T.captain) { // gorra de capitana
+    g.fillStyle = '#1d3557'; g.strokeStyle = '#22304a'; g.lineWidth = 2; g.lineJoin = 'round';
+    g.beginPath(); g.moveTo(-r * 0.62, -r * 0.62); g.quadraticCurveTo(-r * 0.85, -r * 1.3, 0, -r * 1.28); g.quadraticCurveTo(r * 0.85, -r * 1.3, r * 0.62, -r * 0.62); g.closePath(); g.fill(); g.stroke();
+    g.fillStyle = '#fff'; g.fillRect(-r * 0.62, -r * 0.78, r * 1.24, r * 0.2);
+    g.fillStyle = '#ffc933'; g.beginPath(); g.arc(0, -r * 0.98, r * 0.17, 0, Math.PI * 2); g.fill();
+  }
+  if (T.bubbler) { // burbujitas que le salen de arriba
+    g.strokeStyle = 'rgba(255,255,255,.95)'; g.fillStyle = 'rgba(190,235,255,.6)'; g.lineWidth = 1.5;
+    for (let k = 0; k < 3; k++) { const q = (VT * 0.7 + k / 3 + e.id * 0.13) % 1; g.beginPath(); g.arc((k - 1) * r * 0.5 + Math.sin(VT * 4 + k) * 2, -r * (0.8 + q * 0.8), r * 0.2 * (1 - q * 0.5), 0, Math.PI * 2); g.fill(); g.stroke(); }
+  }
+  if (T.queen) { // pestañas y cachetes
+    g.strokeStyle = '#1b2236'; g.lineWidth = 2.2; g.lineCap = 'round';
+    for (const sg of [-1, 1]) for (let k = 0; k < 2; k++) { g.beginPath(); g.moveTo(sg * (ex + er * 0.7), ey - er * (0.75 - k * 0.5)); g.lineTo(sg * (ex + er * (1.45 + k * 0.1)), ey - er * (1.15 - k * 0.6)); g.stroke(); }
+    g.fillStyle = 'rgba(255,255,255,.4)'; for (const sg of [-1, 1]) { g.beginPath(); g.ellipse(sg * r * 0.56, r * 0.22, r * 0.14, r * 0.09, 0, 0, Math.PI * 2); g.fill(); }
+  }
+  if (e.boost > 0 && !noUpright) { // ráfagas: la capitana la está apurando
+    g.strokeStyle = 'rgba(255,255,255,.8)'; g.lineWidth = 2; g.lineCap = 'round';
+    for (const yy of [-0.35, 0.05, 0.45]) { const L = r * (0.5 + 0.2 * Math.sin(VT * 20 + yy * 9)); g.beginPath(); g.moveTo(-look[0] * r * 1.2 - look[1] * r * yy, -look[1] * r * 1.2 + look[0] * r * yy); g.lineTo(-look[0] * (r * 1.2 + L) - look[1] * r * yy, -look[1] * (r * 1.2 + L) + look[0] * r * yy); g.stroke(); }
+  }
+  if (shape === 'crown') {
     g.fillStyle = '#ffd43b'; g.strokeStyle = '#22304a'; g.lineWidth = 2.5; g.lineJoin = 'round';
     g.beginPath(); g.moveTo(-r * 0.48, -r * 0.8); g.lineTo(-r * 0.56, -r * 1.22); g.lineTo(-r * 0.24, -r * 0.98); g.lineTo(0, -r * 1.32); g.lineTo(r * 0.24, -r * 0.98); g.lineTo(r * 0.56, -r * 1.22); g.lineTo(r * 0.48, -r * 0.8); g.closePath(); g.fill(); g.stroke();
     g.fillStyle = '#ff5a5a'; g.beginPath(); g.arc(0, -r * 0.92, 3.5, 0, Math.PI * 2); g.fill();
   }
-  if (XMAS && shape !== 'crown' && !T.healer && !T.mother) { // gorro de Papá Noel
+  if (XMAS && shape !== 'crown' && !T.healer && !T.mother && !T.captain) { // gorro de Papá Noel
     g.save(); g.translate(r * 0.12, -r * 0.78); g.rotate(0.28 + Math.sin(VT * 5 + e.id) * 0.06);
     g.fillStyle = '#e03b3b'; g.strokeStyle = '#22304a'; g.lineWidth = 2; g.lineJoin = 'round';
     g.beginPath(); g.moveTo(-r * 0.55, 0); g.quadraticCurveTo(-r * 0.2, -r * 0.95, r * 0.55, -r * 0.78); g.lineTo(r * 0.5, 0); g.closePath(); g.fill(); g.stroke();
@@ -2963,6 +3343,14 @@ function drawFx(g) {
     } else if (f.k === 'bee' && a < 0.2) {
       const k = a / 0.2, x = f.x1 + (f.x2 - f.x1) * k, y = f.y1 + (f.y2 - f.y1) * k + Math.sin(k * 12) * 4;
       g.fillStyle = '#ffd43b'; g.strokeStyle = '#22304a'; g.lineWidth = 1.5; g.beginPath(); g.arc(x, y, 3.2, 0, Math.PI * 2); g.fill(); g.stroke();
+    } else if (f.k === 'wind' && a < 0.45) {
+      // Ráfagas curvas que salen del Ventilador
+      const k = a / 0.45; g.save(); g.translate(f.x, f.y); g.rotate(f.a); g.globalAlpha = (1 - k) * 0.85; g.strokeStyle = f.c; g.lineCap = 'round';
+      for (let i = -2; i <= 2; i++) { const d = f.r * (0.2 + k * 0.75) - Math.abs(i) * 5; g.lineWidth = 3.5 - Math.abs(i) * 0.6; g.beginPath(); g.arc(0, 0, Math.max(4, d), i * 0.34 - 0.13, i * 0.34 + 0.13); g.stroke(); }
+      g.restore(); g.globalAlpha = 1;
+    } else if (f.k === 'bubble' && a < 0.5) {
+      const k = a / 0.5; g.globalAlpha = 1 - k; g.strokeStyle = '#a8e1ff'; g.lineWidth = 4 * (1 - k) + 1.5;
+      g.beginPath(); g.arc(f.x, f.y, 14 + k * 66, 0, Math.PI * 2); g.stroke(); g.globalAlpha = 1;
     } else if (f.k === 'heal' && a < 0.5) {
       const k = a / 0.5; g.globalAlpha = 1 - k; g.strokeStyle = '#3ee06a'; g.lineWidth = 4 * (1 - k) + 1.5;
       g.beginPath(); g.arc(f.x, f.y, 14 + k * 66, 0, Math.PI * 2); g.stroke(); g.globalAlpha = 1;
@@ -3078,6 +3466,7 @@ function draw() {
     }
   }
   if (selTree && !selTree.cut) { g.strokeStyle = '#fff'; g.lineWidth = 3; g.setLineDash([6, 4]); g.beginPath(); g.arc(selTree.x, selTree.y, selTree.r + 5, 0, Math.PI * 2); g.stroke(); g.setLineDash([]); }
+  drawTraps(g);
   for (const tw of G.towers) drawTower(g, tw.key, tw.x, tw.y, tw.angle, tw.tiers, tw.spin + (tw.key === 'escarcha' ? VT : 0), 1, tw.high, tw);
   // Posición suavizada entre el paso anterior y el actual (si saltó lejos, como en un portal, no se suaviza)
   const A = ALPHA;
@@ -3177,7 +3566,7 @@ function startPlacing(key) {
   if (key === 'barco' && !hasWater()) { toast('En este mapa no hay agua para el Barco'); return; }
   placing = key; ghost = null; select(null);
   const c = price(key, TW[key].cost);
-  const where = key === 'barco' ? 'el agua' : key === 'vigia' ? 'el pasto o una colina' : 'el suelo';
+  const where = key === 'barco' ? 'el agua' : key === 'vigia' ? 'el pasto o una colina' : key === 'trampera' || key === 'ventilador' ? 'el suelo, cerca del camino,' : 'el suelo';
   $('tip').textContent = G.money < c ? `Te faltan $${c - Math.floor(G.money)} para ${TW[key].art} ${TW[key].name}.` : `Tocá ${where} para ubicar ${TW[key].art} ${TW[key].name}. Esc o clic derecho para cancelar.`;
   renderShop();
 }
@@ -3253,6 +3642,20 @@ function statList(tw, s) {
     if (s.decamo) tags.push('Saca camuflaje');
     if (s.deshield) tags.push('Rompe escudos');
     if (s.mark) tags.push('Marca: +1 de daño');
+  } else if (s.kind === 'trap') {
+    vals.push(['Daño', s.dmg]);
+    if (s.explodeHit) vals.push(['Explosión', Math.round(s.explodeHit)]); else vals.push(['Pisadas', s.uses]);
+    vals.push(['Trampas a la vez', s.max]);
+    if (s.glue) vals.push(['Frena', num(s.glue) + ' s']);
+    if (s.burn) vals.push(['Quema', s.burn + ' s']);
+    vals.push(['Alcance', Math.round(R)], ['Pone una cada', num(s.rate) + ' s']);
+  } else if (s.kind === 'wind') {
+    vals.push(['Empuja', Math.round(s.push)], ['Objetivos', s.targets]);
+    if (s.dmg > 0) vals.push(['Daño', s.dmg]);
+    if (s.cold) vals.push(['Frena', num(s.cold) + ' s']);
+    if (s.freezeHit) vals.push(['Congela', num(s.freezeHit * (BIO.freezeMul || 1)) + ' s']);
+    vals.push(['Alcance', Math.round(R)], ['Sopla cada', num(s.rate) + ' s']);
+    if (s.deshield) tags.push('Rompe escudos');
   } else {
     if (s.dmg > 0) vals.push(['Daño', s.dmg + (s.bigDmg ? ` (+${s.bigDmg} a grandes)` : '')]);
     if (s.kind === 'proj' || s.kind === 'radial') vals.push(['Atraviesa', s.pierce]);
@@ -3292,6 +3695,7 @@ function towerLine(tw) {
   const s = tw.s;
   if (tw.key === 'granja') { const amt = Math.round(s.income * (s.incomeMul || 1) * Math.min(s.growCap || 1, 1 + (s.grow || 0) * (tw.age || 0))); return `Da $${amt} por ronda · ganó $${tw.earned || 0}`; }
   if (tw.key === 'faro') { const n = G.towers.filter(t => t !== tw && t.key !== 'faro' && Math.hypot(t.x - tw.x, t.y - tw.y) <= s.range).length; return `Ayuda a ${n} ${n === 1 ? 'torre' : 'torres'}`; }
+  if (tw.key === 'ventilador') return `Empujó ${tw.pushed || 0} ${tw.pushed === 1 ? 'vez' : 'veces'}` + (tw.pops ? ` · ${tw.pops} capas` : '');
   return `${tw.pops} capas`;
 }
 function renderInfo() {
@@ -3299,13 +3703,13 @@ function renderInfo() {
   if (selTree && !selTree.cut) {
     const c = treeCost(selTree);
     el.hidden = false; placeInfo(selTree.x); el.classList.add('short');
-    el.innerHTML = `<div class="info-head"><div class="grow"><h3>Árbol</h3><small>Tapa lugar y la visión de las torres</small></div><button class="btn small x" id="infoClose" aria-label="Cerrar">✕</button></div>
-      <div class="info-row"><button class="btn small green" id="cutBtn" data-cost="${c}">${c ? `Talar por $${c}` : 'Talar gratis'}</button></div>`;
+    el.innerHTML = `<div class="info-head"><div class="grow"><h3>${treeName()}</h3><small>Tapa lugar y la visión de las torres</small></div><button class="btn small x" id="infoClose" aria-label="Cerrar">✕</button></div>
+      <div class="info-row"><button class="btn small green" id="cutBtn" data-cost="${c}">${BIO.treeName ? (c ? `Sacar por $${c}` : 'Sacar gratis') : (c ? `Talar por $${c}` : 'Talar gratis')}</button></div>`;
     $('infoClose').onclick = () => select(null);
     $('cutBtn').onclick = () => {
       if (G.money < c) { toast('No te alcanza la plata'); return; }
       G.money -= c; G.cuts++; selTree.cut = true; refreshBlockers(MAP); for (const tw of G.towers) tw.blk = towerBlockers(tw);
-      addFx({ k: 'pop', x: selTree.x, y: selTree.y, c: '#45a843', r: selTree.r }); sfx.buy(); drawBackground(); toast('Árbol talado'); select(null);
+      addFx({ k: 'pop', x: selTree.x, y: selTree.y, c: '#45a843', r: selTree.r }); sfx.buy(); drawBackground(); toast(BIO.treeName ? `${treeName()} sacado` : 'Árbol talado'); select(null);
     };
     refreshAfford();
     return;
@@ -3392,7 +3796,7 @@ function renderControls() {
     const k = `${x.type}|${x.camo ? 1 : 0}|${x.regen ? 1 : 0}|${x.shield ? 1 : 0}`;
     agg.set(k, (agg.get(k) || 0) + x.count);
   }
-  const order = ['1', '2', '3', 'S', '4', 'X', '5', 'R', 'V', 'B', 'K', 'L', 'A', 'M', 'C', 'G'];
+  const order = ['1', '2', '3', 'S', '4', 'X', '5', 'R', 'V', 'B', 'K', 'W', 'N', 'L', 'A', 'P', 'M', 'C', 'Q', 'G'];
   const keys = [...agg.keys()].sort((a, b) => order.indexOf(a.split('|')[0]) - order.indexOf(b.split('|')[0]));
   const ev = gr.ev ? `<span class="chip ev" title="${EVENTS[gr.ev].desc}">⚡ ${EVENTS[gr.ev].name}</span>` : '';
   $('next').innerHTML = G.over ? '' : `<span>${G.inRound ? 'Esta ronda' : 'Próxima ronda'}:</span>` + ev + keys.map(k => {
@@ -3494,6 +3898,9 @@ const ACH = [
   { id: 'semana', e: '📅', n: 'Una semana entera', d: 'Jugá el desafío 7 días seguidos.' },
   { id: 'viajero', e: '🗺️', n: 'Viajero', d: 'Jugá 10 mapas distintos.' },
   { id: 'campeon', e: '🥇', n: 'Campeón', d: 'Ganá en 5 mapas distintos.' },
+  { id: 'reina', e: '👸', n: 'Abajo la corona', d: 'Reventá una Reina.' },
+  { id: 'pinata', e: '🎉', n: 'Fiesta', d: 'Reventá una piñata antes de que se escape.' },
+  { id: 'tramposo', e: '🪤', n: 'Tramposo', d: 'Reventá 400 capas con una sola Trampera.' },
 ];
 const ACH_KEY = 'gel-logros';
 let ACHS = {};
@@ -3534,6 +3941,7 @@ function achCheckRound() {
   if (G.money >= 5000) achUnlock('chanchito');
   if (G.cuts >= 8) achUnlock('lenador');
   if (farmMoney() >= 1500) achUnlock('granjero');
+  if (G.towers.some(t => t.key === 'trampera' && t.pops >= 400)) achUnlock('tramposo');
 }
 function achCheckEnd() {
   if (G.demo) return;
@@ -3909,7 +4317,7 @@ function renderMenu() {
   $('mOld').hidden = !old; $('mToday').hidden = !old;
   $('mMap').textContent = `${mapName()}: ${mt.desc}${BIO.desc ? ' ' + BIO.desc : ''}`;
   $('mMod').textContent = `${MOD.name}: ${MOD.desc}`;
-  $('mNew').hidden = !V2;
+  $('mNew').hidden = !isV4(dateKey) || numOf(dateKey) - numOf(V4_FROM) > 20;
   const box = $('mTowers'); box.innerHTML = '';
   for (const k of shopKeys()) {
     const d = document.createElement('div'); d.className = 'mt';
