@@ -49,6 +49,11 @@ Los mapas de antes se siguen generando igual. Desde el 18/12:
 - **Eventos nuevos:** Piñata, Apagón y Desfile.
 - **3 logros nuevos (15 en total).**
 
+## Poderes y más tecnologías (desde el 28/12/2026)
+
+- **Poderes:** tres botones abajo a la izquierda del mapa que se usan cuando quieras, incluso en medio de una ronda: 💣 Bomba de crema (tocás el mapa y explota), ❄️ Helada (congela a todas 3 segundos; a los jefes los frena) y 💰 Lluvia de monedas (plata al instante). Después de usarlos tardan 3, 5 y 7 rondas en recargarse.
+- **11 tecnologías más (43 en total):** Veneno, Ventisca, Mirilla láser, Lámparas, Reacción en cadena, Antiaéreo, Pegamento, Racha, Corazón de gelatina, Recarga y Préstamo.
+
 ## Mapas especiales (desde el 26/12/2026)
 
 Los mapas de antes se siguen generando igual. Desde el 26/12 hay 4 tipos de mapa más (16 en total), con partes que se mueven:
