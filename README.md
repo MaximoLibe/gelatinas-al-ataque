@@ -49,6 +49,15 @@ Los mapas de antes se siguen generando igual. Desde el 18/12:
 - **Eventos nuevos:** Piñata, Apagón y Desfile.
 - **3 logros nuevos (15 en total).**
 
+## Desafío semanal, modo infinito y música (desde el 23/12/2026)
+
+- **Desafío semanal:** además del mapa del día, cada semana hay un desafío aparte, más difícil: dos reglas juntas y rondas con 15% más gelatinas. Se renueva los lunes y tiene su propio ranking (`semana/{S + lunes}/players/{jugador}` en Firestore).
+- **Modo infinito:** al ganar las 40 rondas se puede seguir. Las rondas no terminan, cada 5 viene un jefe y cada 10 se elige otra tecnología. En el ranking, entre los que ganaron queda arriba el que llegó más lejos.
+- **Música:** una melodía propia hecha con el sintetizador del navegador. En las rondas suma batería. Desde el menú (o con la tecla M) se elige el volumen: no, baja, media o alta.
+- **Velocidad ×8** en el modo infinito.
+- **Lluvia de caramelos:** en el Valle dulce, los meteoros son caramelos gigantes (solo cambia cómo se ven).
+- **2 logros nuevos (17 en total):** De la semana e Infinito.
+
 ## Fiestas
 
 Del 1/12 al 6/1 (según la fecha de la compu) el juego se decora: gorros de Papá Noel en las gelatinas, nieve, adornos en los árboles, luces en el menú y logo e ícono de la pestaña navideños. Es solo decoración: no cambia los mapas ni las reglas. Para verlo fuera de fecha se puede agregar `?navidad=1` al link (o `?navidad=0` para sacarlo).

@@ -15,11 +15,25 @@ service cloud.firestore {
     match /ranking/{day}/players/{uid} {
       allow read: if true;
       allow create: if isMe(uid) && okDay(day) && okShape() && isNewStart();
-      allow update: if isMe(uid) && okDay(day) && okShape()
+      allow update: if isMe(uid) && okDay(day) && okUpdate();
+      allow delete: if false;
+    }
+
+    // Desafío semanal (desde el 21/12/2026): una lista por semana, "S" + el lunes (por ejemplo S2026-12-21).
+    // Mismas reglas que el ranking diario; solo se puede jugar hasta que termina la semana.
+    match /semana/{week}/players/{uid} {
+      allow read: if true;
+      allow create: if isMe(uid) && okWeek(week) && okShape() && isNewStart();
+      allow update: if isMe(uid) && okWeek(week) && okUpdate();
+      allow delete: if false;
+    }
+
+    function okUpdate() {
+      return okShape()
         && ((changesOnly(['start', 'name']) && request.resource.data.start == request.time)
           || (changesOnly(['name', 'attempts']) && request.resource.data.attempts >= resource.data.attempts)
-          || (changesOnly(['name', 'attempts', 'completed', 'lives', 'won', 'at']) && okResult()));
-      allow delete: if false;
+          || (changesOnly(['name', 'attempts', 'completed', 'lives', 'won', 'at']) && okResult())
+          || (changesOnly(['name', 'extra']) && okExtra()));
     }
 
     function isMe(uid) {
@@ -32,9 +46,16 @@ service cloud.firestore {
         && timestamp.date(int(day[0:4]), int(day[5:7]), int(day[8:10])) <= request.time + duration.value(14, 'h');
     }
 
+    function okWeek(week) {
+      return week.matches('^S20[0-9][0-9]-[01][0-9]-[0-3][0-9]$')
+        && timestamp.date(int(week[1:5]), int(week[6:8]), int(week[9:11])) <= request.time + duration.value(14, 'h')
+        && request.time < timestamp.date(int(week[1:5]), int(week[6:8]), int(week[9:11])) + duration.value(7 * 24 + 14, 'h');
+    }
+
     function okShape() {
       let d = request.resource.data;
-      return d.keys().hasOnly(['name', 'start', 'completed', 'lives', 'won', 'attempts', 'at'])
+      return d.keys().hasOnly(['name', 'start', 'completed', 'lives', 'won', 'attempts', 'at', 'extra'])
+        && (!('extra' in d) || (d.extra is int && d.extra >= 0 && d.extra <= 2000))
         && d.keys().hasAll(['name', 'start', 'completed', 'lives', 'won', 'attempts'])
         && d.name is string && d.name.size() <= 16
         && d.start is timestamp
@@ -67,6 +88,15 @@ service cloud.firestore {
         && d.attempts >= 1 && d.attempts >= o.attempts
         && (d.completed > o.completed || (d.completed == o.completed && d.lives > o.lives))
         && request.time > o.start + duration.value(minSeconds(d.completed), 's');
+    }
+
+    // Modo infinito: rondas pasadas la 40. Solo si ya ganaste ese mapa, y con al menos 4 segundos por ronda desde la victoria
+    function okExtra() {
+      let d = request.resource.data;
+      let o = resource.data;
+      return o.won == true && d.name.size() > 0
+        && d.extra > o.get('extra', 0)
+        && request.time > o.at + duration.value(d.extra * 4, 's');
     }
   }
 }

@@ -319,6 +319,10 @@ dialog ul { padding-left: 18px; display: flex; flex-direction: column; gap: 6px;
 .menu-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .play-box { display: flex; flex-direction: column; gap: 8px; }
 .play-box .btn.alt { font-size: 17px; padding: 8px 12px; }
+.dayrow.week { background: #f1eaff; border-color: var(--purple); }
+.week-btn { display: flex; flex-direction: column; align-items: center; line-height: 1.1; }
+.week-btn small { font-family: var(--body, inherit); font-size: 12px; font-weight: 700; opacity: .92; text-shadow: none; margin-top: 2px; }
+.menu.weekly .menu-day { border-color: var(--purple); box-shadow: 0 4px 0 var(--purple); }
 .menu-btns .btn { font-size: 16px; }
 .tcard.locked { opacity: .45; filter: grayscale(1); }
 .tcard.locked .tp { color: var(--ink-soft); font-size: 13px; }
@@ -492,6 +496,7 @@ dialog ul { padding-left: 18px; display: flex; flex-direction: column; gap: 6px;
     <div class="play-box">
       <button class="btn green big" id="mResume" hidden>Seguir la partida</button>
       <button class="btn green big" id="mPlay">Jugar el desafío de hoy</button>
+      <button class="btn purple alt week-btn" id="mWeek">⭐ Desafío semanal</button>
     </div>
     <button class="linkbtn" id="mToday" hidden>Volver al desafío de hoy</button>
     <div class="menu-btns">
@@ -499,7 +504,8 @@ dialog ul { padding-left: 18px; display: flex; flex-direction: column; gap: 6px;
       <button class="btn" id="mRank">Ranking</button>
       <button class="btn" id="mHelp">Cómo se juega</button>
       <button class="btn" id="mSound">Sonido: sí</button>
-      <button class="btn wide" id="mFs">Pantalla completa</button>
+      <button class="btn" id="mMusic">Música: sí</button>
+      <button class="btn" id="mFs">Pantalla completa</button>
     </div>
   </div>
 </div>
@@ -600,7 +606,10 @@ dialog ul { padding-left: 18px; display: flex; flex-direction: column; gap: 6px;
     <li>En el celular, tocá el mapa una vez para ver dónde va la torre y otra vez para confirmar.</li>
   </ul>
   <p><button class="btn small" id="tutoAgain">Repetir el tutorial</button></p>
-  <p>Atajos: teclas 1 a 5 (o 1 a 4 en mapas viejos) para elegir torre, Espacio para empezar la ronda, F para cambiar la velocidad, Esc para cancelar.</p>
+  <p>Atajos: teclas 1 a 5 (o 1 a 4 en mapas viejos) para elegir torre, Espacio para empezar la ronda, F para cambiar la velocidad, M para la música, Esc para cancelar.</p>
+  <h3>Desafío semanal y modo infinito</h3>
+  <p>Cada semana hay un <strong>desafío semanal</strong> aparte del mapa del día: más difícil, con dos reglas juntas y su propio ranking. Se renueva los lunes.</p>
+  <p>Si ganás las 40 rondas, podés seguir en <strong>modo infinito</strong>: las rondas no terminan y cada 5 viene un jefe. En el ranking, entre los que ganaron queda arriba el que llegó más lejos.</p>
   <h3>Gelatinas</h3>
   <div class="bestiary" id="bestiary"></div>
 </dialog>
@@ -667,10 +676,15 @@ const pad = n => String(n).padStart(2, '0');
 const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 const EPOCH = new Date(2026, 10, 1);
 const keyOf = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-const dateOf = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
+// El desafío semanal usa la clave "S" + el lunes de esa semana (por ejemplo S2026-12-21)
+const isWeek = k => typeof k === 'string' && k[0] === 'S';
+const dateOf = k => { const [y, m, d] = k.replace(/^S/, '').split('-').map(Number); return new Date(y, m - 1, d); };
 const numOf = k => Math.round((dateOf(k) - EPOCH) / 864e5) + 1;
 const labelOf = k => { const d = dateOf(k); return `${d.getDate()} ${MESES[d.getMonth()]} ${d.getFullYear()}`; };
 const TODAY = keyOf(new Date());
+const weekOf = k => { const d = dateOf(k); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return 'S' + keyOf(d); };
+const WEEK_FIRST = 'S2026-12-21';
+const dayTitle = k => isWeek(k) ? `Desafío semanal · semana del ${labelOf(k).replace(/ \d{4}$/, '')}` : `Desafío #${numOf(k)} · ${labelOf(k)}`;
 // Desde este día hay ambientes, mapas, torres, gelatinas, eventos y tecnologías nuevas.
 // Los días anteriores se generan exactamente igual que antes (para que sus rankings sigan valiendo).
 const V2_FROM = '2026-11-19';
@@ -769,7 +783,7 @@ const BIOMES = {
   pantano: { name: 'Pantano', desc: 'En el barro van 8% más lentas, pero construir cuesta 8% más.', ground: '#6f8f55', patch: ['rgba(60,85,45,.4)', 'rgba(120,140,80,.35)'], tuft: '#4f6b3b', dots: ['#b9d27a', '#d7e8a0'], edge: '#5a4a32', road: '#8f7b55', mid: '#a08b63', grit: 'rgba(50,40,25,.5)', tree: 'round', leaf: ['#2f5a35', '#3f7344', '#5c8f55'], hill: ['#4f4636', '#7d7055', '#8f8266'], speed: 0.92, costMul: 1.08 },
   // Nuevos (desde el 18/12)
   playa: { name: 'Playa', desc: 'Hay más agua y el Barco cuesta 20% menos.', ground: '#f6e2ae', patch: ['rgba(235,205,140,.45)', 'rgba(255,245,215,.6)'], tuft: '#d9bd7c', dots: ['#ff9f8a', '#ffffff'], edge: '#b58a55', road: '#e2bf85', mid: '#edd2a0', grit: 'rgba(140,100,60,.35)', tree: 'palm', hill: ['#b58f5c', '#e6c88f', '#f3dcae'], morePonds: 1, discount: { barco: 0.8 }, hot: true },
-  dulce: { name: 'Valle dulce', desc: 'Con tanta azúcar van 6% más rápido, pero cada capa da 15% más plata.', ground: '#ffc9e0', patch: ['rgba(255,170,205,.45)', 'rgba(255,240,248,.6)'], tuft: '#f09dc0', dots: ['#8fe0d0', '#fff6a8'], edge: '#8a5238', road: '#c98d63', mid: '#daa57d', grit: 'rgba(255,255,255,.75)', tree: 'lolly', hill: ['#8a5238', '#b9785a', '#fff1e2'], water: ['#d86aa5', '#ff9ccb'], speed: 1.06, gainMul: 1.15 },
+  dulce: { name: 'Valle dulce', desc: 'Con tanta azúcar van 6% más rápido, pero cada capa da 15% más plata.', ground: '#ffc9e0', patch: ['rgba(255,170,205,.45)', 'rgba(255,240,248,.6)'], tuft: '#f09dc0', dots: ['#8fe0d0', '#fff6a8'], edge: '#8a5238', road: '#c98d63', mid: '#daa57d', grit: 'rgba(255,255,255,.75)', tree: 'lolly', hill: ['#8a5238', '#b9785a', '#fff1e2'], water: ['#d86aa5', '#ff9ccb'], speed: 1.06, gainMul: 1.15, candy: true },
   ciudad: { name: 'Ciudad', desc: 'En vez de árboles hay edificios: demolerlos cuesta el doble, pero las torres cuestan 8% menos.', ground: '#b8c2cc', patch: ['rgba(150,162,175,.35)', 'rgba(225,230,236,.5)'], tuft: null, dots: ['#ffd43b', '#ffffff'], edge: '#2f3540', road: '#555d6b', mid: '#5d6676', grit: 'rgba(255,255,255,.25)', dash: '#ffe680', tree: 'building', treeName: 'Edificio', treeMul: 2, hill: ['#6b7380', '#a3acb8', '#c6ced8'], decor: 'tiles', costMul: 0.92, noSnow: false },
   tecno: { name: 'Ciudad del futuro', desc: 'Hay electricidad en el aire: el Rayo cuesta 20% menos y salta a 2 gelatinas más.', ground: '#26304a', patch: ['rgba(60,90,150,.3)', 'rgba(20,28,45,.45)'], tuft: null, dots: ['#4fd1ff', '#c58bff'], edge: '#151b2b', road: '#46506a', mid: '#525d7a', grit: 'rgba(79,209,255,.5)', dash: '#4fd1ff', tree: 'server', treeName: 'Antena', hill: ['#151b2b', '#3a4563', '#4e5a7d'], water: ['#127e96', '#2fd6ec'], decor: 'circuit', discount: { rayo: 0.8 }, jumps: 2, noSnow: true },
   oceano: { name: 'Fondo del mar', desc: 'Bajo el agua van 10% más lentas, pero las explosiones son 15% más chicas.', ground: '#2b8fae', patch: ['rgba(20,95,130,.4)', 'rgba(120,210,230,.25)'], tuft: '#3fb58f', dots: ['#ffd4a8', '#ffffff'], edge: '#b8935e', road: '#ecd29c', mid: '#f4e1b6', grit: 'rgba(150,110,60,.35)', tree: 'coral', treeName: 'Coral', hill: ['#1d6f8f', '#7c8f94', '#a2b4b8'], water: ['#11506e', '#1a6a8f'], decor: 'caustic', speed: 0.9, blastMul: 0.85, noSnow: true, bubbles: true },
@@ -783,7 +797,7 @@ const BIO_CYCLE_V3 = ['otono', 'nieve', 'pradera', 'pantano', 'volcan', 'desiert
 const BIO_CYCLE_V4 = ['dulce', 'ciudad', 'playa', 'otono', 'tecno', 'pradera', 'oceano', 'nieve', 'luna', 'volcan', 'pantano', 'desierto', 'noche'];
 function genBiome(key, type) {
   if (isV4(key)) {
-    const b = BIO_CYCLE_V4[(numOf(key) - numOf(V4_FROM)) % 13];
+    const b = isWeek(key) ? BIO_CYCLE_V4[hashStr('gel-wbio:' + key) % 13] : BIO_CYCLE_V4[(numOf(key) - numOf(V4_FROM)) % 13];
     return type === 'islas' && b !== 'noche' && b !== 'playa' ? 'pradera' : b;
   }
   if (!isV2(key)) return 'pradera';
@@ -808,6 +822,9 @@ const EVENTS = {
   apagon: { name: 'Apagón', desc: 'las torres ven 20% menos, salvo cerca de un Faro.' },
   desfile: { name: 'Desfile', desc: 'vienen bien separadas, pero 10% más rápido.' }
 };
+// En el Valle dulce los meteoros son caramelos (solo cambia cómo se ven)
+const evName = k => k === 'meteoros' && BIO.candy ? 'Lluvia de caramelos' : EVENTS[k].name;
+const evDesc = k => k === 'meteoros' && BIO.candy ? 'caen caramelos gigantes que revientan capas.' : EVENTS[k].desc;
 const EV_KEYS = ['oro', 'estampida', 'niebla', 'burbujas', 'viento', 'meteoros'];
 const EV_KEYS_V3 = EV_KEYS.concat(['cosecha', 'turbo', 'doble']);
 const EV_KEYS_V4 = EV_KEYS_V3.concat(['pinata', 'apagon', 'desfile']);
@@ -873,7 +890,7 @@ const TYPE_CYCLE = ['pradera', 'barro', 'doble', 'tunel', 'ocho', 'portal', 'isl
 const TYPE_CYCLE_V2 = ['cruce', 'pradera', 'puente', 'barro', 'doble', 'espiral', 'tunel', 'ocho', 'portal', 'islas'];
 const V2_NUM = numOf(V2_FROM);
 const TYPE_CYCLE_V4 = ['bifurca', 'pradera', 'frentes', 'barro', 'puente', 'doble', 'espiral', 'tunel', 'cruce', 'ocho', 'portal', 'islas'];
-const genTypeOf = k => isV4(k) ? TYPE_CYCLE_V4[(numOf(k) - numOf(V4_FROM)) % 12] : isV2(k) ? TYPE_CYCLE_V2[((numOf(k) - V2_NUM) % 10 + 10) % 10] : TYPE_CYCLE[((numOf(k) - 1) % 7 + 7) % 7];
+const genTypeOf = k => isWeek(k) ? TYPE_CYCLE_V4[hashStr('gel-wtype:' + k) % 12] : isV4(k) ? TYPE_CYCLE_V4[(numOf(k) - numOf(V4_FROM)) % 12] : isV2(k) ? TYPE_CYCLE_V2[((numOf(k) - V2_NUM) % 10 + 10) % 10] : TYPE_CYCLE[((numOf(k) - 1) % 7 + 7) % 7];
 
 // ---------- Torres ----------
 const TW = {
@@ -1391,7 +1408,7 @@ function genRounds(key, MOD) {
   if (v4) { BOSS[25] = [0, 0, 260]; BOSS[35] = [1, 800, 600]; BOSS[40] = [2, 1200, 1000]; if (MOD.miniBoss) BOSS[10] = [0, 0, 40]; }
   const rounds = [];
   for (let n = 1; n <= MAXR; n++) {
-    let budget = Math.round((12 + 6 * n + 0.62 * n * n) * (MOD.swarm ? 1.1 : 1) * (1 + Math.max(0, n - 22) * 0.06));
+    let budget = Math.round((12 + 6 * n + 0.62 * n * n) * (MOD.swarm ? 1.1 : 1) * (1 + Math.max(0, n - 22) * 0.06) * (MOD.hard || 1));
     const types = Object.keys(U).filter(t => U[t] <= n).sort((a, b) => U[a] - U[b]);
     const groups = []; let t = 0;
     if (BOSS[n]) for (let i = 0; i < BOSS[n][0]; i++) groups.push({ type: 'G', count: 1, hp: BOSS[n][1], spacing: 1, start: 2 + i * 5 });
@@ -1451,10 +1468,39 @@ function genRounds(key, MOD) {
 let dateKey, dayNum, MOD, MAP, ROUNDS, ALLOWED, BIO = BIOMES.pradera, V2 = false, modSpeed = 1;
 const hasTech = id => !!(G && G.tech && G.tech.has(id));
 const price = (key, c) => Math.round(c * ((MOD.discount && MOD.discount[key]) || 1) * (MOD.inflation || 1) * (BIO.costMul || 1) * ((BIO.discount && BIO.discount[key]) || 1) * (hasTech('ofertas') ? 0.9 : 1) * (hasTech('apuesta') ? 1.1 : 1) / 5) * 5;
+// Desafío semanal: dos reglas juntas y rondas con 15% más gelatinas
+function weekMod(key) {
+  const rng = mulberry32(hashStr('gel-wmod:' + key)), pool = MODS_V4.filter(m => !m.noSell && !m.techChoices);
+  const a = pool.splice(Math.floor(rng() * pool.length), 1)[0], rest = pool.filter(m => !(m.lives && a.lives) && !(m.money && a.money) && !(m.discount && a.discount)), b = rest[Math.floor(rng() * rest.length)];
+  const m = Object.assign({}, a, b, { name: `${a.name} + ${b.name}`, desc: `${a.desc.replace(/\.$/, '')}; y ${b.desc.replace(/\.$/, '')}. Además, las rondas traen 15% más gelatinas.`, hard: 1.15 });
+  m.speed = (a.speed || 1) * (b.speed || 1);
+  m.money = (a.money || 0) + (b.money || 0);
+  if (a.discount || b.discount) m.discount = Object.assign({}, a.discount, b.discount);
+  return m;
+}
+// Modo infinito: rondas después de la 40, cada vez más pesadas
+const END_POOL = ['4', '5', 'S', 'X', 'B', 'L', 'A', 'M', 'C', 'R', 'V', 'K', 'W', 'N'];
+function genEndless(key, n) {
+  const rng = mulberry32(hashStr('gel-inf:' + key + ':' + n)), groups = [];
+  let budget = Math.round((12 + 6 * n + 0.62 * n * n) * (1 + (n - 22) * 0.06) * (1 + (n - 40) * 0.03));
+  if (n % 5 === 0) { const q = n % 10 === 5; groups.push({ type: q ? 'Q' : 'G', count: 1 + Math.floor((n - 40) / 20), hp: (q ? 900 : 1200) + (n - 40) * 160, spacing: 5, start: 2 }); }
+  let t = 0;
+  for (let tries = 0; budget > 0 && tries < 12; tries++) {
+    const type = END_POOL[Math.floor(rng() * END_POOL.length)], rbe = rbeT(type);
+    const count = Math.max(1, Math.min(80, Math.round(budget / rbe * (tries >= 11 ? 1 : 0.2 + rng() * 0.3))));
+    const g = { type, count, spacing: Math.max(0.1, 0.2 + rng() * 0.2) * (rbe >= 11 ? 1.4 : 1), start: t };
+    if (type !== 'A' && rng() < 0.35) g.camo = true;
+    if (rng() < 0.3 && (CHAIN.includes(+type) || 'SXB'.includes(type))) g.regen = true;
+    if (rng() < 0.35) g.shield = 3 + Math.floor((n - 40) / 10);
+    groups.push(g); t += count * g.spacing * (0.5 + rng() * 0.4) + 0.3; budget -= count * rbe;
+  }
+  return groups;
+}
+function ensureRound(n) { if (!ROUNDS[n - 1]) ROUNDS[n - 1] = genEndless(dateKey, n); return ROUNDS[n - 1]; }
 function setDay(key) {
   dateKey = key; dayNum = numOf(key); V2 = isV2(key);
   const list = isV4(key) ? MODS_V4 : isV3(key) ? MODS_V3 : V2 ? MODS_V2 : MODS;
-  MOD = list[hashStr('gel-mod:' + key) % list.length]; modSpeed = MOD.speed || 1;
+  MOD = isWeek(key) ? weekMod(key) : list[hashStr('gel-mod:' + key) % list.length]; modSpeed = MOD.speed || 1;
   const bio = genBiome(key, genTypeOf(key)); BIO = BIOMES[bio];
   MAP = genMap(key, bio); ROUNDS = genRounds(key, MOD); ALLOWED = genAllowed(key, MAP, MOD, bio);
 }
@@ -1530,8 +1576,72 @@ const sfx = {
   coin() { tone(1250, 0.06, 'square', 0.12); setTimeout(() => tone(1650, 0.1, 'square', 0.12), 70); },
   tech() { [523, 659, 784, 988, 1175].forEach((f, i) => setTimeout(() => tone(f, 0.12, 'triangle', 0.35), i * 70)); }
 };
-document.addEventListener('pointerdown', () => audio(), true);
-document.addEventListener('keydown', () => audio(), true);
+document.addEventListener('pointerdown', () => { audio(); musicStart(); }, true);
+document.addEventListener('keydown', () => { audio(); musicStart(); }, true);
+
+// ---------- Música ----------
+// Melodía propia en Do mayor, hecha con osciladores (no usa archivos). En las rondas suma batería; con jefe, un bajo más fuerte.
+// Volumen: 0 = apagada, 1 = baja, 2 = media, 3 = alta
+const MUS = { on: true, vol: 2, gain: null, timer: null, next: 0, step: 0 };
+const MUS_VOL = [0, 0.05, 0.11, 0.19], MUS_NAME = ['no', 'baja', 'media', 'alta'];
+try { const v = localStorage.getItem('gel-musica'); MUS.vol = v == null ? 2 : Math.max(0, Math.min(3, +v || 0)); MUS.on = MUS.vol > 0; } catch (e) {}
+const mf = m => 440 * Math.pow(2, (m - 69) / 12);
+const CH = { C: [60, 64, 67, 36], Am: [57, 60, 64, 33], F: [53, 57, 60, 41], G: [55, 59, 62, 43], Dm: [50, 53, 57, 38], Em: [52, 55, 59, 40] };
+const SONG = [
+  ['C', [76, 0, 79, 0, 77, 76, 74, 0]], ['Am', [72, 0, 76, 0, 74, 72, 69, 0]], ['F', [69, 72, 77, 0, 76, 0, 74, 72]], ['G', [74, 0, 71, 0, 67, 0, 0, 0]],
+  ['C', [76, 0, 79, 0, 81, 79, 77, 76]], ['Am', [74, 0, 72, 0, 76, 0, 72, 0]], ['Dm', [74, 77, 81, 0, 79, 77, 76, 74]], ['G', [71, 0, 74, 0, 72, 0, 0, 0]],
+  ['F', [77, 0, 76, 77, 81, 0, 77, 0]], ['G', [79, 0, 77, 79, 83, 0, 79, 0]], ['Em', [76, 0, 79, 0, 83, 81, 79, 76]], ['Am', [81, 0, 79, 0, 76, 0, 72, 0]],
+  ['F', [77, 76, 74, 72, 74, 0, 77, 0]], ['G', [79, 77, 76, 74, 76, 0, 79, 0]], ['C', [84, 0, 79, 0, 76, 0, 79, 0]], ['C', [72, 0, 0, 0, 0, 0, 0, 0]]
+];
+const ARP = [0, 1, 2, 1, 0, 1, 2, 1];
+function ctxForMusic() {
+  try {
+    if (!SND.ctx) { SND.ctx = new (window.AudioContext || window.webkitAudioContext)(); SND.master = SND.ctx.createGain(); SND.master.gain.value = 0.2; SND.master.connect(SND.ctx.destination); }
+    if (SND.ctx.state === 'suspended') SND.ctx.resume();
+  } catch (e) { return null; }
+  return SND.ctx;
+}
+function mNote(c, freq, t, dur, type, vol) {
+  const o = c.createOscillator(), g = c.createGain();
+  o.type = type; o.frequency.setValueAtTime(freq, t);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); g.connect(MUS.gain); o.start(t); o.stop(t + dur + 0.02);
+}
+function mDrum(c, t, kind) {
+  if (kind === 'kick') { const o = c.createOscillator(), g = c.createGain(); o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(45, t + 0.12); g.gain.setValueAtTime(0.9, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16); o.connect(g); g.connect(MUS.gain); o.start(t); o.stop(t + 0.18); return; }
+  if (!noiseBuf) { noiseBuf = c.createBuffer(1, c.sampleRate * 0.5, c.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+  const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+  s.buffer = noiseBuf; f.type = 'highpass'; f.frequency.value = kind === 'hat' ? 7000 : 1800;
+  g.gain.setValueAtTime(kind === 'hat' ? 0.12 : 0.35, t); g.gain.exponentialRampToValueAtTime(0.0001, t + (kind === 'hat' ? 0.04 : 0.12));
+  s.connect(f); f.connect(g); g.connect(MUS.gain); s.start(t); s.stop(t + 0.15);
+}
+function musicTick() {
+  const c = SND.ctx; if (!c || !MUS.on) return;
+  const busy = G && !G.demo && G.inRound, boss = busy && ROUNDS && (ROUNDS[G.round - 1] || []).some(g => GEL[g.type].boss);
+  const e8 = (busy ? 0.25 : 0.29);
+  if (MUS.next < c.currentTime) MUS.next = c.currentTime + 0.05;
+  while (MUS.next < c.currentTime + 0.3) {
+    const t = MUS.next, s = MUS.step % (SONG.length * 8), bar = SONG[Math.floor(s / 8)], i = s % 8, ch = CH[bar[0]], mel = bar[1][i];
+    if (mel) mNote(c, mf(mel), t, e8 * 1.6, 'square', 0.09);
+    mNote(c, mf(ch[ARP[i]] + 12), t, e8 * 0.9, 'triangle', 0.07);
+    if (i === 0 || i === 4 || (busy && i === 6)) mNote(c, mf(ch[3] + (i === 6 ? 7 : 0)), t, e8 * (boss ? 1.4 : 1.8), boss ? 'sawtooth' : 'triangle', boss ? 0.14 : 0.22);
+    if (busy) { if (i % 4 === 0) mDrum(c, t, 'kick'); if (i % 4 === 2) mDrum(c, t, 'snare'); mDrum(c, t + e8 / 2, 'hat'); }
+    MUS.next += e8; MUS.step++;
+  }
+}
+function musicStart() {
+  if (!MUS.on || MUS.timer || document.visibilityState === 'hidden') return;
+  const c = ctxForMusic(); if (!c) return;
+  if (!MUS.gain) { MUS.gain = c.createGain(); MUS.gain.connect(c.destination); }
+  MUS.gain.gain.cancelScheduledValues(c.currentTime); MUS.gain.gain.setValueAtTime(0.0001, c.currentTime); MUS.gain.gain.exponentialRampToValueAtTime(MUS_VOL[MUS.vol] || 0.11, c.currentTime + 1.2);
+  MUS.next = c.currentTime + 0.1;
+  MUS.timer = setInterval(musicTick, 100); musicTick();
+}
+function musicStop() {
+  clearInterval(MUS.timer); MUS.timer = null;
+  const c = SND.ctx; if (c && MUS.gain) { MUS.gain.gain.cancelScheduledValues(c.currentTime); MUS.gain.gain.setValueAtTime(MUS.gain.gain.value, c.currentTime); MUS.gain.gain.linearRampToValueAtTime(0, c.currentTime + 0.3); }
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') musicStop(); else if (SND.ctx) musicStart(); });
 
 // ---------- Estado de la partida ----------
 let G, eid = 0, pid = 0, tid = 0;
@@ -1547,6 +1657,7 @@ function newGame(demo) {
     // Para el resumen final y los logros
     earned: 0, lostR: [], bestPerfect: 0, cuts: 0, bosses: 0, sold: [], newAch: [] };
   G.shownMoney = G.money;
+  if (typeof capSpeed === 'function') capSpeed();
   const ce = document.getElementById('combo'); if (ce) ce.hidden = true;
   for (const t of MAP.trees) t.cut = false;
   refreshBlockers(MAP);
@@ -2055,7 +2166,8 @@ function stepEnv() {
     if (m.t <= 0) {
       m.done = true;
       explode(m.x, m.y, { dmg: 2 }, null, 44, 25, false);
-      burst(m.x, m.y, '#ff7a1a', 10, 180, 3.5); burst(m.x, m.y, '#3a2f2c', 6, 120, 4);
+      if (BIO.candy) { burst(m.x, m.y, '#ff5f8f', 10, 180, 3.5, 'conf'); burst(m.x, m.y, '#ffffff', 6, 140, 3, 'conf'); burst(m.x, m.y, '#8fe0d0', 5, 120, 3, 'conf'); }
+      else { burst(m.x, m.y, '#ff7a1a', 10, 180, 3.5); burst(m.x, m.y, '#3a2f2c', 6, 120, 4); }
       sfx.boom(); G.shake = Math.max(G.shake, 5);
     }
   }
@@ -2215,6 +2327,7 @@ function step() {
 function startRound() {
   if (G.inRound || G.over) return;
   if (G.techWait) { openTech(); return; }
+  ensureRound(G.round);
   const q = [];
   for (const gr of ROUNDS[G.round - 1]) for (let i = 0; i < gr.count; i++) q.push({ time: gr.start + i * gr.spacing, t: gr.type, camo: gr.camo, regen: gr.regen, shield: gr.shield, hp: gr.hp });
   q.sort((a, b) => a.time - b.time);
@@ -2226,7 +2339,7 @@ function startRound() {
   if (selected) renderInfo();
   G.ev = ROUNDS[G.round - 1].ev || null; G.meteorT = 2; G.eruptT = 10;
   const boss = ROUNDS[G.round - 1].some(g => GEL[g.type].boss), onlyQ = boss && !ROUNDS[G.round - 1].some(g => g.type === 'G');
-  if (G.ev) { showBanner(`¡${EVENTS[G.ev].name}!`, 'new'); toast(`Esta ronda: ${EVENTS[G.ev].desc}`, 3000); }
+  if (G.ev) { showBanner(`¡${evName(G.ev)}!`, 'new'); toast(`Esta ronda: ${evDesc(G.ev)}`, 3000); }
   else showBanner(boss ? (onlyQ ? '¡Llega la Reina!' : '¡Llega el Gelatón!') : `Ronda ${G.round}`, boss ? 'boss' : '');
   sfx.start();
   renderControls();
@@ -2267,8 +2380,9 @@ function endRound() {
   bump('moneyPill');
   G.round++;
   achCheckRound();
-  if (G.round > MAXR) { G.round = MAXR; G.won = true; G.over = true; onGameOver(); return; }
-  if (V2 && techRounds().includes(G.round - 1)) { G.techWait = true; setTimeout(() => { if (G.techWait && !G.over && !MENU) openTech(); }, 900); }
+  if (G.round > MAXR && !G.endless) { G.round = MAXR; G.won = true; G.over = true; onGameOver(); return; }
+  if (G.endless && G.round - 1 - MAXR >= 10) achUnlock('infinito');
+  if (V2 && (techRounds().includes(G.round - 1) || (G.endless && (G.round - 1) % 10 === 0)) && techOffer().length) { G.techWait = true; setTimeout(() => { if (G.techWait && !G.over && !MENU) openTech(); }, 900); }
   saveRun();
   renderControls();
   if (autoStart) setTimeout(() => { if (autoStart && !G.inRound && !G.over && !G.techWait) startRound(); }, 700);
@@ -2843,9 +2957,18 @@ function drawWeather(g) {
     g.strokeStyle = `rgba(255,90,60,${0.9 - k * 0.5})`; g.lineWidth = 3; g.setLineDash([6, 4]); g.beginPath(); g.arc(m.x, m.y, 44 * (0.6 + 0.4 * (1 - k)), 0, Math.PI * 2); g.stroke(); g.setLineDash([]);
     const h = k * 320, side = k * 140, sx = ROT ? 0 : 1, sy = ROT ? 1 : 0;
     const bx = m.x + UP[0] * h + sx * side, by = m.y + UP[1] * h + sy * side;
-    g.strokeStyle = 'rgba(255,170,60,.55)'; g.lineWidth = 10; g.lineCap = 'round'; g.beginPath(); g.moveTo(bx + UP[0] * 40 + sx * 18, by + UP[1] * 40 + sy * 18); g.lineTo(bx, by); g.stroke();
-    g.fillStyle = '#ff7a1a'; g.strokeStyle = '#22304a'; g.lineWidth = 2.5; g.beginPath(); g.arc(bx, by, 11, 0, Math.PI * 2); g.fill(); g.stroke();
-    g.fillStyle = '#ffe066'; g.beginPath(); g.arc(bx - 3, by - 3, 4.5, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = BIO.candy ? 'rgba(255,140,190,.55)' : 'rgba(255,170,60,.55)'; g.lineWidth = 10; g.lineCap = 'round'; g.beginPath(); g.moveTo(bx + UP[0] * 40 + sx * 18, by + UP[1] * 40 + sy * 18); g.lineTo(bx, by); g.stroke();
+    if (BIO.candy) { // caramelo envuelto que gira
+      g.save(); g.translate(bx, by); g.rotate(VT * 6 + m.x);
+      g.fillStyle = '#ffd1e6'; g.strokeStyle = '#22304a'; g.lineWidth = 2;
+      for (const sg of [-1, 1]) { g.beginPath(); g.moveTo(sg * 8, 0); g.lineTo(sg * 17, -7); g.lineTo(sg * 17, 7); g.closePath(); g.fill(); g.stroke(); }
+      g.fillStyle = '#ff5f8f'; g.lineWidth = 2.5; g.beginPath(); g.arc(0, 0, 10, 0, Math.PI * 2); g.fill(); g.stroke();
+      g.strokeStyle = '#fff'; g.lineWidth = 2.5; g.beginPath(); g.arc(0, 0, 5.5, 0.3, 2.6); g.stroke();
+      g.restore();
+    } else {
+      g.fillStyle = '#ff7a1a'; g.strokeStyle = '#22304a'; g.lineWidth = 2.5; g.beginPath(); g.arc(bx, by, 11, 0, Math.PI * 2); g.fill(); g.stroke();
+      g.fillStyle = '#ffe066'; g.beginPath(); g.arc(bx - 3, by - 3, 4.5, 0, Math.PI * 2); g.fill();
+    }
   }
 }
 
@@ -3790,7 +3913,7 @@ function renderControls() {
   pb.hidden = G.over;
   pb.disabled = G.inRound;
   pb.textContent = G.inRound ? `Ronda ${G.round} en curso` : `Empezar ronda ${G.round}`;
-  const gr = ROUNDS[G.round - 1] || [];
+  const gr = (G.endless ? ensureRound(G.round) : ROUNDS[G.round - 1]) || [];
   const agg = new Map();
   for (const x of gr) {
     const k = `${x.type}|${x.camo ? 1 : 0}|${x.regen ? 1 : 0}|${x.shield ? 1 : 0}`;
@@ -3798,7 +3921,7 @@ function renderControls() {
   }
   const order = ['1', '2', '3', 'S', '4', 'X', '5', 'R', 'V', 'B', 'K', 'W', 'N', 'L', 'A', 'P', 'M', 'C', 'Q', 'G'];
   const keys = [...agg.keys()].sort((a, b) => order.indexOf(a.split('|')[0]) - order.indexOf(b.split('|')[0]));
-  const ev = gr.ev ? `<span class="chip ev" title="${EVENTS[gr.ev].desc}">⚡ ${EVENTS[gr.ev].name}</span>` : '';
+  const ev = gr.ev ? `<span class="chip ev" title="${evDesc(gr.ev)}">⚡ ${evName(gr.ev)}</span>` : '';
   $('next').innerHTML = G.over ? '' : `<span>${G.inRound ? 'Esta ronda' : 'Próxima ronda'}:</span>` + ev + keys.map(k => {
     const [t, c, rg, sh] = k.split('|');
     const name = GEL[t].name + (c === '1' ? ', camuflada' : '') + (rg === '1' ? ', se regenera' : '') + (sh === '1' ? ', con escudo' : '');
@@ -3821,7 +3944,7 @@ function updateHUD(dt) {
   const moneyChanged = !lastHud || lastHud.split('|')[1] !== String(m);
   lastHud = key;
   $('lives').textContent = G.lives;
-  $('roundLabel').textContent = `Ronda ${G.round}/${MAXR}`;
+  $('roundLabel').textContent = G.endless ? `Ronda ${G.round} · ∞` : `Ronda ${G.round}/${MAXR}`;
   if (moneyChanged) refreshAfford();
 }
 
@@ -3831,11 +3954,14 @@ function renderSoundBtn() {
     : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#fff"/><path d="M17 9l5 6M22 9l-5 6"/></svg>';
   $('soundBtn').setAttribute('aria-label', SND.on ? 'Silenciar' : 'Activar sonido');
   $('mSound').textContent = SND.on ? 'Sonido: sí' : 'Sonido: no';
+  $('mMusic').textContent = 'Música: ' + MUS_NAME[MUS.vol];
 }
 $('soundBtn').addEventListener('click', () => { SND.on = !SND.on; try { localStorage.setItem('gel-sonido', SND.on ? '1' : '0'); } catch (e) {} if (SND.on) audio(); renderSoundBtn(); });
 
-const SPEEDS = [1, 2, 4];
-function cycleSpeed() { speed = SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length]; $('speedBtn').textContent = '×' + speed; }
+// En el modo infinito también se puede ir a ×8 (las rondas largas se hacen eternas a ×4)
+const SPEEDS = [1, 2, 4], SPEEDS_INF = [1, 2, 4, 8];
+function cycleSpeed() { const S = G && G.endless ? SPEEDS_INF : SPEEDS; speed = S[(S.indexOf(speed) + 1) % S.length]; $('speedBtn').textContent = '×' + speed; }
+function capSpeed() { if (speed > 4 && !(G && G.endless)) { speed = 4; const b = $('speedBtn'); if (b) b.textContent = '×4'; } }
 $('playBtn').addEventListener('click', startRound);
 $('speedBtn').addEventListener('click', cycleSpeed);
 $('autoChk').checked = autoStart;
@@ -3846,6 +3972,7 @@ document.addEventListener('keydown', ev => {
   if (ev.key === 'Escape') { if (placing) cancelPlacing(); else select(null); }
   else if (ev.key === ' ' && (ev.target === document.body || ev.target === cv)) { ev.preventDefault(); startRound(); }
   else if (ev.key === 'f' || ev.key === 'F') cycleSpeed();
+  else if (ev.key === 'm' || ev.key === 'M') { $('mMusic').click(); toast('Música: ' + MUS_NAME[MUS.vol]); }
   else if (/^[1-9]$/.test(ev.key)) { const k = shopKeys()[+ev.key - 1]; if (k) startPlacing(k); }
 });
 
@@ -3856,7 +3983,7 @@ function saveDb() { try { localStorage.setItem(STORE, JSON.stringify(LOCAL)); } 
 const LOCAL = loadDb();
 const dayRec = k => LOCAL.days[k] || (LOCAL.days[k] = { attempts: 0, best: null, live: false });
 const better = (a, b) => !b || (a.won && !b.won) || (a.won === b.won && (a.completed > b.completed || (a.completed === b.completed && a.lives > b.lives)));
-const reachedLabel = b => b.won ? '40 🏆' : `Ronda ${b.completed + 1}`;
+const reachedLabel = b => b.won ? (b.extra > 0 ? `40 🏆 ∞${MAXR + b.extra}` : '40 🏆') : `Ronda ${b.completed + 1}`;
 
 function completed() { return G.won ? MAXR : G.round - 1; }
 function blocks() {
@@ -3870,6 +3997,7 @@ function blocks() {
   return s;
 }
 function onGameOver() {
+  if (G.endless) { onEndlessOver(); return; }
   if (G.recorded) return; G.recorded = true;
   clearRun(dateKey);
   const d = dayRec(dateKey); d.attempts++;
@@ -3880,6 +4008,28 @@ function onGameOver() {
   placing = null; ghost = null; selected = null; selTree = null;
   achCheckEnd();
   if (G.won) sfx.win(); else sfx.lose();
+  if (G.won && isWeek(dateKey)) achUnlock('semanal');
+  submitScore();
+  setTimeout(showOver, 400);
+}
+// Al ganar se puede seguir en modo infinito: rondas sin fin, con su propio récord
+function startEndless() {
+  $('overlay').hidden = true; clearInterval(cdTimer);
+  G.over = false; G.endless = true; G.won = true; G.round = MAXR + 1; G.perfect = 0; G.newAch = [];
+  ensureRound(G.round);
+  showBanner('¡Modo infinito!', 'boss');
+  toast('Desde ahora las rondas no terminan. ¿Hasta dónde llegás? Ahora también podés ir a ×8.', 3600);
+  if (V2 && techOffer().length) { G.techWait = true; setTimeout(() => { if (G.techWait && !G.over && !MENU) openTech(); }, 700); }
+  lastHud = ''; renderControls(); renderTechPill(); renderShop();
+}
+function onEndlessOver() {
+  if (G.recorded2) return; G.recorded2 = true;
+  clearRun(dateKey);
+  const d = dayRec(dateKey), extra = G.round - 1 - MAXR;
+  if (extra > (d.extra || 0)) d.extra = extra;
+  saveDb();
+  placing = null; ghost = null; selected = null; selTree = null;
+  achCheckEnd(); sfx.lose();
   submitScore();
   setTimeout(showOver, 400);
 }
@@ -3901,6 +4051,8 @@ const ACH = [
   { id: 'reina', e: '👸', n: 'Abajo la corona', d: 'Reventá una Reina.' },
   { id: 'pinata', e: '🎉', n: 'Fiesta', d: 'Reventá una piñata antes de que se escape.' },
   { id: 'tramposo', e: '🪤', n: 'Tramposo', d: 'Reventá 400 capas con una sola Trampera.' },
+  { id: 'semanal', e: '⭐', n: 'De la semana', d: 'Ganá un desafío semanal.' },
+  { id: 'infinito', e: '♾️', n: 'Infinito', d: 'Llegá a la ronda 50 en modo infinito.' },
 ];
 const ACH_KEY = 'gel-logros';
 let ACHS = {};
@@ -3986,7 +4138,9 @@ function renderAchList() {
 const GAME_URL = 'https://maximolibe.github.io/gelatinas-al-ataque/';
 function shareText(withLink) {
   const d = dayRec(dateKey), b = d.best;
-  return `Gelatinas al Ataque #${dayNum} · ${MAPTYPES[MAP.type].name}\n${b.won ? 'Las 40 rondas 🏆' : `Llegué a la ronda ${b.completed + 1}`} · ${d.attempts} ${d.attempts === 1 ? 'intento' : 'intentos'}\n${b.blocks}` + (withLink ? '\n' + GAME_URL : '');
+  const head = isWeek(dateKey) ? `Gelatinas al Ataque · ${dayTitle(dateKey).replace('Desafío semanal · s', 'Desafío semanal, s')}` : `Gelatinas al Ataque #${dayNum}`;
+  const inf = b.won && d.extra > 0 ? ` · ∞ ronda ${MAXR + d.extra}` : '';
+  return `${head} · ${MAPTYPES[MAP.type].name}\n${b.won ? 'Las 40 rondas 🏆' : `Llegué a la ronda ${b.completed + 1}`}${inf} · ${d.attempts} ${d.attempts === 1 ? 'intento' : 'intentos'}\n${b.blocks}` + (withLink ? '\n' + GAME_URL : '');
 }
 // En el celular se usa el menú de compartir del teléfono (WhatsApp, etc.); en la compu, copiar
 const canShare = () => !!navigator.share && matchMedia('(pointer: coarse)').matches;
@@ -3998,14 +4152,18 @@ let cdTimer;
 function showOver() {
   renderInfo(); renderShop(); renderControls();
   const d = dayRec(dateKey), b = d.best, el = $('overlay');
-  const title = G.won ? '¡Aguantaste las 40 rondas!' : `Caíste en la ronda ${G.round}`;
+  const inf = G.endless, title = inf ? `Modo infinito: caíste en la ronda ${G.round}` : G.won ? '¡Aguantaste las 40 rondas!' : `Caíste en la ronda ${G.round}`;
   const cur = { completed: completed(), lives: G.lives, won: G.won };
-  const sub = G.won ? `Terminaste con ${G.lives} vidas.` : (better(b, cur) ? `Tu mejor en este mapa sigue siendo ${reachedLabel(b).toLowerCase()}.` : 'Es tu mejor resultado en este mapa.');
-  el.innerHTML = `<div class="over-card"><h2>${title}</h2><p>${sub}</p>${summaryHtml()}<div class="share" id="shareBox"></div>
+  const sub = inf ? (G.round - 1 - MAXR >= (d.extra || 0) ? '¡Es tu récord en este mapa!' : `Tu récord en este mapa es la ronda ${MAXR + d.extra + 1}.`)
+    : G.won ? `Terminaste con ${G.lives} vidas. Podés seguir jugando en modo infinito: las rondas no terminan y cuenta hasta dónde llegás.` : (better(b, cur) ? `Tu mejor en este mapa sigue siendo ${reachedLabel(b).toLowerCase()}.` : 'Es tu mejor resultado en este mapa.');
+  const until = isWeek(dateKey) ? (() => { const n = 7 - (dateOf(TODAY) - dateOf(dateKey)) / 864e5; return weekOf(TODAY) === dateKey ? `Desafío semanal nuevo en ${n === 1 ? '1 día' : n + ' días'}.` : `Este es el desafío semanal de la ${dayTitle(dateKey).split(' · ')[1]}.`; })()
+    : dateKey === TODAY ? `Mapa nuevo en <b id="cd">${untilMidnight()}</b>` : `Este es el mapa del ${labelOf(dateKey)}.`;
+  el.innerHTML = `<div class="over-card"><h2>${title}</h2><p>${sub}</p>${G.won && !inf ? '<button class="btn purple big" id="infBtn">Seguir en modo infinito ∞</button>' : ''}${summaryHtml()}<div class="share" id="shareBox"></div>
     <div class="rank-box" id="overRank"></div>
     <div class="over-btns"><button class="btn yellow" id="copyBtn">${canShare() ? 'Compartir' : 'Copiar resultado'}</button><button class="btn green" id="againBtn">Jugar de nuevo</button></div>
     <button class="btn small" id="overMenuBtn">Volver al menú</button>
-    <p>${dateKey === TODAY ? `Mapa nuevo en <b id="cd">${untilMidnight()}</b>` : `Este es el mapa del ${labelOf(dateKey)}.`}</p></div>`;
+    <p>${until}</p></div>`;
+  if ($('infBtn')) $('infBtn').addEventListener('click', startEndless);
   $('shareBox').textContent = shareText();
   el.hidden = false;
   renderOverRank();
@@ -4089,11 +4247,13 @@ async function initFirebaseRanking() {
 // En Firebase, desde el 1/12/2026 cada mapa tiene su propia lista: ranking/{día}/players/{jugador}.
 // El ranking viejo (colección "scores") quedó de solo lectura y se sigue mostrando junto al nuevo.
 const fbOn = () => RK.backend === 'firebase' && RK.db && RK.myId;
-const dayDoc = k => RK.db.collection('ranking').doc(k).collection('players').doc(RK.myId);
+// El desafío semanal va en su propia colección: semana/{S + lunes}/players/{jugador}
+const rankCol = k => RK.db.collection(isWeek(k) ? 'semana' : 'ranking').doc(k).collection('players');
+const dayDoc = k => rankCol(k).doc(RK.myId);
 RK.day = {}; RK.subs = {};
 function watchDay(k) {
   if (!fbOn() || RK.subs[k]) return;
-  RK.subs[k] = RK.db.collection('ranking').doc(k).collection('players').onSnapshot(snap => {
+  RK.subs[k] = rankCol(k).onSnapshot(snap => {
     RK.day[k] = snap.docs.map(d => Object.assign({ id: d.id }, d.data()));
     renderRankAll();
   }, () => {});
@@ -4128,7 +4288,9 @@ async function submitFirebase() {
     try { await dayDoc(k).update(Object.assign({}, upd, { completed: L.best.completed, lives: L.best.lives, won: !!L.best.won, at: ts })); return; }
     catch (e) { try { await dayDoc(k).update(upd); } catch (e2) {} throw e; } // si el resultado no entra, al menos se suman los intentos
   }
-  await dayDoc(k).update(upd);
+  if (upd.attempts !== (mine && mine.attempts) || name !== (mine && mine.name)) await dayDoc(k).update(upd);
+  // Récord del modo infinito (solo si ya ganaste ese mapa en el ranking)
+  if (L.extra > 0 && mine && mine.won && L.extra > (mine.extra || 0)) await dayDoc(k).update({ name, extra: L.extra });
 }
 function subscribeScores() {
   const timer = setTimeout(() => { if (!RK.scores) { RK.state = 'slow'; renderRankAll(); } }, 10000);
@@ -4172,11 +4334,11 @@ function rankFor(k) {
   // Ranking nuevo: se suma al viejo; si un jugador está en los dos, queda su mejor resultado
   for (const s of RK.day[k] || []) {
     if (!(s.completed >= 0) || !s.name) continue;
-    const r = { id: s.id, name: s.name, completed: s.completed, lives: s.lives, won: !!s.won, attempts: s.attempts, at: s.at && s.at.toMillis ? new Date(s.at.toMillis()).toISOString() : '' };
+    const r = { id: s.id, name: s.name, completed: s.completed, lives: s.lives, won: !!s.won, attempts: s.attempts, extra: s.extra || 0, at: s.at && s.at.toMillis ? new Date(s.at.toMillis()).toISOString() : '' };
     const i = rows.findIndex(x => x.id === s.id);
     if (i < 0) rows.push(r); else if (better(r, rows[i])) rows[i] = r;
   }
-  return rows.sort((a, b) => (b.won - a.won) || (b.completed - a.completed) || (b.lives - a.lives) || (a.attempts - b.attempts) || String(a.at).localeCompare(String(b.at)));
+  return rows.sort((a, b) => (b.won - a.won) || (b.completed - a.completed) || ((b.extra || 0) - (a.extra || 0)) || (b.lives - a.lives) || (a.attempts - b.attempts) || String(a.at).localeCompare(String(b.at)));
 }
 function rankStatusText() {
   switch (RK.state) {
@@ -4217,11 +4379,13 @@ function renderRankDlg() {
   const day = $('rankDay'); day.innerHTML = '';
   const prev = document.createElement('button'); prev.className = 'btn small'; prev.textContent = '◀'; prev.setAttribute('aria-label', 'Día anterior');
   const next = document.createElement('button'); next.className = 'btn small'; next.textContent = '▶'; next.setAttribute('aria-label', 'Día siguiente');
-  const lab = document.createElement('b'); lab.textContent = `#${numOf(k)} · ${labelOf(k)} · ${MAPTYPES[genTypeOf(k)].name}`;
-  const kd = dateOf(k);
-  prev.disabled = numOf(k) <= 1; next.disabled = k >= TODAY;
-  prev.onclick = () => { kd.setDate(kd.getDate() - 1); rankKey = keyOf(kd); renderRankDlg(); };
-  next.onclick = () => { kd.setDate(kd.getDate() + 1); rankKey = keyOf(kd); renderRankDlg(); };
+  const wk = isWeek(k), lab = document.createElement('b');
+  lab.textContent = wk ? `${dayTitle(k).replace('Desafío semanal · s', 'Semanal: s')} · ${MAPTYPES[genTypeOf(k)].name}` : `#${numOf(k)} · ${labelOf(k)} · ${MAPTYPES[genTypeOf(k)].name}`;
+  const kd = dateOf(k), stepD = wk ? 7 : 1, pre = wk ? 'S' : '';
+  prev.disabled = wk ? k <= WEEK_FIRST : numOf(k) <= 1; next.disabled = wk ? k >= weekOf(TODAY) : k >= TODAY;
+  prev.setAttribute('aria-label', wk ? 'Semana anterior' : 'Día anterior'); next.setAttribute('aria-label', wk ? 'Semana siguiente' : 'Día siguiente');
+  prev.onclick = () => { kd.setDate(kd.getDate() - stepD); rankKey = pre + keyOf(kd); renderRankDlg(); };
+  next.onclick = () => { kd.setDate(kd.getDate() + stepD); rankKey = pre + keyOf(kd); renderRankDlg(); };
   day.append(prev, lab, next);
   const st = rankStatusText();
   $('rankStatus').textContent = st;
@@ -4250,6 +4414,17 @@ function renderDays() {
   renderAchList();
   $('statsRow').innerHTML = [['Mapas jugados', keys.length], ['Mejor ronda', bestEver || '–'], ['Victorias', wins], ['Racha', streak]].map(([l, v]) => `<div><b>${v}</b><span>${l}</span></div>`).join('');
   const list = $('daysList'); list.innerHTML = '';
+  { // El desafío semanal va arriba de todo
+    const wk = weekOf(TODAY), rec = LOCAL.days[wk], t = MAPTYPES[genTypeOf(wk)], left = 7 - (dateOf(TODAY) - dateOf(wk)) / 864e5;
+    const row = document.createElement('div'); row.className = 'dayrow week' + (wk === dateKey ? ' cur' : '');
+    const n = document.createElement('div'); n.className = 'dn'; n.textContent = `⭐ ${dayTitle(wk)}`;
+    const btn = document.createElement('button'); btn.className = 'btn small ' + (wk === dateKey ? '' : 'purple');
+    btn.textContent = wk === dateKey ? (MENU ? 'Elegido' : 'Jugando') : (MENU ? 'Elegir' : 'Jugar'); btn.disabled = wk === dateKey;
+    btn.onclick = () => { $('daysDlg').close(); loadDay(wk); };
+    const m = document.createElement('div'); m.className = 'dm';
+    m.textContent = `${t.name} · ${rec && rec.best ? 'Tu mejor: ' + reachedLabel(Object.assign({ extra: rec.extra }, rec.best)).toLowerCase() : 'Sin jugar'} · ${left === 1 ? 'último día' : 'quedan ' + left + ' días'}`;
+    row.append(n, btn, m); list.appendChild(row);
+  }
   const cur = dateOf(TODAY);
   while (numOf(keyOf(cur)) >= 1) {
     const k = keyOf(cur), rec = LOCAL.days[k], t = MAPTYPES[genTypeOf(k)];
@@ -4293,8 +4468,9 @@ $('techDlg').addEventListener('cancel', ev => ev.preventDefault());
 $('techPill').addEventListener('click', () => toast(G.tech.size ? 'Tecnologías: ' + [...G.tech].map(id => TECHS[id].n).join(', ') : 'Todavía no elegiste tecnologías', 3000));
 
 function renderHeader() {
-  $('dayLabel').textContent = `Desafío #${dayNum} · ${labelOf(dateKey)}`;
-  $('oldTag').hidden = $('todayBtn').hidden = dateKey === TODAY;
+  $('dayLabel').textContent = dayTitle(dateKey);
+  $('oldTag').hidden = dateKey === TODAY || isWeek(dateKey);
+  $('todayBtn').hidden = dateKey === TODAY;
   const mt = MAPTYPES[MAP.type];
   $('mapChip').innerHTML = `<b>Mapa: ${mapName()}</b><span>${mt.desc.charAt(0).toUpperCase() + mt.desc.slice(1)}${BIO.desc ? ' ' + BIO.desc : ''}</span>`;
   renderTechPill();
@@ -4312,12 +4488,16 @@ function loadDay(k) {
 // ---------- Menú de inicio ----------
 const mapName = () => MAPTYPES[MAP.type].name + (MAP.bio !== 'pradera' ? ' · ' + BIO.name : '');
 function renderMenu() {
-  const old = dateKey !== TODAY, mt = MAPTYPES[MAP.type];
-  $('mDay').textContent = `Desafío #${dayNum} · ${labelOf(dateKey)}`;
-  $('mOld').hidden = !old; $('mToday').hidden = !old;
+  const wk = isWeek(dateKey), old = dateKey !== TODAY && !wk, mt = MAPTYPES[MAP.type];
+  $('mDay').textContent = dayTitle(dateKey);
+  $('mOld').hidden = !old; $('mToday').hidden = dateKey === TODAY;
+  $('menu').classList.toggle('weekly', wk);
+  const wrec = LOCAL.days[weekOf(TODAY)], left = 7 - (dateOf(TODAY) - dateOf(weekOf(TODAY))) / 864e5;
+  $('mWeek').hidden = wk;
+  $('mWeek').innerHTML = `⭐ Desafío semanal <small>${wrec && wrec.best ? 'Tu mejor: ' + reachedLabel(wrec.best).toLowerCase() + ' · ' : ''}${left === 1 ? 'último día' : 'quedan ' + left + ' días'}</small>`;
   $('mMap').textContent = `${mapName()}: ${mt.desc}${BIO.desc ? ' ' + BIO.desc : ''}`;
   $('mMod').textContent = `${MOD.name}: ${MOD.desc}`;
-  $('mNew').hidden = !isV4(dateKey) || numOf(dateKey) - numOf(V4_FROM) > 20;
+  $('mNew').hidden = isWeek(dateKey) || !isV4(dateKey) || numOf(dateKey) - numOf(V4_FROM) > 20;
   const box = $('mTowers'); box.innerHTML = '';
   for (const k of shopKeys()) {
     const d = document.createElement('div'); d.className = 'mt';
@@ -4334,7 +4514,7 @@ function renderMenu() {
   $('mResume').textContent = SAVED ? `Volver a la ronda ${SAVED.G.round}` : run ? `Seguir en la ronda ${run.round}` : '';
   const pb = $('mPlay');
   pb.classList.toggle('green', !can); pb.classList.toggle('big', !can); pb.classList.toggle('alt', can);
-  pb.textContent = can ? 'Empezar una partida nueva' : old ? `Jugar el mapa del ${labelOf(dateKey)}` : 'Jugar el desafío de hoy';
+  pb.textContent = can ? 'Empezar una partida nueva' : wk ? 'Jugar el desafío semanal' : old ? `Jugar el mapa del ${labelOf(dateKey)}` : 'Jugar el desafío de hoy';
   renderSoundBtn();
 }
 // Si se abre el menú en medio de una partida, la partida queda guardada y se puede volver con la cruz
@@ -4368,7 +4548,7 @@ function storeRuns(o) {
   for (const k of keys.slice(5)) delete o[k]; // con 5 mapas a medio jugar alcanza
   try { if (keys.length) localStorage.setItem(RUN_KEY, JSON.stringify(o)); else localStorage.removeItem(RUN_KEY); } catch (e) {}
 }
-function loadRun(k) { const r = loadRuns()[k]; return r && r.v === 1 && r.round >= 1 && r.round <= MAXR ? r : null; }
+function loadRun(k) { const r = loadRuns()[k]; return r && r.v === 1 && r.round >= 1 && (r.round <= MAXR || r.endless) ? r : null; }
 function clearRun(k) { const o = loadRuns(); if (o[k]) { delete o[k]; storeRuns(o); } }
 function saveRun() {
   let g = G, cut = MAP.trees.map(t => t.cut);
@@ -4376,7 +4556,7 @@ function saveRun() {
   if (!g || g.demo || g.over || g.inRound) return;
   if (g.round === 1 && !g.towers.length && !g.tech.size) return; // todavía no hay nada que guardar
   const o = loadRuns();
-  o[dateKey] = { v: 1, at: Date.now(), money: g.money, lives: g.lives, round: g.round, leaks: g.leaks, perfect: g.perfect, pops: g.pops,
+  o[dateKey] = { v: 1, at: Date.now(), endless: !!g.endless, money: g.money, lives: g.lives, round: g.round, leaks: g.leaks, perfect: g.perfect, pops: g.pops,
     seen: [...g.seen], tech: [...g.tech], techN: g.techN, techWait: g.techWait, cut: cut.map(c => c ? 1 : 0),
     st: { earned: g.earned, lostR: g.lostR, bestPerfect: g.bestPerfect, cuts: g.cuts, bosses: g.bosses, sold: g.sold },
     towers: g.towers.map(t => ({ id: t.id, key: t.key, x: t.x, y: t.y, mode: t.mode, pot: t.pot, tiers: t.tiers, spent: t.spent, fresh: t.fresh || 0,
@@ -4389,6 +4569,7 @@ function resumeRun() {
   newGame(false);
   MAP.trees.forEach((t, i) => { t.cut = !!(r.cut && r.cut[i]); });
   refreshBlockers(MAP);
+  if (r.endless) { G.endless = true; G.won = true; G.recorded = true; }
   Object.assign(G, { money: r.money, lives: r.lives, round: r.round, leaks: r.leaks || [], perfect: r.perfect || 0, pops: r.pops || 0, techN: r.techN || 0, techWait: !!r.techWait });
   G.seen = new Set(r.seen || ['1']); G.tech = new Set((r.tech || []).filter(id => TECHS[id])); G.shownMoney = G.money;
   if (r.st) Object.assign(G, { earned: r.st.earned || 0, lostR: r.st.lostR || [], bestPerfect: r.st.bestPerfect || 0, cuts: r.st.cuts || 0, bosses: r.st.bosses || 0, sold: r.st.sold || [] });
@@ -4537,6 +4718,15 @@ renderFsBtn();
 $('mClose').addEventListener('click', closeMenu);
 $('mPlay').addEventListener('click', play);
 $('mToday').addEventListener('click', () => loadDay(TODAY));
+$('mWeek').addEventListener('click', () => loadDay(weekOf(TODAY)));
+$('mMusic').addEventListener('click', () => {
+  MUS.vol = (MUS.vol + 1) % 4; MUS.on = MUS.vol > 0;
+  try { localStorage.setItem('gel-musica', String(MUS.vol)); } catch (e) {}
+  if (!MUS.on) musicStop();
+  else if (MUS.timer && SND.ctx && MUS.gain) { const c = SND.ctx; MUS.gain.gain.cancelScheduledValues(c.currentTime); MUS.gain.gain.setValueAtTime(MUS.gain.gain.value || 0.0001, c.currentTime); MUS.gain.gain.linearRampToValueAtTime(MUS_VOL[MUS.vol], c.currentTime + 0.25); }
+  else musicStart();
+  renderSoundBtn();
+});
 $('mDays').addEventListener('click', () => { renderDays(); $('daysDlg').showModal(); });
 $('mRank').addEventListener('click', openRank);
 $('mHelp').addEventListener('click', () => { renderBestiary(); $('helpDlg').showModal(); });
@@ -4592,7 +4782,7 @@ if (XMAS) {
 }
 
 // Para pruebas automáticas
-window.__gel = { drawGel, saveRun, loadRun, resumeRun, clearRun, get G() { return G; }, get MAP() { return MAP; }, get ROUNDS() { return ROUNDS; }, TW, GEL, get MOD() { return MOD; }, step, startRound, placeTower, buyMode, buyPot, placeError, newGame, loadDay, price, MAPTYPES, UPG, get ALLOWED() { return ALLOWED; }, play, showMenu, draw, iconCanvas, losClear: (x0, y0, x1, y1) => !losBlocked(MAP.blk, x0, y0, x1, y1), onHill, pickTech, techOffer, get BIO() { return BIO; }, restatAll, shopKeys, select, showMenu, closeMenu, onGameOver, get hoverPrev() { return hoverPrev; } };
+window.__gel = { drawGel, startEndless, MUS, weekOf, saveRun, loadRun, resumeRun, clearRun, get G() { return G; }, get MAP() { return MAP; }, get ROUNDS() { return ROUNDS; }, TW, GEL, get MOD() { return MOD; }, step, startRound, placeTower, buyMode, buyPot, placeError, newGame, loadDay, price, MAPTYPES, UPG, get ALLOWED() { return ALLOWED; }, play, showMenu, draw, iconCanvas, losClear: (x0, y0, x1, y1) => !losBlocked(MAP.blk, x0, y0, x1, y1), onHill, pickTech, techOffer, get BIO() { return BIO; }, restatAll, shopKeys, select, showMenu, closeMenu, onGameOver, get hoverPrev() { return hoverPrev; } };
 })();
 </script>
 
