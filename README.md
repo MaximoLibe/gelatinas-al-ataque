@@ -11,7 +11,7 @@ Abrí `index.html` en cualquier navegador. No necesita instalar nada.
 - Cada torre elige un **modo de ataque** (3 niveles) y un **potenciador** (2 niveles).
 - Árboles, rocas y colinas tapan la visión de las torres. Solo el Francotirador sube a las colinas.
 - El Barco solo va en el agua.
-- Hay 12 tipos de mapa: Camino largo, Barro y hielo, Dos entradas, Túneles, El Ocho, Portales, Islas, Cruce, Río y puente, Espiral, Bifurcación y Dos frentes.
+- Hay 16 tipos de mapa: Camino largo, Barro y hielo, Dos entradas, Túneles, El Ocho, Portales, Islas, Cruce, Río y puente, Espiral, Bifurcación, Dos frentes, Compuertas, Puente levadizo, Cinta transportadora y Marea.
 
 Atajos: teclas 1 a 5 para elegir torre, Espacio para empezar la ronda, F para cambiar la velocidad, Esc para cancelar.
 
@@ -48,6 +48,15 @@ Los mapas de antes se siguen generando igual. Desde el 18/12:
 - **Reglas nuevas:** Vendaval, Ferretería, Escolta real, Aperitivo, Botiquín y Cumpleaños.
 - **Eventos nuevos:** Piñata, Apagón y Desfile.
 - **3 logros nuevos (15 en total).**
+
+## Mapas especiales (desde el 26/12/2026)
+
+Los mapas de antes se siguen generando igual. Desde el 26/12 hay 4 tipos de mapa más (16 en total), con partes que se mueven:
+
+- **Compuertas:** dos caminos, uno corto y otro largo, y una compuerta que en cada ronda deja pasar por uno solo. En "Próxima ronda" se ve cuál va a estar abierto. Se empieza con $250 extra.
+- **Puente levadizo:** el puente sobre el río sube cada tanto y las gelatinas esperan amontonadas del otro lado.
+- **Cinta transportadora:** tramos de cinta que según la ronda las llevan a favor (más rápido) o en contra (más lento).
+- **Marea:** abajo hay mar y la marea sube y baja durante la ronda. En el agua las gelatinas van más lentas; en la orilla no se construye y el Barco va en el mar.
 
 ## Desafío semanal, modo infinito y música (desde el 23/12/2026)
 
