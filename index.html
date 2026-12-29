@@ -187,6 +187,27 @@ button.pill { color: var(--ink); cursor: pointer; font-weight: 400; line-height:
 .up.locked .up-cost { color: var(--ink-soft); font-size: 13px; }
 .up.done { min-height: 0; background: var(--card-2); }
 .owned { font-size: 11.5px; color: var(--ink-soft); line-height: 1.25; }
+.high-note.duo { background: #ffe3f0; }
+.high-note.duo span { display: block; font-size: 11.5px; line-height: 1.2; color: var(--ink-soft); }
+.info.no-desc .high-note.duo span { display: none; }
+.up.gold { background: #ffe9a3; }
+.info .up { flex-shrink: 0; }
+.num-sub { margin: 4px 0; font-size: 13.5px; }
+.num-chart { position: relative; display: flex; gap: 4px; height: 96px; margin: 24px 0 0 22px; border-bottom: 2px solid var(--ink); }
+.num-chart > i { position: absolute; left: 0; right: 0; border-top: 1px solid #d9d3c3; pointer-events: none; }
+.num-chart u { position: absolute; right: 100%; top: -8px; margin-right: 5px; font: 11px/16px sans-serif; color: var(--ink-soft); text-decoration: none; }
+.num-chart button { position: relative; flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; background: none; cursor: pointer; display: flex; align-items: flex-end; justify-content: center; }
+.num-chart button:hover, .num-chart button.on { background: rgba(34,48,74,.08); }
+.num-chart b { position: relative; width: 100%; max-width: 24px; background: #2f9e44; border-radius: 4px 4px 0 0; }
+.num-chart em { position: absolute; left: 50%; bottom: 100%; transform: translateX(-50%); font-style: normal; font-size: 12px; color: var(--ink); }
+.num-chart s { width: 5px; height: 5px; border-radius: 50%; background: #b9c0cd; margin-bottom: 4px; }
+.num-days { display: flex; gap: 4px; margin-left: 22px; font-size: 11px; color: var(--ink-soft); }
+.num-days span { flex: 1; min-width: 0; text-align: center; }
+.num-days .now { font-weight: 800; color: var(--ink); }
+.num-say { margin: 4px 0; font-size: 13px; min-height: 18px; }
+.duo-pic { display: flex; flex: none; }
+.duo-pic canvas { width: 34px; height: 34px; }
+.duo-pic canvas + canvas { margin-left: -8px; }
 .high-note { font-size: 12.5px; background: #e8f4ff; border: 2px solid var(--ink); border-radius: 10px; padding: 4px 8px; }
 .info-row { display: flex; gap: 7px; }
 .info-row .btn { flex: 1; }
@@ -661,6 +682,9 @@ dialog ul { padding-left: 18px; display: flex; flex-direction: column; gap: 6px;
   <p><strong>🤝 Tratos:</strong> después de las rondas 6, 15, 25 y 35 un mercader te ofrece dos. Si aceptás uno, las 3 rondas siguientes son más difíciles, pero si aguantás te llevás un premio. También podés decir que no.</p>
   <p><strong>👑 Jefes con personalidad:</strong> cada jefe trae una maña distinta y en la misma partida no se repite. En "Próxima ronda" ves cuál viene.</p>
   <p><strong>🎁 Regalos voladores:</strong> algunas rondas cruza el mapa un globo con un regalo. Tocalo antes de que se vaya: da plata, vidas o recarga los poderes.</p>
+  <h3>Dúos y torre maestra (desde el 11/1)</h3>
+  <p><strong>💞 Dúos:</strong> algunas torres se ayudan si las ponés cerca, como la Escarcha y el Mortero. Al ubicar una, las que harían dúo se marcan en rosa. Cada torre puede estar en un solo dúo. Hay 18, y los que armás quedan en el álbum de "Mapas y logros".</p>
+  <p><strong>👑 Torre maestra:</strong> cuando una torre tiene todas las mejoras, podés convertirla en maestra. Es cara y muy fuerte, y solo puede haber una.</p>
   <h3>Gelatinas</h3>
   <div class="bestiary" id="bestiary"></div>
 </dialog>
@@ -681,8 +705,13 @@ dialog ul { padding-left: 18px; display: flex; flex-direction: column; gap: 6px;
   <button class="btn small dlg-x" data-close aria-label="Cerrar">✕</button>
   <h2>Tus partidas</h2>
   <div class="stats-row" id="statsRow"></div>
+  <h3>Mis números</h3>
+  <div id="numBox"></div>
   <h3 class="ach-title">Logros <span id="achCount"></span></h3>
   <div class="ach-list" id="achList"></div>
+  <h3 class="ach-title">Álbum de dúos <span id="duoCount"></span></h3>
+  <p>Dos torres que se ayudan cuando están cerca. Funcionan en los mapas desde el 11/1.</p>
+  <div class="ach-list" id="duoList"></div>
   <h3>Adornos para tus torres</h3>
   <p>Se desbloquean con logros. Son solo decoración.</p>
   <div class="hats" id="hatList"></div>
@@ -786,6 +815,9 @@ const isV7 = k => (k[0] === 'S' ? k.slice(1) : k) >= V7_FROM;
 // Desde este día: tratos del mercader, jefes con personalidad y regalos voladores
 const V8_FROM = '2027-01-04';
 const isV8 = k => (k[0] === 'S' ? k.slice(1) : k) >= V8_FROM;
+// Desde esta fecha: dúos de torres y torre maestra
+const V9_FROM = '2027-01-11';
+const isV9 = k => (k[0] === 'S' ? k.slice(1) : k) >= V9_FROM;
 
 // ---------- Gelatinas ----------
 const GEL = {
@@ -1273,6 +1305,92 @@ const UPG = {
       ['Aspas filosas', 'Pega a 5 más y rompe los escudos', s => { s.targets += 5; s.deshield = true; }],
       ['Tornado', '+2 de daño y rompe corazas', s => { s.dmg += 2; s.armor = true; }] ] } ] }
 };
+// Dúos: dos torres distintas y cercanas se ayudan. Cada torre puede estar en un solo dúo a la vez.
+// f: qué gana cada una (la que no figura solo ayuda a la otra)
+const DUO_R = 85;
+const DUOS = {
+  vapor: { n: 'Vapor', k: ['escarcha', 'mortero'], d: 'Las explosiones dejan lentas a las gelatinas y la Escarcha llega 10% más lejos.', f: { mortero: s => { s.glue = (s.glue || 0) + 1.2; }, escarcha: s => { s.range *= 1.1; } } },
+  artilleria: { n: 'Artillería', k: ['honda', 'mortero'], d: 'Las dos disparan 12% más rápido.', f: { honda: s => { s.rate *= 0.88; }, mortero: s => { s.rate *= 0.88; } } },
+  pinches: { n: 'Lluvia de pinches', k: ['honda', 'erizo'], d: 'Piedras y púas atraviesan 1 gelatina más; el Anillo de fuego quema 12% más seguido.', f: { honda: s => { s.pierce += 1; }, erizo: s => { if (s.kind === 'ring') s.rate *= 0.88; else s.pierce += 1; } } },
+  electrica: { n: 'Púas eléctricas', k: ['erizo', 'rayo'], d: 'El Erizo rompe corazas y el Rayo carga 12% más rápido.', f: { erizo: s => { s.armor = true; }, rayo: s => { s.rate *= 0.88; } } },
+  marea: { n: 'Agua electrizada', k: ['barco', 'rayo'], d: 'El rayo salta a 2 más y las balas del Barco atraviesan 2 más.', f: { barco: s => { s.pierce += 2; }, rayo: s => { s.jumps += 2; } } },
+  corsarios: { n: 'Corsarios', k: ['barco', 'vigia'], d: 'Las dos disparan 12% más rápido.', f: { barco: s => { s.rate *= 0.88; }, vigia: s => { s.rate *= 0.88; } } },
+  puerto: { n: 'Puerto', k: ['barco', 'faro'], d: 'El Barco dispara 15% más rápido y ve camufladas.', f: { barco: s => { s.rate *= 0.85; s.camo = true; } } },
+  aguila: { n: 'Ojo de águila', k: ['faro', 'vigia'], d: 'El Francotirador pega +1.', f: { vigia: s => { s.dmg += 1; } } },
+  emboscada: { n: 'Emboscada', k: ['trampera', 'vigia'], d: 'La Trampera tiene 4 trampas más a la vez y el Francotirador dispara 12% más rápido.', f: { trampera: s => { s.max += 4; }, vigia: s => { s.rate *= 0.88; } } },
+  idavuelta: { n: 'Ida y vuelta', k: ['trampera', 'ventilador'], d: 'El Ventilador empuja 25% más y la Trampera pone trampas 15% más rápido.', f: { trampera: s => { s.rate *= 0.85; }, ventilador: s => { s.push *= 1.25; } } },
+  nevada: { n: 'Nevada', k: ['escarcha', 'ventilador'], d: 'El Ventilador además las deja lentas y la Escarcha ataca 15% más seguido.', f: { ventilador: s => { s.cold = (s.cold || 0) + 1.2; }, escarcha: s => { s.rate *= 0.85; } } },
+  tormenta: { n: 'Tormenta', k: ['rayo', 'ventilador'], d: 'El rayo salta a 2 más y el Ventilador sopla 15% más seguido.', f: { rayo: s => { s.jumps += 2; }, ventilador: s => { s.rate *= 0.85; } } },
+  picahielo: { n: 'Picahielo', k: ['erizo', 'escarcha'], d: 'El Erizo ataca 12% más rápido y la Escarcha llega 10% más lejos.', f: { erizo: s => { s.rate *= 0.88; }, escarcha: s => { s.range *= 1.1; } } },
+  demolicion: { n: 'Demolición', k: ['mortero', 'trampera'], d: 'Las explosiones del Mortero son 15% más grandes y las trampas salen 15% más rápido.', f: { mortero: s => { s.blast *= 1.15; }, trampera: s => { s.rate *= 0.85; } } },
+  espantapajaros: { n: 'Espantapájaros', k: ['granja', 'honda'], d: 'La Granja da 15% más y la Honda llega 10% más lejos.', f: { granja: s => { s.incomeMul = (s.incomeMul || 1) * 1.15; }, honda: s => { s.range *= 1.1; } } },
+  guardia: { n: 'Guardia del campo', k: ['granja', 'vigia'], d: 'La Granja da 15% más y el Francotirador dispara 10% más rápido.', f: { granja: s => { s.incomeMul = (s.incomeMul || 1) * 1.15; }, vigia: s => { s.rate *= 0.9; } } },
+  molino: { n: 'Molino', k: ['granja', 'ventilador'], d: 'La Granja da 25% más.', f: { granja: s => { s.incomeMul = (s.incomeMul || 1) * 1.25; } } },
+  fogata: { n: 'Fuegos artificiales', k: ['faro', 'mortero'], d: 'Las explosiones del Mortero son 20% más grandes.', f: { mortero: s => { s.blast *= 1.2; } } }
+};
+const duoOf = (a, b) => Object.keys(DUOS).find(id => DUOS[id].k.includes(a) && DUOS[id].k.includes(b) && a !== b) || null;
+// La torre libre más cercana con la que haría dúo (entre las de `list`)
+function duoPartner(key, x, y, list) {
+  let best = null, bd = DUO_R;
+  for (const o of list) {
+    const d = Math.hypot(o.x - x, o.y - y);
+    if (!o.duo && d <= bd && duoOf(key, o.key)) { bd = d; best = o; }
+  }
+  return best;
+}
+// Se arman por orden de llegada: una torre nueva no rompe un dúo que ya estaba
+function linkDuos() {
+  for (const tw of G.towers) tw.duo = null;
+  if (!isV9(dateKey) || G.demo) return;
+  const done = [];
+  for (const tw of G.towers.slice().sort((a, b) => a.id - b.id)) {
+    const o = duoPartner(tw.key, tw.x, tw.y, done);
+    if (o) { const id = duoOf(tw.key, o.key); tw.duo = { id, o }; o.duo = { id, o: tw }; }
+    done.push(tw);
+  }
+}
+const DUO_KEY = 'gel-duos';
+let DUOS_SEEN = {};
+try { DUOS_SEEN = JSON.parse(localStorage.getItem(DUO_KEY)) || {}; } catch (e) {}
+const duosCount = () => Object.keys(DUOS).filter(id => DUOS_SEEN[id]).length;
+// Aviso al formarse un dúo; la primera vez queda anotado en el álbum
+function announceDuo(tw) {
+  if (!tw.duo) return;
+  const id = tw.duo.id, D = DUOS[id], first = !DUOS_SEEN[id];
+  if (first) { DUOS_SEEN[id] = TODAY; try { localStorage.setItem(DUO_KEY, JSON.stringify(DUOS_SEEN)); } catch (e) {} }
+  G.duos = (G.duos || 0) + 1;
+  showBanner(`¡Dúo: ${D.n}!`, 'new'); toast(`💞 ${D.d}${first ? ' ¡Nuevo en tu álbum!' : ''}`, 3600); sfx.tech();
+  burst(tw.x, tw.y, '#ff7ab8', 12, 160, 3, 'star'); burst(tw.duo.o.x, tw.duo.o.y, '#ff7ab8', 12, 160, 3, 'star');
+  if (duosCount() >= 8) achUnlock('duos');
+}
+
+// Torre maestra: una sola a la vez, y solo si ya tiene todas las mejoras
+const MASTER_MUL = 5;
+const MASTER = {
+  honda: { n: 'Gomera legendaria', d: '+2 de daño, rompe corazas y ve camufladas', f: s => { s.dmg += 2; s.armor = true; s.camo = true; } },
+  erizo: { n: 'Erizo de oro', d: '+2 de daño y 25% más de alcance', f: s => { s.dmg += 2; s.range *= 1.25; } },
+  mortero: { n: 'Gran cañón', d: '+3 de daño y explosiones 25% más grandes', f: s => { s.dmg += 3; s.blast *= 1.25; } },
+  escarcha: { n: 'Era de hielo', d: '35% más de alcance, congela y frena 40% más', f: s => { s.range *= 1.35; chill(s); } },
+  vigia: { n: 'Leyenda', d: '+5 de daño y otros +15 contra las grandes', f: s => { s.dmg += 5; s.bigDmg = (s.bigDmg || 0) + 15; } },
+  barco: { n: 'Buque insignia', d: '+2 de daño y un proyectil más', f: s => { s.dmg += 2; s.count += 1; s.spread = Math.max(s.spread, 0.1); } },
+  rayo: { n: 'Furia del cielo', d: '+2 de daño, 4 saltos más y rompe corazas', f: s => { s.dmg += 2; s.jumps += 4; s.armor = true; } },
+  faro: { n: 'Faro del fin del mundo', d: 'Las de cerca pegan +1 más y llegan 10% más lejos', f: s => { s.auraDmg = (s.auraDmg || 0) + 1; s.auraRange += 0.1; } },
+  granja: { n: 'Gallina de los huevos de oro', d: 'Da $150 más por ronda', f: s => { s.income += 150; } },
+  trampera: { n: 'Maestra trampera', d: '+2 de daño y 6 trampas más a la vez', f: s => { s.dmg += 2; s.max += 6; } },
+  ventilador: { n: 'Ojo del huracán', d: '+1 de daño, empuja 40% más y a 8 gelatinas más', f: s => { s.dmg += 1; s.push *= 1.4; s.targets += 8; } }
+};
+const masterCost = key => price(key, TW[key].cost * MASTER_MUL);
+const masterNow = () => G.towers.find(t => t.master) || null;
+function buyMaster(tw) {
+  if (handsOff() || !isV9(dateKey) || tw.master || masterNow() || tw.tiers[0] < 3 || tw.tiers[1] < 2) return false;
+  const c = masterCost(tw.key); if (G.money < c) return false;
+  G.money -= c; tw.spent += c; if (!G.inRound) tw.fresh = (tw.fresh || 0) + c; tw.master = true; G.mastered = true;
+  restatAll(); tw.bornT = VT; sfx.perfect(); showBanner(`👑 ¡${MASTER[tw.key].n}!`, 'boss');
+  addFx({ k: 'place', x: tw.x, y: tw.y }); burst(tw.x, tw.y, '#ffd43b', 30, 240, 4.5, 'star'); confetti(tw.x, tw.y, 40);
+  achUnlock('maestra');
+  return true;
+}
+
 const MODE_MUL = [0.6, 1.3, 3.6], POT_MUL = [0.45, 1.0];
 const modeCost = (key, lvl) => price(key, TW[key].cost * MODE_MUL[lvl] * (hasTech('taller') ? 0.85 : 1));
 const potCost = (key, lvl) => price(key, TW[key].cost * POT_MUL[lvl] * (hasTech('taller') ? 0.85 : 1));
@@ -2942,6 +3060,7 @@ function makeTower(key, x, y, spent) {
 function restat(tw) { tw.s = computeStats(tw); tw.blk = towerBlockers(tw); }
 // Cuando cambia un Faro o una tecnología, se recalculan todas (primero los faros)
 function restatAll() {
+  linkDuos();
   for (const tw of G.towers) if (tw.key === 'faro') restat(tw);
   for (const tw of G.towers) if (tw.key !== 'faro') restat(tw);
 }
@@ -2957,8 +3076,9 @@ function placeTower(key, x, y) {
   G.towers.push(tw);
   addFx({ k: 'place', x, y });
   sfx.place(); tw.bornT = VT; burst(x, y, '#e8d9b5', 8, 120, 3.5);
-  if (key === 'faro') restatAll();
+  if (key === 'faro' || isV9(dateKey)) restatAll();
   if (tw.high) toast('Francotirador en la colina: ve todo el mapa y pega +1');
+  announceDuo(tw);
   return tw;
 }
 function computeStats(tw) {
@@ -2966,6 +3086,8 @@ function computeStats(tw) {
   const s = Object.assign({ camo: false, armor: false }, TW[k].base);
   if (tw.mode >= 0) for (let i = 0; i < tw.tiers[0]; i++) U.modes[tw.mode].lv[i][2](s);
   if (tw.pot >= 0) for (let i = 0; i < tw.tiers[1]; i++) POTS[U.pots[tw.pot]].f[i](s);
+  if (tw.master) MASTER[k].f(s);
+  if (tw.duo && DUOS[tw.duo.id].f[k]) DUOS[tw.duo.id].f[k](s);
   // Tecnologías de la partida
   if (G && G.tech && G.tech.size && k !== 'faro') {
     const T = G.tech;
@@ -3559,6 +3681,11 @@ function drawTower(g, key, x, y, angle, tiers, spin, alpha, high, tw) {
   if (tw) {
     // Aura de las torres mejoradas
     const lv = tw.tiers[0] + tw.tiers[1];
+    if (tw.master) {
+      g.save(); g.rotate(VT * 0.6); g.fillStyle = 'rgba(255,212,59,.55)';
+      for (let i = 0; i < 8; i++) { g.rotate(Math.PI / 4); g.beginPath(); g.moveTo(-5, 0); g.lineTo(0, -r - 15 - Math.sin(VT * 5 + i) * 2); g.lineTo(5, 0); g.fill(); }
+      g.restore();
+    }
     if (lv >= 3) {
       const pu = 0.5 + Math.sin(VT * 4 + tw.id) * 0.5;
       g.fillStyle = tw.tiers[0] >= 3 ? `rgba(255,201,51,${0.18 + pu * 0.22})` : `rgba(79,209,255,${0.14 + pu * 0.16})`;
@@ -3794,7 +3921,8 @@ function drawTower(g, key, x, y, angle, tiers, spin, alpha, high, tw) {
     g.save(); g.strokeStyle = '#ffd43b'; g.lineWidth = 3; g.setLineDash([7, 6]); g.lineDashOffset = -VT * 60;
     g.beginPath(); g.arc(x, y, TR + 6, 0, Math.PI * 2); g.stroke(); g.restore();
   }
-  if (tw && HATS_ON) { g.save(); g.translate(x, y); upright(g); g.translate(0, -TR * 0.62); HATS_ON.draw(g); g.restore(); }
+  if (tw && tw.master) { g.save(); g.translate(x, y); upright(g); g.translate(0, -TR * 0.62); HATS.find(h => h.id === 'corona').draw(g); g.restore(); }
+  else if (tw && HATS_ON) { g.save(); g.translate(x, y); upright(g); g.translate(0, -TR * 0.62); HATS_ON.draw(g); g.restore(); }
   if (tiers && (tiers[0] || tiers[1])) {
     g.save(); g.translate(x, y); upright(g);
     for (let p = 0; p < 2; p++) for (let i = 0; i < tiers[p]; i++) {
@@ -3829,6 +3957,7 @@ let POPFX = null;
 // ---------- Misiones del día ----------
 // Tres por día (fácil, media y difícil), solo en el mapa de hoy. No cambian la partida: solo dan estrellas.
 // t: condición al terminar una ronda o la partida; n = rondas superadas. ok: si se puede cumplir en este mapa.
+const dayDuos = () => Object.values(DUOS).filter(d => d.k.every(k => ALLOWED.has(k))).length;
 const usedKinds = () => new Set(G.towers.concat(G.sold).map(t => t.key)).size;
 const MISSIONS = [
   [
@@ -3837,7 +3966,8 @@ const MISSIONS = [
     { id: 'max', d: 'Llevá el modo de una torre al nivel 3', t: () => G.towers.some(w => w.tiers[0] >= 3) },
     { id: 'perf3', d: 'Hacé 3 rondas perfectas seguidas', t: () => G.bestPerfect >= 3 },
     { id: 'combo50', d: 'Llegá a un combo de 50', t: () => (G.topCombo || 0) >= 50 },
-    { id: 'regalo', d: 'Agarrá 2 regalos voladores', ok: () => isV8(TODAY), t: () => G.gifts >= 2 }
+    { id: 'regalo', d: 'Agarrá 2 regalos voladores', ok: () => isV8(TODAY), t: () => G.gifts >= 2 },
+    { id: 'duo', d: 'Superá una ronda con 2 dúos armados', ok: () => isV9(TODAY) && dayDuos() > 0, t: () => G.towers.filter(t => t.duo).length >= 4 }
   ], [
     { id: 'r18', d: 'Superá la ronda 18', t: n => n >= 18 },
     { id: 'perf7', d: 'Hacé 7 rondas perfectas seguidas', t: () => G.bestPerfect >= 7 },
@@ -3850,7 +3980,8 @@ const MISSIONS = [
     { id: 'r25', d: 'Superá la ronda 25', t: n => n >= 25 },
     { id: 'tipos', d: 'Superá la ronda 20 usando 3 tipos de torre o menos', t: n => n >= 20 && usedKinds() <= 3 },
     { id: 'vidas', d: 'Superá la ronda 20 con 70 vidas o más', ok: () => (MOD.lives || 100) >= 100, t: n => n >= 20 && G.lives >= 70 },
-    { id: 'perf12', d: 'Hacé 12 rondas perfectas seguidas', t: () => G.bestPerfect >= 12 }
+    { id: 'perf12', d: 'Hacé 12 rondas perfectas seguidas', t: () => G.bestPerfect >= 12 },
+    { id: 'maestra', d: 'Conseguí una torre maestra', ok: () => isV9(TODAY), t: () => !!G.mastered }
   ]
 ];
 const MIS_KEY = 'gel-misiones';
@@ -4348,6 +4479,38 @@ function drawVision(g, x, y, s, high, ok) {
   }
 }
 
+// Lazo entre las dos torres de un dúo; al ubicar una torre, muestra con cuál se juntaría
+function duoLine(g, a, b, k) {
+  g.save(); g.lineCap = 'round';
+  g.globalAlpha = k;
+  g.strokeStyle = '#22304a'; g.lineWidth = 9; g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke();
+  g.strokeStyle = '#ff7ab8'; g.lineWidth = 5; g.stroke();
+  g.strokeStyle = '#fff'; g.lineWidth = 2; g.setLineDash([3, 9]); g.lineDashOffset = -VT * 14; g.stroke();
+  g.restore();
+}
+function drawDuos(g) {
+  for (const tw of G.towers) if (tw.duo && tw.id > tw.duo.o.id) duoLine(g, tw, tw.duo.o, 1);
+}
+function drawDuoGhost(g) {
+  if (!isV9(dateKey) || G.demo) return;
+  const free = G.towers.filter(t => !t.duo && duoOf(placing, t.key));
+  g.save(); g.strokeStyle = '#ff7ab8'; g.lineWidth = 3; g.setLineDash([5, 5]); g.lineDashOffset = -VT * 14;
+  for (const t of free) { g.beginPath(); g.arc(t.x, t.y, TR + 9, 0, Math.PI * 2); g.stroke(); }
+  g.restore();
+  if (!ghost) return;
+  const o = duoPartner(placing, ghost.x, ghost.y, free); if (!o) return;
+  duoLine(g, ghost, o, 1);
+  const txt = DUOS[duoOf(placing, o.key)].n;
+  // Arriba de la torre, sin salirse del mapa
+  g.save(); g.font = '18px "Lilita One", "Arial Rounded MT Bold", sans-serif'; const w = g.measureText(txt).width + 18, m = w / 2 + 6;
+  // Del lado contrario a la compañera, para no taparla
+  const side = (v, ov, max) => { const s = ov < v - 12 ? 48 : -48; return v + s < 24 || v + s > max - 24 ? v - s : v + s; };
+  if (ROT) g.translate(side(ghost.x, o.x, LW), Math.max(m, Math.min(LH - m, ghost.y)));
+  else g.translate(Math.max(m, Math.min(LW - m, ghost.x)), side(ghost.y, o.y, LH));
+  upright(g); g.fillStyle = '#ff7ab8'; g.strokeStyle = '#22304a'; g.lineWidth = 2.5; g.beginPath(); g.roundRect(-w / 2, -14, w, 28, 14); g.fill(); g.stroke();
+  g.fillStyle = '#22304a'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, 0, 1);
+  g.restore();
+}
 function draw() {
   const g = ctx;
   g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
@@ -4369,6 +4532,7 @@ function draw() {
   }
   if (selTree && !selTree.cut) { g.strokeStyle = '#fff'; g.lineWidth = 3; g.setLineDash([6, 4]); g.beginPath(); g.arc(selTree.x, selTree.y, selTree.r + 5, 0, Math.PI * 2); g.stroke(); g.setLineDash([]); }
   drawTraps(g);
+  drawDuos(g);
   for (const tw of G.towers) drawTower(g, tw.key, tw.x, tw.y, tw.angle, tw.tiers, tw.spin + (tw.key === 'escarcha' ? VT : 0), 1, tw.high, tw);
   // Torres congeladas por el jefe helado
   for (const tw of G.towers) if (tw.iceT > G.time) {
@@ -4422,6 +4586,7 @@ function draw() {
     drawVision(g, ghost.x, ghost.y, Object.assign({}, base, { range: gr }), high, ok);
     drawTower(g, placing, ghost.x, ghost.y, -Math.PI / 2, null, 0, 0.75, high);
   }
+  if (placing) drawDuoGhost(g);
 }
 
 // ---------- Interfaz ----------
@@ -4482,6 +4647,10 @@ function startPlacing(key) {
   const c = price(key, TW[key].cost);
   const where = key === 'barco' ? 'el agua' : key === 'vigia' ? 'el pasto o una colina' : key === 'trampera' || key === 'ventilador' ? 'el suelo, cerca del camino,' : 'el suelo';
   $('tip').textContent = G.money < c ? `Te faltan $${c - Math.floor(G.money)} para ${TW[key].art} ${TW[key].name}.` : `Tocá ${where} para ubicar ${TW[key].art} ${TW[key].name}. Esc o clic derecho para cancelar.`;
+  if (isV9(dateKey)) {
+    const l = [...ALLOWED].map(k => [k, duoOf(key, k)]).filter(q => q[1]);
+    if (l.length) $('tip').textContent += ' 💞 Hace dúo con: ' + l.map(([k, id]) => `${TW[k].name} (${DUOS[id].n})`).join(', ') + '.';
+  }
   renderShop();
 }
 function select(tw) { selected = tw; selTree = null; renderInfo(); }
@@ -4639,6 +4808,7 @@ function renderInfo() {
   const modeName = tw.mode >= 0 ? ` · ${U.modes[tw.mode].n} ${'I'.repeat(tw.tiers[0])}` : '';
   let h = `<div class="info-head"><canvas class="ic" width="96" height="96"></canvas><div class="grow"><h3>${T.name}</h3><small>${towerLine(tw)}${modeName}</small></div><button class="btn small x" id="infoClose" aria-label="Cerrar">✕</button></div>`;
   if (tw.high) h += `<div class="high-note">En la colina: ve todo el mapa y pega +1.</div>`;
+  if (tw.duo) h += `<div class="high-note duo" title="${DUOS[tw.duo.id].d}">💞 <b>${DUOS[tw.duo.id].n}</b> con ${TW[tw.duo.o.key].art} ${TW[tw.duo.o.key].name}<span>${DUOS[tw.duo.id].d}</span></div>`;
   h += `<div class="stats" id="twStats">${statsHtml(tw, tw.s)}</div>`;
   // Modo de ataque: tres ramas con dibujo de cómo queda la torre
   h += `<div class="sec-t">Modo de ataque${tw.mode < 0 ? '<span>Elegí uno, no se cambia</span>' : ''}</div>`;
@@ -4646,7 +4816,7 @@ function renderInfo() {
   else {
     const m = U.modes[tw.mode], lvl = tw.tiers[0];
     h += `<div class="chosen"><b>${m.n}</b>${pips(3, lvl)}</div>`;
-    h += lvl < 3 ? slim(`data-m="${tw.mode}"`, m.lv[lvl][0], m.lv[lvl][1], modeCost(tw.key, lvl)) : `<div class="up done"><span class="up-name">Rama completa</span></div>`;
+    h += lvl < 3 ? slim(`data-m="${tw.mode}"`, m.lv[lvl][0], m.lv[lvl][1], modeCost(tw.key, lvl)) : isV9(dateKey) && tw.tiers[1] >= 2 ? '' : `<div class="up done"><span class="up-name">Rama completa</span></div>`;
   }
   // Potenciador
   h += `<div class="sec-t">Potenciador${tw.pot < 0 ? '<span>Elegí uno, no se cambia</span>' : ''}</div>`;
@@ -4654,7 +4824,13 @@ function renderInfo() {
   else {
     const P = POTS[U.pots[tw.pot]], lvl = tw.tiers[1];
     h += `<div class="chosen"><b>${P.n}</b>${pips(2, lvl)}</div>`;
-    h += lvl < 2 ? slim(`data-p="${tw.pot}"`, `${P.n} II`, P.d[1], potCost(tw.key, 1)) : `<div class="up done"><span class="up-name">Potenciador completo</span></div>`;
+    h += lvl < 2 ? slim(`data-p="${tw.pot}"`, `${P.n} II`, P.d[1], potCost(tw.key, 1)) : isV9(dateKey) && tw.tiers[0] >= 3 ? '' : `<div class="up done"><span class="up-name">Potenciador completo</span></div>`;
+  }
+  if (isV9(dateKey) && tw.tiers[0] >= 3 && tw.tiers[1] >= 2) {
+    const M = MASTER[tw.key], o = masterNow();
+    h += tw.master ? `<div class="up done gold"><span class="up-name">👑 ${M.n}</span></div>`
+      : o ? `<div class="up done"><span class="up-desc">Ya tenés una torre maestra (${TW[o.key].art} ${TW[o.key].name}). Solo puede haber una.</span></div>`
+        : `<button class="up slim gold" data-x="1" data-cost="${masterCost(tw.key)}"><span class="txt"><span class="up-name">👑 ${M.n}</span><span class="up-desc">${M.d}. Solo una torre puede ser maestra.</span></span><span class="up-cost">$${masterCost(tw.key)}</span></button>`;
   }
   h += `<div class="info-row">`;
   if (['proj', 'bomb', 'hitscan', 'chain'].includes(tw.s.kind)) h += `<button class="btn small" id="tgtBtn">Apunta a ${TARGETS[tw.target]}</button>`;
@@ -4667,16 +4843,17 @@ function renderInfo() {
   $('infoClose').onclick = () => select(null);
   el.querySelectorAll('[data-m]').forEach(b => b.addEventListener('click', () => { if (buyMode(tw, +b.dataset.m)) renderInfo(); else toast('No te alcanza la plata'); }));
   el.querySelectorAll('[data-p]').forEach(b => b.addEventListener('click', () => { if (buyPot(tw, +b.dataset.p)) renderInfo(); else toast('No te alcanza la plata'); }));
+  el.querySelectorAll('[data-x]').forEach(b => b.addEventListener('click', () => { if (buyMaster(tw)) renderInfo(); else toast('No te alcanza la plata'); }));
   // Al pasar el mouse por una mejora: cómo quedarían las estadísticas y el alcance
-  el.querySelectorAll('[data-m], [data-p]').forEach(b => {
+  el.querySelectorAll('[data-m], [data-p], [data-x]').forEach(b => {
     b.addEventListener('pointerenter', () => {
-      hoverPrev = b.dataset.m != null ? previewStats(tw, 'm', +b.dataset.m) : previewStats(tw, 'p', +b.dataset.p);
+      hoverPrev = b.dataset.x ? computeStats(Object.assign({}, tw, { master: true })) : b.dataset.m != null ? previewStats(tw, 'm', +b.dataset.m) : previewStats(tw, 'p', +b.dataset.p);
       const st = $('twStats'); if (st) st.innerHTML = statsHtml(tw, tw.s, hoverPrev);
     });
     b.addEventListener('pointerleave', () => { hoverPrev = null; const st = $('twStats'); if (st) st.innerHTML = statsHtml(tw, tw.s); });
   });
   const tb = $('tgtBtn'); if (tb) tb.onclick = () => { tw.target = TORDER[(TORDER.indexOf(tw.target) + 1) % 4]; tb.textContent = `Apunta a ${TARGETS[tw.target]}`; };
-  if ($('sellBtn')) $('sellBtn').onclick = () => { G.sold.push({ key: tw.key, mode: tw.mode, pops: tw.pops, earned: tw.earned || 0 }); G.money += sellValue(tw); G.towers = G.towers.filter(t => t !== tw); if (tw.key === 'faro') restatAll(); toast(`Vendiste ${T.art} ${T.name}`); select(null); };
+  if ($('sellBtn')) $('sellBtn').onclick = () => { G.sold.push({ key: tw.key, mode: tw.mode, pops: tw.pops, earned: tw.earned || 0 }); G.money += sellValue(tw); G.towers = G.towers.filter(t => t !== tw); if (tw.key === 'faro' || isV9(dateKey)) restatAll(); toast(`Vendiste ${T.art} ${T.name}`); select(null); };
   refreshAfford();
   fitInfo();
 }
@@ -4802,7 +4979,7 @@ function onGameOver() {
   if (dateKey === TODAY) d.live = true;
   const res = { completed: completed(), lives: G.lives, blocks: blocks(), won: G.won };
   if (better(res, d.best)) d.best = res;
-  saveDb();
+  saveDb(); addNumbers();
   placing = null; ghost = null; selected = null; selTree = null;
   achCheckEnd(); misCheck();
   if (G.won) sfx.win(); else sfx.lose();
@@ -4825,7 +5002,7 @@ function onEndlessOver() {
   clearRun(dateKey);
   const d = dayRec(dateKey), extra = G.round - 1 - MAXR;
   if (extra > (d.extra || 0)) d.extra = extra;
-  saveDb();
+  saveDb(); addNumbers();
   placing = null; ghost = null; selected = null; selTree = null;
   achCheckEnd(); sfx.lose();
   submitScore();
@@ -4852,6 +5029,8 @@ const ACH = [
   { id: 'semanal', e: '⭐', n: 'De la semana', d: 'Ganá un desafío semanal.' },
   { id: 'negocio', e: '🤝', n: 'Buen negocio', d: 'Cumplí 3 tratos en una partida.' },
   { id: 'regalos', e: '🎁', n: 'Cazaregalos', d: 'Agarrá 5 regalos voladores en una partida.' },
+  { id: 'duos', e: '💞', n: 'Mejor de a dos', d: 'Descubrí 8 dúos de torres distintos.' },
+  { id: 'maestra', e: '🌟', n: 'Obra maestra', d: 'Convertí una torre en maestra.' },
   { id: 'infinito', e: '♾️', n: 'Infinito', d: 'Llegá a la ronda 50 en modo infinito.' },
 ];
 const ACH_KEY = 'gel-logros';
@@ -4907,6 +5086,56 @@ achCheckHistory(true);
 try { wearHat(localStorage.getItem(HAT_KEY)); } catch (e) {}
 try { const id = localStorage.getItem(POP_KEY); POPFX = POPS.find(p => p.id === id && MIS.stars >= p.need) || null; } catch (e) {}
 
+// ---------- Mis números ----------
+// Totales de todas las partidas terminadas. Si se sigue en modo infinito, solo se suma lo nuevo.
+const NUM_KEY = 'gel-numeros';
+let NUM = { games: 0, pops: 0, bosses: 0, tw: {} };
+try { const o = JSON.parse(localStorage.getItem(NUM_KEY)); if (o && o.tw) NUM = Object.assign(NUM, o); } catch (e) {}
+function addNumbers() {
+  if (G.demo) return;
+  const old = G.cnt || { pops: 0, bosses: 0, tw: {} }, now = { pops: G.pops, bosses: G.bosses, tw: {} };
+  for (const t of G.towers.concat(G.sold)) now.tw[t.key] = (now.tw[t.key] || 0) + t.pops;
+  if (!G.cnt) NUM.games++;
+  NUM.pops += now.pops - old.pops; NUM.bosses += now.bosses - old.bosses;
+  for (const k in now.tw) NUM.tw[k] = (NUM.tw[k] || 0) + now.tw[k] - (old.tw[k] || 0);
+  G.cnt = now;
+  try { localStorage.setItem(NUM_KEY, JSON.stringify(NUM)); } catch (e) {}
+}
+// Barras de los últimos 14 días: a qué ronda llegaste en el mapa de cada día
+function renderNumbers() {
+  const box = $('numBox'), days = [], d = dateOf(TODAY); d.setDate(d.getDate() - 13);
+  for (let i = 0; i < 14; i++) { const k = keyOf(d), r = LOCAL.days[k]; days.push({ k, n: d.getDate(), b: r && r.best ? r.best : null }); d.setDate(d.getDate() + 1); }
+  const val = b => b.won ? MAXR : b.completed + 1, on = days.filter(x => x.b), fmt = n => n.toLocaleString('es-AR');
+  let h = '';
+  if (on.length) {
+    const avg = Math.round(on.reduce((s, x) => s + val(x.b), 0) / on.length), top = on.reduce((m, x) => val(x.b) >= val(m.b) ? x : m);
+    const say = x => `${labelOf(x.k)}: ${x.b ? (x.b.won ? 'ganaste las 40 rondas 🏆' : `llegaste a la ronda ${val(x.b)}`) : 'no jugaste ese mapa'}`;
+    h += `<p class="num-sub">Tu mejor ronda en los mapas de los últimos 14 días. Promedio: <b>ronda ${avg}</b>.</p><div class="num-chart"><i style="bottom:100%"><u>40</u></i><i style="bottom:50%"><u>20</u></i>`
+      + days.map((x, i) => `<button type="button" data-i="${i}" title="${say(x)}" aria-label="${say(x)}">${x.b ? `<b style="height:${val(x.b) / MAXR * 100}%">${x.b.won ? '<em>🏆</em>' : x === top ? `<em>${val(x.b)}</em>` : ''}</b>` : '<s></s>'}</button>`).join('')
+      + `</div><div class="num-days">${days.map(x => `<span class="${x.k === TODAY ? 'now' : ''}">${x.n}</span>`).join('')}</div><p class="num-say" id="numSay" role="status">Tocá una barra para ver ese día.</p>`;
+    box.innerHTML = h;
+    box.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { const x = days[+b.dataset.i]; $('numSay').textContent = say(x).replace(/^./, c => c.toUpperCase()) + '.'; box.querySelectorAll('button').forEach(o => o.classList.toggle('on', o === b)); }));
+  } else box.innerHTML = '<p class="num-sub">Cuando termines partidas, acá vas a ver cómo te fue cada día.</p>';
+  if (!NUM.games) return;
+  const fav = Object.keys(NUM.tw).filter(k => TW[k] && NUM.tw[k] > 0).sort((a, b) => NUM.tw[b] - NUM.tw[a])[0];
+  const p = document.createElement('p'); p.className = 'num-sub';
+  p.innerHTML = `En ${fmt(NUM.games)} ${NUM.games === 1 ? 'partida terminada' : 'partidas terminadas'}: <b>${fmt(NUM.pops)}</b> capas reventadas y <b>${fmt(NUM.bosses)}</b> ${NUM.bosses === 1 ? 'jefe' : 'jefes'}.${fav ? ` Tu torre más efectiva es ${TW[fav].art} <b>${TW[fav].name}</b>, con ${fmt(NUM.tw[fav])}.` : ''}`;
+  box.appendChild(p);
+}
+function renderDuoList() {
+  $('duoCount').textContent = `${duosCount()} de ${Object.keys(DUOS).length}`;
+  const box = $('duoList'), prevRot = ROT; ROT = false; box.innerHTML = '';
+  for (const id in DUOS) {
+    const D = DUOS[id], el = document.createElement('div'); el.className = 'ach duo-c' + (DUOS_SEEN[id] ? ' got' : '');
+    const pic = document.createElement('div'); pic.className = 'duo-pic';
+    for (const k of D.k) { const c = document.createElement('canvas'); c.width = c.height = 72; iconCanvas(c, k); pic.appendChild(c); }
+    const t = document.createElement('div'), b = document.createElement('b'), s = document.createElement('span');
+    b.textContent = (DUOS_SEEN[id] ? '✓ ' : '') + D.n; s.textContent = `${D.k.map(k => TW[k].name).join(' + ')}. ${D.d}`;
+    t.append(b, s); el.append(pic, t); box.appendChild(el);
+  }
+  ROT = prevRot;
+}
+
 // ---------- Resumen de la partida ----------
 function summaryHtml() {
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -4922,6 +5151,7 @@ function summaryHtml() {
   }
   let worst = -1; G.lostR.forEach((v, i) => { if (v && (worst < 0 || v > G.lostR[worst])) worst = i; });
   if (worst >= 0) h += `<div class="sum-line">💥 Peor ronda: la ${worst + 1}, perdiste ${G.lostR[worst]} ${G.lostR[worst] === 1 ? 'vida' : 'vidas'}</div>`;
+  const mt = G.towers.find(t => t.master); if (mt) h += `<div class="sum-line">👑 Torre maestra: <b>${MASTER[mt.key].n}</b></div>`;
   const farm = farmMoney(); if (farm) h += `<div class="sum-line">🌾 Las granjas dieron $${farm}</div>`;
   if (G.newAch.length) h += `<div class="sum-ach">${G.newAch.map(id => { const a = achInfo(id); return `<span title="${esc(a.d)}">${a.e} ${esc(a.n)}</span>`; }).join('')}</div>`;
   if (G.newHat) h += `<div class="sum-line">🎩 Adorno nuevo para tus torres: <b>${G.newHat.n}</b>. Ponételo en "Mapas y logros".</div>`;
@@ -5218,7 +5448,7 @@ function renderDays() {
   const bestEver = keys.reduce((m, k) => Math.max(m, LOCAL.days[k].best.won ? MAXR : LOCAL.days[k].best.completed + 1), 0);
   const wins = keys.filter(k => LOCAL.days[k].best.won).length;
   const streak = streakNow();
-  renderAchList();
+  renderAchList(); renderNumbers(); renderDuoList();
   $('statsRow').innerHTML = [['Mapas jugados', keys.length], ['Mejor ronda', bestEver || '–'], ['Victorias', wins], ['Racha', streak]].map(([l, v]) => `<div><b>${v}</b><span>${l}</span></div>`).join('');
   const list = $('daysList'); list.innerHTML = '';
   { // El desafío semanal va arriba de todo
@@ -5305,7 +5535,7 @@ function renderMenu() {
   $('mWeek').innerHTML = `⭐ Desafío semanal <small>${wrec && wrec.best ? 'Tu mejor: ' + reachedLabel(wrec.best).toLowerCase() + ' · ' : ''}${left === 1 ? 'último día' : 'quedan ' + left + ' días'}</small>`;
   $('mMap').textContent = `${mapName()}: ${mt.desc}${BIO.desc ? ' ' + BIO.desc : ''}`;
   $('mMod').textContent = `${MOD.name}: ${MOD.desc}`;
-  $('mNew').hidden = isWeek(dateKey) || !isV4(dateKey) || numOf(dateKey) - numOf(isV8(dateKey) ? V8_FROM : V4_FROM) > 20;
+  $('mNew').hidden = isWeek(dateKey) || !isV4(dateKey) || numOf(dateKey) - numOf(isV9(dateKey) ? V9_FROM : isV8(dateKey) ? V8_FROM : V4_FROM) > 20;
   const box = $('mTowers'); box.innerHTML = '';
   for (const k of shopKeys()) {
     const d = document.createElement('div'); d.className = 'mt';
@@ -5370,9 +5600,9 @@ function saveRun() {
   const o = loadRuns();
   o[dateKey] = { v: 1, at: Date.now(), endless: !!g.endless, money: g.money, lives: g.lives, round: g.round, leaks: g.leaks, perfect: g.perfect, pops: g.pops,
     seen: [...g.seen], tech: [...g.tech], techN: g.techN, techWait: g.techWait, cut: cut.map(c => c ? 1 : 0),
-    st: { earned: g.earned, lostR: g.lostR, bestPerfect: g.bestPerfect, cuts: g.cuts, bosses: g.bosses, sold: g.sold, pow: g.pow, debt: g.debt, bet: g.bet, betWait: g.betWait, betN: g.betN, betsWon: g.betsWon, gifts: g.gifts, techFree: !!g.techFree },
+    st: { earned: g.earned, lostR: g.lostR, bestPerfect: g.bestPerfect, cuts: g.cuts, bosses: g.bosses, sold: g.sold, pow: g.pow, debt: g.debt, bet: g.bet, betWait: g.betWait, betN: g.betN, betsWon: g.betsWon, gifts: g.gifts, techFree: !!g.techFree, mastered: !!g.mastered, cnt: g.cnt || null },
     towers: g.towers.map(t => ({ id: t.id, key: t.key, x: t.x, y: t.y, mode: t.mode, pot: t.pot, tiers: t.tiers, spent: t.spent, fresh: t.fresh || 0,
-      pops: t.pops, target: t.target, age: t.age || 0, earned: t.earned || 0, angle: t.angle })) };
+      pops: t.pops, master: !!t.master, target: t.target, age: t.age || 0, earned: t.earned || 0, angle: t.angle })) };
   storeRuns(o);
 }
 function resumeRun() {
@@ -5386,12 +5616,12 @@ function resumeRun() {
   G.seen = new Set(r.seen || ['1']); G.tech = new Set((r.tech || []).filter(id => TECHS[id])); G.shownMoney = G.money;
   if (r.st && r.st.pow) G.pow = Object.assign({}, r.st.pow);
   if (r.st && r.st.debt) G.debt = r.st.debt;
-  if (r.st) Object.assign(G, { bet: r.st.bet && BETS[r.st.bet.id] ? Object.assign({}, r.st.bet) : null, betWait: !!r.st.betWait, betN: r.st.betN || 0, betsWon: r.st.betsWon || 0, gifts: r.st.gifts || 0, techFree: !!r.st.techFree });
+  if (r.st) Object.assign(G, { bet: r.st.bet && BETS[r.st.bet.id] ? Object.assign({}, r.st.bet) : null, betWait: !!r.st.betWait, betN: r.st.betN || 0, betsWon: r.st.betsWon || 0, gifts: r.st.gifts || 0, techFree: !!r.st.techFree, mastered: !!r.st.mastered, cnt: r.st.cnt || null });
   if (r.st) Object.assign(G, { earned: r.st.earned || 0, lostR: r.st.lostR || [], bestPerfect: r.st.bestPerfect || 0, cuts: r.st.cuts || 0, bosses: r.st.bosses || 0, sold: r.st.sold || [] });
   for (const s of r.towers || []) {
     if (!TW[s.key]) continue;
     const tw = makeTower(s.key, s.x, s.y, s.spent);
-    Object.assign(tw, { id: s.id, mode: s.mode, pot: s.pot, tiers: s.tiers, fresh: s.fresh, pops: s.pops || 0, target: s.target || 'first', age: s.age, earned: s.earned, angle: s.angle });
+    Object.assign(tw, { id: s.id, mode: s.mode, pot: s.pot, tiers: s.tiers, fresh: s.fresh, pops: s.pops || 0, master: !!s.master, target: s.target || 'first', age: s.age, earned: s.earned, angle: s.angle });
     G.towers.push(tw); tid = Math.max(tid, s.id);
   }
   restatAll();
@@ -5606,7 +5836,7 @@ if (XMAS) {
 }
 
 // Para pruebas automáticas
-window.__gel = { betOffer, pickBet, openBet, BETS, TRAITS, bossTrait, giftAt, grabGift, moveGift, roundGroups, clickPlace: startPlacing, misCheck, todayMissions, get MIS() { return MIS; }, openImage, MISSIONS, powerKeys, usePower, clickPower, achUnlock, saveDay: TODAY, get SAVED() { return SAVED; }, drawGel, startEndless, MUS, weekOf, saveRun, loadRun, resumeRun, clearRun, get G() { return G; }, get MAP() { return MAP; }, get ROUNDS() { return ROUNDS; }, TW, GEL, get MOD() { return MOD; }, step, startRound, placeTower, buyMode, buyPot, placeError, newGame, loadDay, price, MAPTYPES, UPG, get ALLOWED() { return ALLOWED; }, play, showMenu, draw, iconCanvas, losClear: (x0, y0, x1, y1) => !losBlocked(MAP.blk, x0, y0, x1, y1), onHill, pickTech, techOffer, get BIO() { return BIO; }, restatAll, shopKeys, select, showMenu, closeMenu, onGameOver, get hoverPrev() { return hoverPrev; } };
+window.__gel = { DUOS, duoOf, duoPartner, linkDuos, MASTER, buyMaster, masterCost, computeStats, renderDays, get NUM() { return NUM; }, isV9, get dateKey() { return dateKey; }, clickCv: p => { ghost = p; }, betOffer, pickBet, openBet, BETS, TRAITS, bossTrait, giftAt, grabGift, moveGift, roundGroups, clickPlace: startPlacing, misCheck, todayMissions, get MIS() { return MIS; }, openImage, MISSIONS, powerKeys, usePower, clickPower, achUnlock, saveDay: TODAY, get SAVED() { return SAVED; }, drawGel, startEndless, MUS, weekOf, saveRun, loadRun, resumeRun, clearRun, get G() { return G; }, get MAP() { return MAP; }, get ROUNDS() { return ROUNDS; }, TW, GEL, get MOD() { return MOD; }, step, startRound, placeTower, buyMode, buyPot, placeError, newGame, loadDay, price, MAPTYPES, UPG, get ALLOWED() { return ALLOWED; }, play, showMenu, draw, iconCanvas, losClear: (x0, y0, x1, y1) => !losBlocked(MAP.blk, x0, y0, x1, y1), onHill, pickTech, techOffer, get BIO() { return BIO; }, restatAll, shopKeys, select, showMenu, closeMenu, onGameOver, get hoverPrev() { return hoverPrev; } };
 })();
 </script>
 

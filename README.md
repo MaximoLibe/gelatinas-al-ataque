@@ -95,6 +95,13 @@ Los mapas de antes se siguen generando igual. Desde el 26/12 hay 4 tipos de mapa
 - **Lluvia de caramelos:** en el Valle dulce, los meteoros son caramelos gigantes (solo cambia cómo se ven).
 - **2 logros nuevos (17 en total):** De la semana e Infinito.
 
+## Dúos, torre maestra y Mis números
+
+- **Dúos (desde el 11/1/2027):** 18 parejas de torres que se ayudan si están cerca, como Vapor (Escarcha y Mortero) o Emboscada (Trampera y Francotirador). Al ubicar una torre se marcan en rosa las que harían dúo. Cada torre puede estar en uno solo. Los que se arman quedan en un álbum en "Mapas y logros".
+- **Torre maestra (desde el 11/1/2027):** una torre con todas las mejoras se puede convertir en maestra. Cuesta 5 veces la torre y solo puede haber una a la vez.
+- **Mis números:** en "Mapas y logros", un gráfico con la ronda a la que llegaste en los últimos 14 días, y los totales de las partidas terminadas.
+- **2 logros y 2 misiones más:** Mejor de a dos y Obra maestra (21 logros en total).
+
 ## Fiestas
 
 Del 1/12 al 6/1 (según la fecha de la compu) el juego se decora: gorros de Papá Noel en las gelatinas, nieve, adornos en los árboles, luces en el menú y logo e ícono de la pestaña navideños. Es solo decoración: no cambia los mapas ni las reglas. Para verlo fuera de fecha se puede agregar `?navidad=1` al link (o `?navidad=0` para sacarlo).
