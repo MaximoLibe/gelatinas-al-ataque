@@ -107,6 +107,9 @@ button.pill { color: var(--ink); cursor: pointer; font-weight: 400; line-height:
 .tech-opt { display: flex; flex-direction: column; gap: 4px; text-align: left; background: #fff; border: 2.5px solid var(--ink); border-radius: 14px; box-shadow: 0 3px 0 var(--ink); padding: 10px; font: inherit; color: var(--ink); cursor: pointer; }
 .tech-opt b { font-family: var(--display); font-weight: 400; font-size: 18px; letter-spacing: .02em; color: #6d3fd6; }
 .tech-opt span { font-size: 13px; line-height: 1.3; }
+.tech-opt.bet b { color: #c2410c; }
+.tech-opt.pass b { color: var(--ink); }
+.tech-opt em { font-style: normal; font-weight: 900; font-size: 13px; line-height: 1.3; color: #15803d; margin-top: auto; }
 .tech-opt:hover { background: var(--card-2); }
 .tech-opt:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
 @media (max-width: 560px) { .tech-opts { grid-template-columns: 1fr; } .tech-opt { padding: 8px 10px; } }
@@ -654,6 +657,10 @@ dialog ul { padding-left: 18px; display: flex; flex-direction: column; gap: 6px;
   <h3>Desafío semanal y modo infinito</h3>
   <p>Cada semana hay un <strong>desafío semanal</strong> aparte del mapa del día: más difícil, con dos reglas juntas y su propio ranking. Se renueva los lunes.</p>
   <p>Si ganás las 40 rondas, podés seguir en <strong>modo infinito</strong>: las rondas no terminan y cada 5 viene un jefe. En el ranking, entre los que ganaron queda arriba el que llegó más lejos.</p>
+  <h3>Tratos, jefes y regalos (desde el 4/1)</h3>
+  <p><strong>🤝 Tratos:</strong> después de las rondas 6, 15, 25 y 35 un mercader te ofrece dos. Si aceptás uno, las 3 rondas siguientes son más difíciles, pero si aguantás te llevás un premio. También podés decir que no.</p>
+  <p><strong>👑 Jefes con personalidad:</strong> cada jefe trae una maña distinta y en la misma partida no se repite. En "Próxima ronda" ves cuál viene.</p>
+  <p><strong>🎁 Regalos voladores:</strong> algunas rondas cruza el mapa un globo con un regalo. Tocalo antes de que se vaya: da plata, vidas o recarga los poderes.</p>
   <h3>Gelatinas</h3>
   <div class="bestiary" id="bestiary"></div>
 </dialog>
@@ -662,6 +669,12 @@ dialog ul { padding-left: 18px; display: flex; flex-direction: column; gap: 6px;
   <h2>Elegí una tecnología</h2>
   <p id="techSub"></p>
   <div class="tech-opts" id="techOpts"></div>
+</dialog>
+
+<dialog id="betDlg" class="tech-dlg">
+  <h2>🤝 ¿Hacemos un trato?</h2>
+  <p id="betSub"></p>
+  <div class="tech-opts" id="betOpts"></div>
 </dialog>
 
 <dialog id="daysDlg">
@@ -769,6 +782,10 @@ const isV6 = k => (k[0] === 'S' ? k.slice(1) : k) >= V6_FROM;
 // Desde este día: tres poderes más, y a cada mapa le tocan 3 de los 6
 const V7_FROM = '2027-01-02';
 const isV7 = k => (k[0] === 'S' ? k.slice(1) : k) >= V7_FROM;
+
+// Desde este día: tratos del mercader, jefes con personalidad y regalos voladores
+const V8_FROM = '2027-01-04';
+const isV8 = k => (k[0] === 'S' ? k.slice(1) : k) >= V8_FROM;
 
 // ---------- Gelatinas ----------
 const GEL = {
@@ -978,6 +995,54 @@ function powerKeys() {
   return powMemo[1];
 }
 const powerCash = () => 150 + 15 * G.round;
+// Tratos: cada tanto el mercader ofrece dos; el que aceptás dura 3 rondas
+const BET_AFTER = [6, 15, 25, 35], BET_LEN = 3;
+const BETS = {
+  prisa: { e: '💨', n: 'Apuradas', d: 'Las gelatinas van 15% más rápido.', cash: 1 },
+  multitud: { e: '👥', n: 'Multitud', d: 'Vienen 25% más gelatinas.', prize: 'tech' },
+  burbujas: { e: '🫧', n: 'Blindadas', d: 'Todas traen un escudo de 2 golpes más.', prize: 'vidas' },
+  quietas: { e: '✋', n: 'Manos quietas', d: 'No podés poner ni mejorar torres.', cash: 1.4 },
+  manolimpia: { e: '🚫', n: 'A mano limpia', d: 'No podés usar poderes.', cash: 0.7, prize: 'poder' },
+  limpias: { e: '🧤', n: 'Sin escapes', d: 'Que no se escape ninguna. Si se escapa una, perdés 10 vidas y se corta el trato.', cash: 1.5 },
+  oscuras: { e: '🕶️', n: 'A oscuras', d: 'Las torres ven 15% menos.', cash: 1.3 }
+};
+const betOn = id => !!(G && G.bet && G.bet.id === id);
+const betCash = id => Math.round((200 + 20 * G.round) * (BETS[id].cash || 0) / 10) * 10;
+function betOffer() {
+  const rng = mulberry32(hashStr('gel-trato:' + dateKey + ':' + G.betN)), a = Object.keys(BETS);
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a.slice(0, 2);
+}
+function betPrize(id) {
+  const B = BETS[id], out = [];
+  if (B.cash) out.push('$' + betCash(id));
+  if (B.prize === 'tech') out.push('una tecnología a elección');
+  if (B.prize === 'vidas') out.push('25 vidas');
+  if (B.prize === 'poder') out.push('todos los poderes recargados');
+  return out.join(' y ');
+}
+// Jefes con personalidad: en una misma partida no se repite ninguna
+const TRAITS = {
+  furioso: { e: '😡', n: 'furioso', f: 'furiosa', d: 'Con menos de la mitad de la vida corre mucho más rápido.' },
+  blindado: { e: '🛡️', n: 'blindado', f: 'blindada', d: 'Cada 7 segundos vuelve a ponerse un escudo.' },
+  saltarin: { e: '🦘', n: 'saltarín', f: 'saltarina', d: 'Cada tanto pega un salto largo hacia adelante.' },
+  helado: { e: '🥶', n: 'helado', f: 'helada', d: 'Congela un rato a las torres que tiene cerca. Conviene repartirlas.' },
+  doble: { e: '✌️', n: 'doble', f: 'doble', d: 'Cuando le queda la mitad de la vida se parte en dos.' },
+  fantasma: { e: '👻', n: 'fantasma', f: 'fantasma', d: 'Por momentos se vuelve intangible y nada le pega.' },
+  gloton: { e: '😋', n: 'glotón', f: 'glotona', d: 'Se come a las gelatinas que tiene cerca y recupera vida.' }
+};
+function bossTrait(n) {
+  if (!isV8(dateKey)) return null;
+  const rng = mulberry32(hashStr('gel-jefes:' + dateKey)), a = Object.keys(TRAITS);
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a[Math.floor(n / 5) % a.length];
+}
+// Regalo volador: en qué segundo de la ronda sale (0 = en esta ronda no hay). En la 4 hay siempre.
+function giftAt(n) {
+  if (!isV8(dateKey) || n < 3) return 0;
+  const h = hashStr('gel-regalo:' + dateKey + ':' + n);
+  return n === 4 || h % 100 < 35 ? 1.5 + (h >>> 8) % 5 : 0;
+}
 const TECH_AFTER = [10, 20, 30];
 const techRounds = () => MOD && MOD.techExtra ? [MOD.techExtra].concat(TECH_AFTER) : TECH_AFTER;
 const cofreAmount = () => 200 + 30 * G.round;
@@ -1803,6 +1868,7 @@ function newGame(demo) {
     enemies: [], towers: [], projs: [], fx: [], time: 0, over: false, won: false, pops: 0, leaks: [], roundLeaked: false, recorded: false, shake: 0, seen: new Set(['1']),
     demo: !!demo, demoT: 0.2, parts: [], texts: [], combo: 0, comboT: 0, slowmo: 0, perfect: 0,
     tech: new Set(), techWait: false, techN: 0, ev: null, sand: false, meteors: [], eruptT: 14, traps: [], saved: false, pow: {}, frenzy: 0, reveal: false, debt: 0,
+    bet: null, betWait: false, betN: 0, betsWon: 0, gift: null, giftR: 0, gifts: 0,
     // Para el resumen final y los logros
     earned: 0, lostR: [], bestPerfect: 0, cuts: 0, bosses: 0, sold: [], newAch: [] };
   G.shownMoney = G.money;
@@ -1863,6 +1929,8 @@ function speedOf(e) {
   if (G.ev === 'viento') s *= 0.85;
   if (G.ev === 'turbo') s *= 1.2;
   if (G.ev === 'desfile') s *= 1.1;
+  if (betOn('prisa')) s *= 1.15;
+  if (e.trait === 'furioso' && e.hp < e.maxHp / 2) s *= 1.7;
   if (MAP.tide && !e.fly && e.y > G.tideY) s *= 0.6;
   if (e.boost > 0) s *= 1.25;
   if (hasTech('plomo')) s *= 0.94;
@@ -2276,7 +2344,7 @@ function fireTower(tw) {
 function spawnFromQueue(s) {
   const e = makeEnemy(s.t, 0, { camo: s.camo, regen: s.regen, shield: s.shield, hp: s.hp }, pathFor(s.t));
   G.enemies.push(e);
-  if (GEL[s.t].boss) { G.shake = 6; sfx.boss(); }
+  if (GEL[s.t].boss) { G.shake = 6; sfx.boss(); if (!G.demo) e.trait = bossTrait(G.round); }
   const flag = s.regen && !G.seen.has('regen') ? 'regen' : s.shield && !G.seen.has('shield') ? 'shield' : !G.seen.has(s.t) ? s.t : null;
   if (flag) {
     G.seen.add(flag);
@@ -2293,6 +2361,7 @@ function envMul(high, lit) {
   let k = 1;
   if (BIO.night && !lit) k *= 0.85;
   if (G.sand) k *= 0.75;
+  if (betOn('oscuras')) k *= 0.85;
   if (G.ev === 'apagon' && !lit) k *= 0.8;
   return k;
 }
@@ -2342,6 +2411,77 @@ function stepEnv() {
   G.meteors = G.meteors.filter(m => !m.done);
 }
 
+// ---------- Jefes con personalidad ----------
+function stepTrait(e) {
+  const on = !e.hidden && e.x > 0 && e.x < LW && e.y > 0 && e.y < LH;
+  e.traitT = (e.traitT == null ? 3 : e.traitT) - DT;
+  if (e.trait === 'furioso') {
+    if (!e.mad && e.hp < e.maxHp / 2) { e.mad = true; showBanner('¡Se enfureció!', 'boss'); sfx.boss(); G.shake = Math.max(G.shake, 6); }
+  } else if (e.trait === 'blindado') {
+    if (on && e.traitT <= 0) { e.traitT = 7; e.shield = Math.max(e.shield, 8 + Math.floor(G.round / 2)); addFx({ k: 'bubble', x: e.x, y: e.y }); sfx.bubble(); }
+  } else if (e.trait === 'saltarin') {
+    if (e.hopping > 0) { e.d += 200 * DT; e.hopping -= DT; if (e.hopping <= 0) { addFx({ k: 'hop', x: e.x, y: e.y }); G.shake = Math.max(G.shake, 4); } }
+    else if (on && e.traitT <= 0) { e.traitT = 7; e.hopping = 0.28; }
+  } else if (e.trait === 'helado') {
+    if (on && e.traitT <= 0) {
+      e.traitT = 6;
+      for (const tw of G.towers) if (Math.hypot(tw.x - e.x, tw.y - e.y) < 130) { tw.cd = Math.max(0, tw.cd) + 2; tw.iceT = G.time + 2; }
+      addFx({ k: 'frost', x: e.x, y: e.y, r: 130 }); sfx.frost();
+    }
+  } else if (e.trait === 'doble') {
+    if (!e.split && e.hp <= e.maxHp / 2 && e.hp >= 2) {
+      const half = Math.floor(e.hp / 2), c = makeEnemy(e.t, e.d - 65, { hp: half, camo: e.camo }, e.pi);
+      c.maxHp = e.maxHp; c.trait = 'doble'; c.split = e.split = true; c.spawned = e.spawned; e.hp -= half; G.enemies.push(c);
+      showBanner('¡Se partió en dos!', 'boss'); burst(e.x, e.y, GEL[e.t].color, 24, 240, 5); sfx.boom(); G.shake = Math.max(G.shake, 8);
+    }
+  } else if (e.trait === 'fantasma') {
+    e.phased = on && ((G.time + e.id * 0.37) % 5) > 3.7;
+  } else if (e.trait === 'gloton') {
+    if (on && e.traitT <= 0) {
+      const o = G.enemies.find(o => o.alive && !o.hidden && CHAIN.includes(+o.t) && Math.hypot(o.x - e.x, o.y - e.y) < 85);
+      if (o) {
+        o.alive = false; e.hp = Math.min(e.maxHp, e.hp + Math.ceil(e.maxHp * 0.03)); e.traitT = 1.5;
+        burst(o.x, o.y, GEL[o.t].color, 8, 120, 3); floatText(e.x, e.y - 40, '¡Ñam!', '#ff9ccb', 20); sfx.heal();
+      }
+    }
+  }
+}
+// ---------- Regalo volador ----------
+function moveGift(dt) {
+  const f = G.gift; if (!f) return;
+  if (G.over || MENU) { G.gift = null; return; }
+  if (document.querySelector('dialog[open]')) return;
+  f.t += dt; f.x = f.dir > 0 ? -30 + f.t * 125 : LW + 30 - f.t * 125; f.y = f.y0 + Math.sin(f.t * 2.2) * 22;
+  if (f.x < -40 || f.x > LW + 40) G.gift = null;
+}
+function grabGift(p) {
+  const f = G.gift; if (!f || G.over || Math.hypot(f.x - p.x, f.y - p.y) > 40) return false;
+  G.gift = null; G.gifts++;
+  const wait = Object.keys(G.pow).some(id => G.pow[id] > 0), kind = f.kind === 'poder' && !wait ? 'plata' : f.kind;
+  let txt;
+  if (kind === 'vidas') { G.lives += 5; txt = '+5 vidas'; }
+  else if (kind === 'poder') { G.pow = {}; renderPowers(); txt = '¡Poderes listos!'; }
+  else { const m = 60 + 6 * G.round; G.money += m; G.earned += m; txt = '+$' + m; }
+  floatText(f.x, f.y - 20, txt, kind === 'vidas' ? '#ff8fb1' : kind === 'poder' ? '#8fe3ff' : '#ffd43b', 28);
+  confetti(f.x, f.y, 26); sfx.coin();
+  if (G.gifts >= 5) achUnlock('regalos');
+  misCheck(); saveRun();
+  return true;
+}
+function drawGift(g) {
+  const f = G.gift; if (!f) return;
+  g.save(); g.translate(f.x, f.y); upright(g); g.rotate(Math.sin(VT * 3) * 0.08);
+  const pu = 0.5 + 0.5 * Math.sin(VT * 6);
+  g.fillStyle = `rgba(255,236,140,${0.25 + pu * 0.2})`; g.beginPath(); g.arc(0, 0, 36 + pu * 4, 0, Math.PI * 2); g.fill();
+  g.strokeStyle = '#22304a'; g.lineWidth = 2.5; g.lineJoin = 'round';
+  g.beginPath(); g.moveTo(0, -8); g.lineTo(0, 6); g.stroke();
+  g.fillStyle = '#ff5a7a'; g.beginPath(); g.ellipse(0, -21, 14, 16, 0, 0, Math.PI * 2); g.fill(); g.stroke();
+  g.fillStyle = 'rgba(255,255,255,.55)'; g.beginPath(); g.ellipse(-5, -27, 3, 5, 0.5, 0, Math.PI * 2); g.fill();
+  g.fillStyle = '#7b5bff'; g.beginPath(); g.roundRect(-13, 5, 26, 20, 4); g.fill(); g.stroke();
+  g.fillStyle = '#ffd43b'; g.fillRect(-3, 6.5, 6, 17); g.fillRect(-11.5, 11, 23, 5);
+  g.restore();
+}
+
 function step() {
   G.time += DT;
   // Guardar la posición anterior para dibujar suave entre pasos
@@ -2352,6 +2492,15 @@ function step() {
   if (G.inRound) {
     G.roundT += DT;
     while (G.spawnQ.length && G.spawnQ[0].time <= G.roundT) spawnFromQueue(G.spawnQ.shift());
+    if (G.giftR !== G.round && !G.demo) {
+      const at = giftAt(G.round);
+      if (!at) G.giftR = G.round;
+      else if (G.roundT >= at) {
+        const h = hashStr('gel-regalo2:' + dateKey + ':' + G.round);
+        G.giftR = G.round; G.gift = { t: 0, x: -30, y: 0, y0: 110 + h % 380, dir: h & 1024 ? 1 : -1, kind: ['plata', 'plata', 'vidas', 'poder'][(h >>> 12) % 4] };
+        if (!G.gifts) toast('🎁 ¡Un regalo volador! Tocalo antes de que se vaya.', 3000);
+      }
+    }
   }
   stepEnv();
   const E = G.enemies;
@@ -2359,6 +2508,7 @@ function step() {
     const e = E[i]; if (!e.alive) continue;
     const T = GEL[e.t];
     if (G.reveal && e.camo) { e.camo = false; addFx({ k: 'regen', x: e.x, y: e.y }); }
+    if (e.trait) stepTrait(e);
     if (T.phase) e.phased = ((G.time + e.id * 0.37) % 2.4) > 1.45;
     if (e.mark > 0) e.mark -= DT;
     if (e.boost > 0) e.boost -= DT;
@@ -2500,12 +2650,23 @@ function step() {
   if (G.inRound && !G.over && !G.spawnQ.length && !G.enemies.some(e => e.alive)) endRound();
 }
 
+// Las gelatinas de una ronda, con lo que cambie el trato aceptado
+function roundGroups(n) {
+  const src = ensureRound(n) || [];
+  if (!betOn('multitud') && !betOn('burbujas')) return src;
+  const out = src.map(g => {
+    if (GEL[g.type].boss || GEL[g.type].pinata) return g;
+    return betOn('burbujas') ? Object.assign({}, g, { shield: (g.shield || 0) + 2 }) : Object.assign({}, g, { count: Math.ceil(g.count * 1.25), spacing: g.spacing * 0.85 });
+  });
+  out.ev = src.ev; return out;
+}
 function startRound() {
   if (G.inRound || G.over) return;
   if (G.techWait) { openTech(); return; }
+  if (G.betWait) { openBet(); return; }
   ensureRound(G.round);
   const q = [];
-  for (const gr of ROUNDS[G.round - 1]) for (let i = 0; i < gr.count; i++) q.push({ time: gr.start + i * gr.spacing, t: gr.type, camo: gr.camo, regen: gr.regen, shield: gr.shield, hp: gr.hp });
+  for (const gr of roundGroups(G.round)) for (let i = 0; i < gr.count; i++) q.push({ time: gr.start + i * gr.spacing, t: gr.type, camo: gr.camo, regen: gr.regen, shield: gr.shield, hp: gr.hp });
   q.sort((a, b) => a.time - b.time);
   // Al arrancar la ronda, lo comprado en la pausa pasa a valer como usado
   for (const tw of G.towers) tw.fresh = 0;
@@ -2517,7 +2678,9 @@ function startRound() {
   if (MAP.gate) { const ng = gateFor(G.round); if (ng !== G.gate) G.gateT = VT; G.gate = ng; }
   if (MAP.paths.some(p => p.zones.some(z => z.belt))) { const nb = beltFor(G.round); if (nb !== G.beltFwd) G.beltT = VT; G.beltFwd = nb; }
   const boss = ROUNDS[G.round - 1].some(g => GEL[g.type].boss), onlyQ = boss && !ROUNDS[G.round - 1].some(g => g.type === 'G');
+  const tr = boss && TRAITS[bossTrait(G.round)];
   if (G.ev) { showBanner(`¡${evName(G.ev)}!`, 'new'); toast(`Esta ronda: ${evDesc(G.ev)}`, 3000); }
+  else if (tr) { showBanner(onlyQ ? `¡Reina ${tr.f}!` : `¡Gelatón ${tr.n}!`, 'boss'); toast(`${tr.e} ${tr.d}`, 3800); }
   else if (MAP.gate) toast(`Compuerta: pasan por el camino ${G.gate === MAP.gate.up ? 'de arriba' : 'de abajo'}`, 2400);
   else if (MAP.paths.some(p => p.zones.some(z => z.belt))) toast(G.beltFwd ? 'Las cintas van a favor: las gelatinas corren más' : 'Las cintas van en contra: las gelatinas van más lentas', 2400);
   else showBanner(boss ? (onlyQ ? '¡Llega la Reina!' : '¡Llega el Gelatón!') : `Ronda ${G.round}`, boss ? 'boss' : '');
@@ -2563,13 +2726,73 @@ function endRound() {
   bump('moneyPill');
   G.round++;
   renderPowers();
+  if (G.bet) betRound();
   achCheckRound(); misCheck();
   if (G.round > MAXR && !G.endless) { G.round = MAXR; G.won = true; G.over = true; onGameOver(); return; }
   if (G.endless && G.round - 1 - MAXR >= 10) achUnlock('infinito');
   if (V2 && (techRounds().includes(G.round - 1) || (G.endless && (G.round - 1) % 10 === 0)) && techOffer().length) { G.techWait = true; setTimeout(() => { if (G.techWait && !G.over && !MENU) openTech(); }, 900); }
+  if (isV8(dateKey) && !G.bet && (BET_AFTER.includes(G.round - 1) || (G.endless && (G.round - 1) % 10 === 5))) { G.betWait = true; const game = G; setTimeout(() => { if (G === game && G.betWait && !G.techWait && !G.over && !MENU) openBet(); }, 900); }
   saveRun();
   renderControls();
-  if (autoStart) setTimeout(() => { if (autoStart && !G.inRound && !G.over && !G.techWait) startRound(); }, 700);
+  if (autoStart) setTimeout(() => { if (autoStart && !G.inRound && !G.over && !G.techWait && !G.betWait) startRound(); }, 700);
+}
+
+// ---------- Tratos ----------
+function betRound() {
+  const b = G.bet, B = BETS[b.id];
+  if (b.id === 'limpias' && G.roundLeaked) {
+    G.bet = null; G.lives = Math.max(1, G.lives - 10);
+    showBanner('Trato perdido', 'boss'); toast('Se escapó una: perdés 10 vidas y se corta el trato.', 3200); lastHud = ''; return;
+  }
+  if (--b.left > 0) return;
+  G.bet = null; G.betsWon++;
+  let m = b.cash;
+  if (B.prize === 'vidas') G.lives += 25;
+  if (B.prize === 'poder') { G.pow = {}; renderPowers(); }
+  if (B.prize === 'tech') {
+    if (techOffer().length) { G.techWait = true; G.techFree = true; const game = G; setTimeout(() => { if (G === game && G.techWait && !G.over && !MENU) openTech(); }, 900); }
+    else m += 500;
+  }
+  if (m) { G.money += m; G.earned += m; }
+  sfx.coin(); showBanner('¡Trato cumplido!', 'new'); toast(`${B.e} Cumpliste el trato: ganás ${b.txt}.`, 3400);
+  for (let i = 0; i < 3; i++) confetti(LW * (0.25 + i * 0.25), LH + 10, 12);
+  if (G.betsWon >= 3) achUnlock('negocio');
+  lastHud = '';
+}
+function pickBet(id) {
+  if (!G.betWait) return false;
+  if (id) {
+    G.bet = { id, left: BET_LEN, cash: betCash(id), txt: betPrize(id) };
+    if (id === 'quietas') cancelPlacing();
+    if (id === 'manolimpia') aiming = null;
+    showBanner(`${BETS[id].e} ¡Trato hecho!`, 'new'); sfx.tech();
+  }
+  G.betWait = false; G.betN++;
+  saveRun(); lastHud = ''; renderControls(); refreshAfford(); if (selected) renderInfo();
+  return true;
+}
+function openBet() {
+  if (!G.betWait || G.over || G.demo) return;
+  const dlg = $('betDlg'); if (dlg.open) return;
+  $('betSub').textContent = `Vale para las próximas ${BET_LEN} rondas (de la ${G.round} a la ${G.round + BET_LEN - 1}). Si aguantás, te llevás el premio.`;
+  const box = $('betOpts'); box.innerHTML = '';
+  const add = (id, n, d, p) => {
+    const b = document.createElement('button'); b.className = 'tech-opt' + (id ? ' bet' : ' pass');
+    const t = document.createElement('b'); t.textContent = n; b.append(t);
+    const s = document.createElement('span'); s.textContent = d; b.append(s);
+    if (p) { const e = document.createElement('em'); e.textContent = 'Premio: ' + p; b.append(e); }
+    b.addEventListener('click', () => { dlg.close(); pickBet(id); if (autoStart && !G.inRound && !G.over) setTimeout(startRound, 500); });
+    box.appendChild(b);
+  };
+  for (const id of betOffer()) add(id, `${BETS[id].e} ${BETS[id].n}`, BETS[id].d, betPrize(id));
+  add(null, 'No, gracias', 'Seguís como venías.');
+  dlg.showModal();
+}
+// Con "Manos quietas" no se puede poner ni mejorar
+function handsOff() {
+  if (!betOn('quietas')) return false;
+  toast(`✋ Manos quietas: no podés poner ni mejorar torres (${G.bet.left === 1 ? 'queda 1 ronda' : `quedan ${G.bet.left} rondas`})`, 2600);
+  return true;
 }
 
 // ---------- Tecnologías ----------
@@ -2582,7 +2805,7 @@ function techOffer() {
 function techDesc(id) { return id === 'ahorro' ? `Ganás $${cofreAmount()} al instante.` : TECHS[id].d; }
 function pickTech(id) {
   if (!G.techWait) return false;
-  G.tech.add(id); G.techWait = false; G.techN++;
+  G.tech.add(id); G.techWait = false; G.techN++; G.techFree = false;
   if (id === 'ahorro') { G.money += cofreAmount(); G.earned += cofreAmount(); }
   if (id === 'vidas') G.lives += 30;
   if (id === 'valiente') { G.money += 450; G.earned += 450; G.lives = Math.max(1, G.lives - 30); }
@@ -2598,7 +2821,7 @@ function pickTech(id) {
 function openTech() {
   if (!G.techWait || G.over || G.demo) return;
   const dlg = $('techDlg'); if (dlg.open) return;
-  $('techSub').textContent = G.techN === 0 ? 'Antes de empezar, elegí una mejora para toda la partida.' : `Superaste la ronda ${G.round - 1}: elegí otra mejora.`;
+  $('techSub').textContent = G.techFree ? 'Cumpliste el trato: elegí tu premio.' : G.techN === 0 ? 'Antes de empezar, elegí una mejora para toda la partida.' : `Superaste la ronda ${G.round - 1}: elegí otra mejora.`;
   const box = $('techOpts'); box.innerHTML = '';
   for (const id of techOffer()) {
     const b = document.createElement('button'); b.className = 'tech-opt';
@@ -2629,6 +2852,7 @@ function renderPowers() {
 }
 function clickPower(id) {
   if (!id || G.over || G.demo || (G.pow[id] || 0) > 0) return;
+  if (betOn('manolimpia')) { toast('🚫 A mano limpia: no podés usar poderes hasta que termine el trato', 2400); return; }
   // Estos solo sirven con gelatinas en el mapa: entre rondas no se gastan
   if (!G.inRound && ['helada', 'ventarron', 'frenesi', 'reflector'].includes(id)) { toast(`${POWERS[id].e} ${POWERS[id].n}: usalo durante una ronda`, 2200); return; }
   if (id === 'bomba') {
@@ -2722,6 +2946,7 @@ function restatAll() {
   for (const tw of G.towers) if (tw.key !== 'faro') restat(tw);
 }
 function placeTower(key, x, y) {
+  if (handsOff()) return null;
   if (!ALLOWED.has(key)) { toast(`${TW[key].art === 'la' ? 'La' : 'El'} ${TW[key].name} no está disponible en este mapa`); return null; }
   const c = price(key, TW[key].cost);
   if (G.money < c) { toast(`Te faltan $${c - Math.floor(G.money)} para ${TW[key].art} ${TW[key].name}`); return null; }
@@ -2797,6 +3022,7 @@ function computeStats(tw) {
 }
 // Modo de ataque: se elige una rama (3 niveles). Potenciador: se elige uno (2 niveles).
 function buyMode(tw, idx) {
+  if (handsOff()) return false;
   if (tw.mode >= 0 && idx !== tw.mode) return false;
   const lvl = tw.tiers[0]; if (lvl >= 3) return false;
   const c = modeCost(tw.key, lvl); if (G.money < c) return false;
@@ -2805,6 +3031,7 @@ function buyMode(tw, idx) {
   return true;
 }
 function buyPot(tw, idx) {
+  if (handsOff()) return false;
   if (tw.pot >= 0 && idx !== tw.pot) return false;
   const lvl = tw.tiers[1]; if (lvl >= 2) return false;
   const c = potCost(tw.key, lvl); if (G.money < c) return false;
@@ -3609,13 +3836,15 @@ const MISSIONS = [
     { id: 'pops', d: 'Reventá 500 gelatinas en una partida', t: () => G.pops >= 500 },
     { id: 'max', d: 'Llevá el modo de una torre al nivel 3', t: () => G.towers.some(w => w.tiers[0] >= 3) },
     { id: 'perf3', d: 'Hacé 3 rondas perfectas seguidas', t: () => G.bestPerfect >= 3 },
-    { id: 'combo50', d: 'Llegá a un combo de 50', t: () => (G.topCombo || 0) >= 50 }
+    { id: 'combo50', d: 'Llegá a un combo de 50', t: () => (G.topCombo || 0) >= 50 },
+    { id: 'regalo', d: 'Agarrá 2 regalos voladores', ok: () => isV8(TODAY), t: () => G.gifts >= 2 }
   ], [
     { id: 'r18', d: 'Superá la ronda 18', t: n => n >= 18 },
     { id: 'perf7', d: 'Hacé 7 rondas perfectas seguidas', t: () => G.bestPerfect >= 7 },
     { id: 'plata', d: 'Terminá una ronda con $1500 guardados', t: () => G.money >= 1500 },
     { id: 'limpio', d: 'Superá la ronda 12 sin perder vidas', t: n => n >= 12 && !G.lostR.slice(0, 12).some(Boolean) },
-    { id: 'cuatro', d: 'Superá la ronda 15 con 5 torres o menos', t: n => n >= 15 && G.towers.length <= 5 }
+    { id: 'cuatro', d: 'Superá la ronda 15 con 5 torres o menos', t: n => n >= 15 && G.towers.length <= 5 },
+    { id: 'trato', d: 'Cumplí un trato del mercader', ok: () => isV8(TODAY), t: () => G.betsWon >= 1 }
   ], [
     { id: 'jefe', d: 'Reventá un jefe', t: () => G.bosses > 0 },
     { id: 'r25', d: 'Superá la ronda 25', t: n => n >= 25 },
@@ -3802,7 +4031,7 @@ function drawGel(g, e, noUpright) {
   if (!noUpright) upright(g);
   const look = ROT && !noUpright ? [-e.dy, e.dx] : [e.dx, e.dy];
   const fly = e.fly || (noUpright && T.flyer);
-  const lift = T.hop && e.hopping > 0 ? Math.sin((1 - e.hopping / 0.28) * Math.PI) * 18 : fly ? 16 + Math.sin(VT * 4 + e.id) * 3 : 0;
+  const lift = e.hopping > 0 ? Math.sin((1 - e.hopping / 0.28) * Math.PI) * 18 : fly ? 16 + Math.sin(VT * 4 + e.id) * 3 : 0;
   // Andar saltarín: rebote suave y aplastamiento
   const bob = e.frozen > 0 || T.boss || fly ? 0 : Math.abs(Math.sin(VT * 10 + e.id * 1.7)) * r * 0.13;
   g.fillStyle = fly ? 'rgba(0,0,0,.14)' : 'rgba(0,0,0,.18)'; g.beginPath(); g.ellipse(0, r * 0.72, r * 0.95 * (1 - lift / 60), r * 0.32 * (1 - lift / 60), 0, 0, Math.PI * 2); g.fill();
@@ -3941,6 +4170,11 @@ function drawGel(g, e, noUpright) {
     const bw = r * 2;
     g.fillStyle = '#22304a'; g.fillRect(-bw / 2 - 2, -r - 14, bw + 4, 9);
     g.fillStyle = '#ff5a5a'; g.fillRect(-bw / 2, -r - 12, bw, 5);
+  }
+  if (e.trait) {
+    if (e.trait === 'furioso' && e.hp < e.maxHp / 2) { g.strokeStyle = `rgba(255,60,40,${0.55 + 0.35 * Math.sin(VT * 14)})`; g.lineWidth = 5; g.beginPath(); g.arc(0, 0, r * 1.18, 0, Math.PI * 2); g.stroke(); }
+    if (e.trait === 'helado') { g.strokeStyle = 'rgba(150,225,255,.75)'; g.lineWidth = 4; g.setLineDash([6, 7]); g.beginPath(); g.arc(0, 0, r * 1.18, VT, VT + Math.PI * 2); g.stroke(); g.setLineDash([]); }
+    g.font = '20px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#000'; g.fillText(TRAITS[e.trait].e, 0, -r - 27);
   }
   g.restore();
 }
@@ -4136,6 +4370,10 @@ function draw() {
   if (selTree && !selTree.cut) { g.strokeStyle = '#fff'; g.lineWidth = 3; g.setLineDash([6, 4]); g.beginPath(); g.arc(selTree.x, selTree.y, selTree.r + 5, 0, Math.PI * 2); g.stroke(); g.setLineDash([]); }
   drawTraps(g);
   for (const tw of G.towers) drawTower(g, tw.key, tw.x, tw.y, tw.angle, tw.tiers, tw.spin + (tw.key === 'escarcha' ? VT : 0), 1, tw.high, tw);
+  // Torres congeladas por el jefe helado
+  for (const tw of G.towers) if (tw.iceT > G.time) {
+    g.fillStyle = 'rgba(190,235,255,.6)'; g.strokeStyle = '#fff'; g.lineWidth = 2.5; g.beginPath(); g.arc(tw.x, tw.y, TR + 5, 0, Math.PI * 2); g.fill(); g.stroke();
+  }
   // Posición suavizada entre el paso anterior y el actual (si saltó lejos, como en un portal, no se suaviza)
   const A = ALPHA;
   const lerpPos = o => {
@@ -4170,6 +4408,7 @@ function draw() {
   drawFx(g);
   drawWeather(g);
   drawParts(g);
+  drawGift(g);
   drawTexts(g);
   if (aiming && ghost) {
     g.strokeStyle = '#ff5a5a'; g.lineWidth = 3; g.setLineDash([8, 6]); g.lineDashOffset = -VT * 30;
@@ -4209,6 +4448,7 @@ cv.addEventListener('contextmenu', ev => { if (placing) { ev.preventDefault(); c
 cv.addEventListener('pointerup', ev => {
   if (G.over) return;
   const p = toLogical(ev);
+  if (grabGift(p)) return;
   if (aiming) { usePower(aiming, p); return; }
   if (placing) {
     if (ev.pointerType !== 'mouse') {
@@ -4235,6 +4475,7 @@ function cancelPlacing() { placing = null; ghost = null; renderShop(); $('tip').
 function startPlacing(key) {
   if (G.over) return;
   if (placing === key) { cancelPlacing(); return; }
+  if (handsOff()) return;
   if (!ALLOWED.has(key)) { toast(`${TW[key].art === 'la' ? 'La' : 'El'} ${TW[key].name} no está disponible en este mapa. Torres de hoy: ${[...ALLOWED].map(k => TW[k].name).join(', ')}`, 3000); return; }
   if (key === 'barco' && !hasWater()) { toast('En este mapa no hay agua para el Barco'); return; }
   placing = key; ghost = null; select(null);
@@ -4464,7 +4705,7 @@ function renderControls() {
   pb.hidden = G.over;
   pb.disabled = G.inRound;
   pb.textContent = G.inRound ? `Ronda ${G.round} en curso` : `Empezar ronda ${G.round}`;
-  const gr = (G.endless ? ensureRound(G.round) : ROUNDS[G.round - 1]) || [];
+  const gr = (G.endless || G.round <= MAXR ? roundGroups(G.round) : null) || [];
   const agg = new Map();
   for (const x of gr) {
     const k = `${x.type}|${x.camo ? 1 : 0}|${x.regen ? 1 : 0}|${x.shield ? 1 : 0}`;
@@ -4473,6 +4714,9 @@ function renderControls() {
   const order = ['1', '2', '3', 'S', '4', 'X', '5', 'R', 'V', 'B', 'K', 'W', 'N', 'L', 'A', 'P', 'M', 'C', 'Q', 'G'];
   const keys = [...agg.keys()].sort((a, b) => order.indexOf(a.split('|')[0]) - order.indexOf(b.split('|')[0]));
   let ev = gr.ev ? `<span class="chip ev" title="${evDesc(gr.ev)}">⚡ ${evName(gr.ev)}</span>` : '';
+  if (G.bet) ev = `<span class="chip ev" title="${BETS[G.bet.id].d} Premio: ${G.bet.txt}">🤝 ${BETS[G.bet.id].n}: ${G.bet.left === 1 ? 'última ronda' : `faltan ${G.bet.left}`}</span>` + ev;
+  const tr = !G.demo && gr.some(x => GEL[x.type].boss) && TRAITS[bossTrait(G.round)];
+  if (tr) ev += `<span class="chip ev" title="${tr.d}">${tr.e} Jefe ${tr.n}</span>`;
   if (MAP.gate) ev += `<span class="chip ev" title="La compuerta deja pasar por un solo camino">🚧 Abierto: el camino ${gateFor(G.round) === MAP.gate.up ? 'de arriba' : 'de abajo'}</span>`;
   if (MAP.paths.some(p => p.zones.some(z => z.belt))) ev += `<span class="chip ev" title="Las cintas transportadoras">${beltFor(G.round) ? '⏩ Cintas a favor' : '⏪ Cintas en contra'}</span>`;
   $('next').innerHTML = G.over ? '' : `<span>${G.inRound ? 'Esta ronda' : 'Próxima ronda'}:</span>` + ev + keys.map(k => {
@@ -4606,6 +4850,8 @@ const ACH = [
   { id: 'pinata', e: '🎉', n: 'Fiesta', d: 'Reventá una piñata antes de que se escape.' },
   { id: 'tramposo', e: '🪤', n: 'Tramposo', d: 'Reventá 400 capas con una sola Trampera.' },
   { id: 'semanal', e: '⭐', n: 'De la semana', d: 'Ganá un desafío semanal.' },
+  { id: 'negocio', e: '🤝', n: 'Buen negocio', d: 'Cumplí 3 tratos en una partida.' },
+  { id: 'regalos', e: '🎁', n: 'Cazaregalos', d: 'Agarrá 5 regalos voladores en una partida.' },
   { id: 'infinito', e: '♾️', n: 'Infinito', d: 'Llegá a la ronda 50 en modo infinito.' },
 ];
 const ACH_KEY = 'gel-logros';
@@ -5006,7 +5252,7 @@ function renderBestiary() {
     { name: 'Camuflada', desc: 'Rayada: solo la ven el Francotirador y torres con mejora para camufladas.', make: { t: '3', camo: true } },
     { name: 'Se regenera', desc: 'Con un + verde: si no la terminás rápido, recupera capas.', make: { t: '2', regen: true } },
     { name: 'Con escudo', desc: 'La burbuja aguanta algunos golpes antes de romperse.', make: { t: '4', shield: 2 } }
-  ];
+  ].concat(Object.values(TRAITS).map(t => ({ name: `${t.e} Jefe ${t.n}`, desc: t.d + ' (Desde el 4/1.)', make: { t: 'G' } })));
   const items = Object.keys(GEL).map(t => ({ name: GEL[t].name, desc: GEL[t].desc, make: { t } })).concat(extra);
   for (const it of items) {
     const div = document.createElement('div'); div.className = 'beast';
@@ -5023,9 +5269,10 @@ $('rankBtn').addEventListener('click', openRank);
 $('todayBtn').addEventListener('click', () => loadDay(TODAY));
 $('helpBtn').addEventListener('click', () => { renderBestiary(); $('helpDlg').showModal(); });
 document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => b.closest('dialog').close()));
-document.querySelectorAll('dialog:not(#techDlg)').forEach(d => d.addEventListener('click', ev => { if (ev.target === d) d.close(); }));
+document.querySelectorAll('dialog:not(#techDlg):not(#betDlg)').forEach(d => d.addEventListener('click', ev => { if (ev.target === d) d.close(); }));
 // La tecnología hay que elegirla: Esc no cierra la ventana
 $('techDlg').addEventListener('cancel', ev => ev.preventDefault());
+$('betDlg').addEventListener('cancel', ev => ev.preventDefault());
 $('techPill').addEventListener('click', () => toast(G.tech.size ? 'Tecnologías: ' + [...G.tech].map(id => TECHS[id].n).join(', ') : 'Todavía no elegiste tecnologías', 3000));
 
 function renderHeader() {
@@ -5058,7 +5305,7 @@ function renderMenu() {
   $('mWeek').innerHTML = `⭐ Desafío semanal <small>${wrec && wrec.best ? 'Tu mejor: ' + reachedLabel(wrec.best).toLowerCase() + ' · ' : ''}${left === 1 ? 'último día' : 'quedan ' + left + ' días'}</small>`;
   $('mMap').textContent = `${mapName()}: ${mt.desc}${BIO.desc ? ' ' + BIO.desc : ''}`;
   $('mMod').textContent = `${MOD.name}: ${MOD.desc}`;
-  $('mNew').hidden = isWeek(dateKey) || !isV4(dateKey) || numOf(dateKey) - numOf(V4_FROM) > 20;
+  $('mNew').hidden = isWeek(dateKey) || !isV4(dateKey) || numOf(dateKey) - numOf(isV8(dateKey) ? V8_FROM : V4_FROM) > 20;
   const box = $('mTowers'); box.innerHTML = '';
   for (const k of shopKeys()) {
     const d = document.createElement('div'); d.className = 'mt';
@@ -5087,6 +5334,7 @@ function showMenu() {
   const busy = !MENU && G && !G.demo && !G.over && (G.round > 1 || G.inRound || G.towers.length > 0);
   SAVED = busy ? { G, key: dateKey, cut: MAP.trees.map(t => t.cut) } : null;
   if ($('techDlg').open) $('techDlg').close();
+  if ($('betDlg').open) $('betDlg').close();
   MENU = true; clearInterval(cdTimer);
   $('overlay').hidden = true;
   newGame(true); lastHud = ''; drawBackground();
@@ -5101,7 +5349,7 @@ function closeMenu() {
   SAVED = null; MENU = false; $('menu').hidden = true;
   placing = null; ghost = null; selected = null; selTree = null;
   lastHud = ''; drawBackground(); renderShop(); renderInfo(); renderControls(); renderTechPill();
-  if (G.techWait) openTech();
+  if (G.techWait) openTech(); else if (G.betWait) openBet();
 }
 // ---------- Partida guardada: sobrevive a recargar o cerrar la página ----------
 // Se guarda en la pausa entre rondas (y al arrancar cada ronda), una por mapa.
@@ -5122,7 +5370,7 @@ function saveRun() {
   const o = loadRuns();
   o[dateKey] = { v: 1, at: Date.now(), endless: !!g.endless, money: g.money, lives: g.lives, round: g.round, leaks: g.leaks, perfect: g.perfect, pops: g.pops,
     seen: [...g.seen], tech: [...g.tech], techN: g.techN, techWait: g.techWait, cut: cut.map(c => c ? 1 : 0),
-    st: { earned: g.earned, lostR: g.lostR, bestPerfect: g.bestPerfect, cuts: g.cuts, bosses: g.bosses, sold: g.sold, pow: g.pow, debt: g.debt },
+    st: { earned: g.earned, lostR: g.lostR, bestPerfect: g.bestPerfect, cuts: g.cuts, bosses: g.bosses, sold: g.sold, pow: g.pow, debt: g.debt, bet: g.bet, betWait: g.betWait, betN: g.betN, betsWon: g.betsWon, gifts: g.gifts, techFree: !!g.techFree },
     towers: g.towers.map(t => ({ id: t.id, key: t.key, x: t.x, y: t.y, mode: t.mode, pot: t.pot, tiers: t.tiers, spent: t.spent, fresh: t.fresh || 0,
       pops: t.pops, target: t.target, age: t.age || 0, earned: t.earned || 0, angle: t.angle })) };
   storeRuns(o);
@@ -5138,6 +5386,7 @@ function resumeRun() {
   G.seen = new Set(r.seen || ['1']); G.tech = new Set((r.tech || []).filter(id => TECHS[id])); G.shownMoney = G.money;
   if (r.st && r.st.pow) G.pow = Object.assign({}, r.st.pow);
   if (r.st && r.st.debt) G.debt = r.st.debt;
+  if (r.st) Object.assign(G, { bet: r.st.bet && BETS[r.st.bet.id] ? Object.assign({}, r.st.bet) : null, betWait: !!r.st.betWait, betN: r.st.betN || 0, betsWon: r.st.betsWon || 0, gifts: r.st.gifts || 0, techFree: !!r.st.techFree });
   if (r.st) Object.assign(G, { earned: r.st.earned || 0, lostR: r.st.lostR || [], bestPerfect: r.st.bestPerfect || 0, cuts: r.st.cuts || 0, bosses: r.st.bosses || 0, sold: r.st.sold || [] });
   for (const s of r.towers || []) {
     if (!TW[s.key]) continue;
@@ -5149,7 +5398,7 @@ function resumeRun() {
   lastHud = ''; drawBackground(); renderShop(); renderInfo(); renderControls(); renderTechPill();
   showBanner(`Ronda ${G.round}`, '');
   toast(`Seguís la partida desde la ronda ${G.round}`, 2500);
-  if (G.techWait) { const game = G; setTimeout(() => { if (G === game && G.techWait && !MENU && !G.over) openTech(); }, 900); }
+  if (G.techWait || G.betWait) { const game = G; setTimeout(() => { if (G === game && !MENU && !G.over) { if (G.techWait) openTech(); else openBet(); } }, 900); }
   return true;
 }
 // Al salir o pasar a otra app, se guarda lo hecho en la pausa (torres puestas, mejoras, árboles talados)
@@ -5331,7 +5580,7 @@ function frame(t) {
     for (const tw of G.towers) if (tw.key === 'erizo') tw.spin += dt * 0.6;
   }
   ALPHA = G.over ? 1 : Math.max(0, Math.min(1, acc / DT));
-  updateParts(vdt);
+  updateParts(vdt); moveGift(vdt);
   if (G.shake > 0) G.shake = Math.max(0, G.shake - dt * 30);
   draw(); updateHUD(dt); tutoTick();
   requestAnimationFrame(frame);
@@ -5357,7 +5606,7 @@ if (XMAS) {
 }
 
 // Para pruebas automáticas
-window.__gel = { misCheck, todayMissions, get MIS() { return MIS; }, openImage, MISSIONS, powerKeys, usePower, clickPower, achUnlock, saveDay: TODAY, get SAVED() { return SAVED; }, drawGel, startEndless, MUS, weekOf, saveRun, loadRun, resumeRun, clearRun, get G() { return G; }, get MAP() { return MAP; }, get ROUNDS() { return ROUNDS; }, TW, GEL, get MOD() { return MOD; }, step, startRound, placeTower, buyMode, buyPot, placeError, newGame, loadDay, price, MAPTYPES, UPG, get ALLOWED() { return ALLOWED; }, play, showMenu, draw, iconCanvas, losClear: (x0, y0, x1, y1) => !losBlocked(MAP.blk, x0, y0, x1, y1), onHill, pickTech, techOffer, get BIO() { return BIO; }, restatAll, shopKeys, select, showMenu, closeMenu, onGameOver, get hoverPrev() { return hoverPrev; } };
+window.__gel = { betOffer, pickBet, openBet, BETS, TRAITS, bossTrait, giftAt, grabGift, moveGift, roundGroups, clickPlace: startPlacing, misCheck, todayMissions, get MIS() { return MIS; }, openImage, MISSIONS, powerKeys, usePower, clickPower, achUnlock, saveDay: TODAY, get SAVED() { return SAVED; }, drawGel, startEndless, MUS, weekOf, saveRun, loadRun, resumeRun, clearRun, get G() { return G; }, get MAP() { return MAP; }, get ROUNDS() { return ROUNDS; }, TW, GEL, get MOD() { return MOD; }, step, startRound, placeTower, buyMode, buyPot, placeError, newGame, loadDay, price, MAPTYPES, UPG, get ALLOWED() { return ALLOWED; }, play, showMenu, draw, iconCanvas, losClear: (x0, y0, x1, y1) => !losBlocked(MAP.blk, x0, y0, x1, y1), onHill, pickTech, techOffer, get BIO() { return BIO; }, restatAll, shopKeys, select, showMenu, closeMenu, onGameOver, get hoverPrev() { return hoverPrev; } };
 })();
 </script>
 

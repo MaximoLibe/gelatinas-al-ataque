@@ -49,6 +49,15 @@ Los mapas de antes se siguen generando igual. Desde el 18/12:
 - **Eventos nuevos:** Piñata, Apagón y Desfile.
 - **3 logros nuevos (15 en total).**
 
+## Tratos, jefes con personalidad y regalos (desde el 4/1/2027)
+
+- **Tratos:** después de las rondas 6, 15, 25 y 35 un mercader ofrece dos. El que se acepta complica las 3 rondas siguientes (más gelatinas, más rápidas, sin poner torres, sin poderes...) y, si aguantás, da un premio: plata, vidas, poderes recargados o una tecnología. Se puede decir que no.
+- **Jefes con personalidad:** furioso, blindado, saltarín, helado, doble, fantasma y glotón. En una misma partida no se repite ninguno en las 40 rondas.
+- **Regalos voladores:** en algunas rondas cruza un globo con un regalo; si lo tocás da plata, vidas o recarga los poderes.
+- **2 logros nuevos (19 en total)** y 2 misiones nuevas.
+
+Los tratos, los jefes y los regalos salen de la fecha del mapa, así que son iguales para todos.
+
 ## Más poderes (desde el 2/1/2027)
 
 Hay seis poderes y a cada mapa le tocan tres. Los nuevos: **Ventarrón** (empuja a todas para atrás), **Frenesí** (las torres atacan al doble de velocidad 6 segundos) y **Reflector** (saca el camuflaje hasta que termine la ronda). En la compu se usan con Q, W y E.
