@@ -49,6 +49,20 @@ Los mapas de antes se siguen generando igual. Desde el 18/12:
 - **Eventos nuevos:** Piñata, Apagón y Desfile.
 - **3 logros nuevos (15 en total).**
 
+## Más poderes (desde el 2/1/2027)
+
+Hay seis poderes y a cada mapa le tocan tres. Los nuevos: **Ventarrón** (empuja a todas para atrás), **Frenesí** (las torres atacan al doble de velocidad 6 segundos) y **Reflector** (saca el camuflaje hasta que termine la ronda). En la compu se usan con Q, W y E.
+
+## Misiones del día
+
+El mapa de hoy trae tres misiones que dan 1, 2 y 3 estrellas. Con las estrellas se desbloquean efectos para cuando revientan las gelatinas (corazones, flores, notas, copos, rayitos y diamantes). No cambian la partida y se guardan en el navegador.
+
+Al terminar una partida, "Ver imagen" arma una imagen con el mapa, tus torres y el resultado para compartir o descargar.
+
+## Adornos para las torres
+
+Gorra, Moño, De fiesta, Pirata, Galera y Corona: se desbloquean juntando logros y se eligen en "Mapas y logros". Son solo decoración.
+
 ## Poderes y más tecnologías (desde el 28/12/2026)
 
 - **Poderes:** tres botones abajo a la izquierda del mapa que se usan cuando quieras, incluso en medio de una ronda: 💣 Bomba de crema (tocás el mapa y explota), ❄️ Helada (congela a todas 3 segundos; a los jefes los frena) y 💰 Lluvia de monedas (plata al instante). Después de usarlos tardan 3, 5 y 7 rondas en recargarse.

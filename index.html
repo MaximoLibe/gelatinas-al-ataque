@@ -137,7 +137,7 @@ button.pill { color: var(--ink); cursor: pointer; font-weight: 400; line-height:
 .pow.aim { background: #ffe680; animation: powPulse .6s ease-in-out infinite alternate; }
 .pow b { position: absolute; right: -6px; top: -6px; min-width: 20px; height: 20px; border-radius: 10px; background: var(--ink); color: #fff; font-size: 12px; display: grid; place-items: center; padding: 0 4px; font-family: var(--display); }
 @keyframes powPulse { to { transform: scale(1.08); } }
-@media (max-width: 640px) { .powers { left: 5px; bottom: 5px; gap: 4px; } .pow { width: 34px; height: 34px; font-size: 16px; border-width: 2.5px; } .pow b { min-width: 16px; height: 16px; font-size: 10px; } }
+@media (max-width: 640px) { .powers { left: 5px; bottom: 5px; gap: 4px; } .pow { width: 42px; height: 42px; font-size: 19px; border-width: 2.5px; } .pow b { min-width: 18px; height: 18px; font-size: 11px; } }
 .controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 #playBtn { flex: 1 1 200px; font-size: 22px; padding: 10px 16px; }
 #speedBtn { min-width: 64px; font-size: 22px; padding: 10px 12px; }
@@ -450,6 +450,34 @@ dialog ul { padding-left: 18px; display: flex; flex-direction: column; gap: 6px;
   .play-box .btn.alt { font-size: 14px; padding: 6px 8px; }
   .menu-btns .btn { font-size: 14px; padding: 6px 8px; }
 }
+/* Celular: el logo del menú tiene que entrar siempre (si no, estira la tarjeta y se corta a la derecha) */
+.menu { grid-template-columns: minmax(0, 1fr); }
+.menu-card > * { min-width: 0; }
+.menu .logo.big { white-space: nowrap; font-size: 44px; }
+@media (orientation: landscape) and (max-height: 520px) { .menu .logo.big { font-size: 30px; } .xmas .xmas-msg { display: none; } }
+.overlay { grid-template-columns: minmax(0, 1fr); }
+.over-card > * { min-width: 0; }
+@media (max-width: 640px) { .menu .logo.big { font-size: min(7.9vw, 44px); flex: none; } }
+@media (max-width: 370px) { header .logo { font-size: 16px; } .hud .pill { font-size: 14px; white-space: nowrap; } .xmas header .logo span::after { display: none; } #playBtn { font-size: 14px; white-space: nowrap; } #speedBtn { min-width: 42px; } .auto { font-size: 11.5px; padding: 6px 5px; } }
+@media (max-width: 335px) { header .logo { font-size: 13px; } .hud .pill { font-size: 13px; padding-right: 6px; } }
+/* Adornos para las torres */
+.hats { display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 6px; margin-bottom: 12px; }
+.hat-opt { font: inherit; color: inherit; background: #fff; border: 2.5px solid var(--ink); border-radius: 12px; padding: 5px 4px 6px; display: flex; flex-direction: column; align-items: center; gap: 1px; cursor: pointer; }
+.hat-opt canvas { width: 48px; height: 48px; }
+.hat-opt b { font-family: var(--display); font-weight: 400; font-size: 14px; }
+.hat-opt span { font-size: 11px; color: var(--ink-soft); }
+.hat-opt.on { background: #ffe680; box-shadow: 0 3px 0 var(--ink); }
+.hat-opt:disabled { cursor: default; opacity: .55; }
+.hat-opt:disabled canvas { filter: grayscale(1); }
+/* Misiones del día */
+.mis { display: flex; flex-direction: column; gap: 3px; font-size: 13px; text-align: left; }
+.mis h4 { margin: 2px 0 0; font-family: var(--display); font-weight: 400; font-size: 14px; letter-spacing: .02em; color: #b45309; display: flex; justify-content: space-between; }
+.mis div { display: flex; gap: 6px; align-items: baseline; line-height: 1.25; }
+.mis i { font-style: normal; flex: none; width: 1.2em; text-align: center; }
+.mis em { font-style: normal; margin-left: auto; flex: none; font-size: 11px; letter-spacing: -.05em; }
+.mis .ok span { color: var(--ink-soft); text-decoration: line-through; }
+.over-card .mis { background: #fff; border: 2px solid var(--ink); border-radius: 12px; padding: 6px 10px 8px; }
+#imgDlg img { display: block; width: 100%; border: 3px solid var(--ink); border-radius: 14px; margin: 8px 0 10px; }
 /* Tutorial de la primera partida */
 .tuto { position: fixed; z-index: 40; width: min(300px, calc(100vw - 24px)); background: var(--card); border: 3px solid var(--ink); border-radius: 16px; box-shadow: 0 4px 0 var(--ink); padding: 10px 12px 8px; font-size: 15px; line-height: 1.3; color: var(--ink); pointer-events: auto; animation: tutoIn .25s ease-out; }
 .tuto[hidden] { display: none; }
@@ -491,13 +519,14 @@ dialog ul { padding-left: 18px; display: flex; flex-direction: column; gap: 6px;
     <button class="btn small menu-x" id="mClose" aria-label="Volver a la partida" title="Volver a la partida" hidden>✕</button>
     <h1 class="logo big"><i class="hat"></i>Gelatinas <span>al Ataque</span></h1>
     <p class="menu-sub">Un tower defense nuevo cada día</p>
-    <p class="xmas-msg">¡Felices fiestas!</p>
+    <p class="xmas-msg" id="xmasMsg">¡Felices fiestas!</p>
     <div class="menu-day">
       <div class="md-title"><span id="mDay">Desafío #1</span><span class="old-tag" id="mOld" hidden>Mapa viejo</span><span class="new-tag" id="mNew" hidden>Con novedades</span></div>
       <div class="md-row map"><b>Mapa:</b> <span id="mMap"></span></div>
       <div class="md-row mod"><b>Regla:</b> <span id="mMod"></span></div>
       <div class="md-label">Torres disponibles</div>
       <div class="md-towers" id="mTowers"></div>
+      <div class="mis" id="mMis" hidden></div>
       <div class="md-best" id="mBest"></div>
     </div>
     <div class="play-box">
@@ -614,9 +643,12 @@ dialog ul { padding-left: 18px; display: flex; flex-direction: column; gap: 6px;
     <li>En el celular, tocá el mapa una vez para ver dónde va la torre y otra vez para confirmar.</li>
   </ul>
   <p><button class="btn small" id="tutoAgain">Repetir el tutorial</button></p>
-  <p>Atajos: teclas 1 a 5 (o 1 a 4 en mapas viejos) para elegir torre, Espacio para empezar la ronda, F para cambiar la velocidad, M para la música, Esc para cancelar.</p>
+  <p>Atajos: teclas 1 a 5 (o 1 a 4 en mapas viejos) para elegir torre, Espacio para empezar la ronda, F para cambiar la velocidad, Q, W y E para los poderes, M para la música, Esc para cancelar.</p>
   <h3>Poderes (desde el 28/12)</h3>
   <p>Abajo a la izquierda del mapa hay tres poderes que podés usar cuando quieras, incluso en medio de una ronda: <strong>💣 Bomba de crema</strong> (tocás el mapa y explota), <strong>❄️ Helada</strong> (congela a todas 3 segundos) y <strong>💰 Lluvia de monedas</strong> (plata al instante). Después de usarlos tardan unas rondas en recargarse: el número muestra cuántas faltan.</p>
+  <p>Desde el 2/1 hay seis poderes y a cada mapa le tocan tres. Los nuevos: <strong>🌪️ Ventarrón</strong> (empuja a todas para atrás), <strong>⚡ Frenesí</strong> (las torres atacan al doble de velocidad 6 segundos) y <strong>🔦 Reflector</strong> (saca el camuflaje hasta que termine la ronda).</p>
+  <h3>Misiones del día</h3>
+  <p>El mapa de hoy trae tres misiones, que dan 1, 2 y 3 ⭐. Se ven en el menú y se pueden cumplir en distintas partidas. Con las estrellas desbloqueás efectos para cuando revientan las gelatinas, en "Mapas y logros".</p>
   <h3>Mapas especiales (desde el 26/12)</h3>
   <p><strong>Compuertas:</strong> dos caminos y en cada ronda se abre uno solo. <strong>Puente levadizo:</strong> cada tanto sube y las gelatinas esperan amontonadas. <strong>Cinta transportadora:</strong> según la ronda, las lleva más rápido o más lento. <strong>Marea:</strong> el mar sube durante la ronda y en el agua van más lentas; en la orilla no se construye.</p>
   <h3>Desafío semanal y modo infinito</h3>
@@ -638,9 +670,22 @@ dialog ul { padding-left: 18px; display: flex; flex-direction: column; gap: 6px;
   <div class="stats-row" id="statsRow"></div>
   <h3 class="ach-title">Logros <span id="achCount"></span></h3>
   <div class="ach-list" id="achList"></div>
+  <h3>Adornos para tus torres</h3>
+  <p>Se desbloquean con logros. Son solo decoración.</p>
+  <div class="hats" id="hatList"></div>
+  <h3 class="ach-title">Efectos al reventar <span id="starCount"></span></h3>
+  <p>Se desbloquean con las estrellas de las misiones del día. También son solo decoración.</p>
+  <div class="hats" id="fxList"></div>
   <h3>Mapas</h3>
   <p>Podés jugar los mapas de días anteriores. Tu resultado cuenta para el ranking de ese día.</p>
   <div class="days" id="daysList"></div>
+</dialog>
+
+<dialog id="imgDlg">
+  <button class="btn small dlg-x" data-close aria-label="Cerrar">✕</button>
+  <h2>Tu defensa</h2>
+  <img id="imgOut" alt="Imagen de tu defensa con el resultado">
+  <div class="over-btns"><button class="btn green" id="imgShare">Compartir</button><button class="btn" id="imgSave">Descargar</button></div>
 </dialog>
 
 <dialog id="rankDlg">
@@ -671,6 +716,13 @@ const XMAS = (() => {
   return m === 11 || (m === 0 && d <= 6);
 })();
 document.documentElement.classList.toggle('xmas', XMAS);
+// Año Nuevo: el 31/12 y el 1/1 hay fuegos artificiales de fondo. También es solo decoración. Para probar: ?anonuevo=1
+const NEWYEAR = (() => {
+  const n = new Date(), m = n.getMonth(), d = n.getDate(), q = new URLSearchParams(location.search).get('anonuevo');
+  if (q === '0' || (q !== '1' && !(m === 11 && d === 31) && !(m === 0 && d === 1))) return 0;
+  return n.getFullYear() + (m === 11 ? 1 : 0);
+})();
+if (NEWYEAR) document.getElementById('xmasMsg').textContent = `¡Feliz ${NEWYEAR}!`;
 
 // ---------- Azar con semilla ----------
 function hashStr(s) {
@@ -713,6 +765,10 @@ const isV5 = k => (k[0] === 'S' ? k.slice(1) : k) >= V5_FROM;
 // Desde este día: 11 tecnologías más y los poderes (bomba, helada y lluvia de monedas)
 const V6_FROM = '2026-12-28';
 const isV6 = k => (k[0] === 'S' ? k.slice(1) : k) >= V6_FROM;
+
+// Desde este día: tres poderes más, y a cada mapa le tocan 3 de los 6
+const V7_FROM = '2027-01-02';
+const isV7 = k => (k[0] === 'S' ? k.slice(1) : k) >= V7_FROM;
 
 // ---------- Gelatinas ----------
 const GEL = {
@@ -905,8 +961,22 @@ const TECH_IDS_V6 = TECH_IDS_V4.concat(['veneno', 'ventisca', 'mirilla', 'lampar
 const POWERS = {
   bomba: { e: '💣', n: 'Bomba de crema', d: 'Tocá el mapa: explota fuerte, pega 3 y rompe corazas.', cd: 3 },
   helada: { e: '❄️', n: 'Helada', d: 'Congela a todas las gelatinas 3 segundos (a los jefes los frena).', cd: 5 },
-  monedas: { e: '💰', n: 'Lluvia de monedas', d: 'Ganás plata al instante.', cd: 7 }
+  monedas: { e: '💰', n: 'Lluvia de monedas', d: 'Ganás plata al instante.', cd: 7 },
+  ventarron: { e: '🌪️', n: 'Ventarrón', d: 'Empuja a todas las gelatinas para atrás (a los jefes, un poco).', cd: 5 },
+  frenesi: { e: '⚡', n: 'Frenesí', d: 'Todas las torres atacan al doble de velocidad durante 6 segundos.', cd: 5 },
+  reflector: { e: '🔦', n: 'Reflector', d: 'Hasta que termine la ronda, ninguna gelatina puede estar camuflada.', cd: 3 }
 };
+const POWERS_V6 = ['bomba', 'helada', 'monedas'];
+let powMemo = ['', null];
+function powerKeys() {
+  if (!isV7(dateKey)) return POWERS_V6;
+  if (powMemo[0] === dateKey) return powMemo[1];
+  const rng = mulberry32(hashStr('gel-poderes:' + dateKey)), all = Object.keys(POWERS), a = all.slice();
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  const pick = a.slice(0, 3);
+  powMemo = [dateKey, all.filter(id => pick.includes(id))];
+  return powMemo[1];
+}
 const powerCash = () => 150 + 15 * G.round;
 const TECH_AFTER = [10, 20, 30];
 const techRounds = () => MOD && MOD.techExtra ? [MOD.techExtra].concat(TECH_AFTER) : TECH_AFTER;
@@ -1732,7 +1802,7 @@ function newGame(demo) {
   G = { money: 750 + (MOD.money || 0) + (MAPTYPES[MAP.type].money || 0), lives: MOD.lives || 100, round: 1, inRound: false, roundT: 0, spawnQ: [], spawnN: 0,
     enemies: [], towers: [], projs: [], fx: [], time: 0, over: false, won: false, pops: 0, leaks: [], roundLeaked: false, recorded: false, shake: 0, seen: new Set(['1']),
     demo: !!demo, demoT: 0.2, parts: [], texts: [], combo: 0, comboT: 0, slowmo: 0, perfect: 0,
-    tech: new Set(), techWait: false, techN: 0, ev: null, sand: false, meteors: [], eruptT: 14, traps: [], saved: false, pow: { bomba: 0, helada: 0, monedas: 0 }, debt: 0,
+    tech: new Set(), techWait: false, techN: 0, ev: null, sand: false, meteors: [], eruptT: 14, traps: [], saved: false, pow: {}, frenzy: 0, reveal: false, debt: 0,
     // Para el resumen final y los logros
     earned: 0, lostR: [], bestPerfect: 0, cuts: 0, bosses: 0, sold: [], newAch: [] };
   G.shownMoney = G.money;
@@ -1827,6 +1897,10 @@ function popBurst(e, T) {
   if (T.color2) burst(e.x, e.y, T.color2, Math.ceil(n / 2), 140 * big, 3);
   if (T.armored) burst(e.x, e.y, '#d6dbe2', 5, 170, 3.5, 'shard');
   if (e.t === 'L') burst(e.x, e.y, '#ffd23f', 6, 120, 2.4);
+  if (POPFX && G.parts.length < 350) for (let i = 0; i < Math.round(2 * big); i++) {
+    const a = Math.random() * Math.PI * 2, v = 50 + Math.random() * 70;
+    addPart(e.x, e.y, Math.cos(a) * v, Math.sin(a) * v, 0.75, POPFX.cols[Math.floor(Math.random() * POPFX.cols.length)], 5 * Math.min(big, 1.6), 0, POPFX.id);
+  }
 }
 function confetti(x, y, n) {
   const cols = ['#ff5252', '#ffd43b', '#45d264', '#4f95ff', '#ff86d6', '#9b6bff', '#ffffff'];
@@ -1900,7 +1974,7 @@ function damage(e, dmg, src) {
   addFx({ k: 'pop', x: e.x, y: e.y, c: T.color, r: T.r });
   popBurst(e, T);
   if (T.hp || T.boss) floatText(e.x, e.y - T.r, `+$${Math.round(gain)}`, '#ffd43b', T.boss ? 30 : 20);
-  if (!G.demo) bumpCombo();
+  if (!G.demo) { bumpCombo(); if (G.combo > (G.topCombo || 0)) G.topCombo = G.combo; }
   sfx.pop(T.rank, G.combo);
   if (T.child) {
     const gap = T.boss ? 22 : T.r > 16 ? 14 : 9;
@@ -2284,6 +2358,7 @@ function step() {
   for (let i = 0, n = E.length; i < n; i++) {
     const e = E[i]; if (!e.alive) continue;
     const T = GEL[e.t];
+    if (G.reveal && e.camo) { e.camo = false; addFx({ k: 'regen', x: e.x, y: e.y }); }
     if (T.phase) e.phased = ((G.time + e.id * 0.37) % 2.4) > 1.45;
     if (e.mark > 0) e.mark -= DT;
     if (e.boost > 0) e.boost -= DT;
@@ -2364,8 +2439,10 @@ function step() {
     placeEnemy(e);
   }
   stepTraps();
+  if (G.frenzy > 0) G.frenzy -= DT;
+  const cdStep = G.frenzy > 0 ? DT * 2 : DT;
   for (const tw of G.towers) {
-    tw.cd -= DT;
+    tw.cd -= cdStep;
     if (tw.cd > 0) continue;
     if (fireTower(tw)) {
       tw.cd = tw.s.rate; tw.kickT = VT;
@@ -2466,7 +2543,7 @@ function endRound() {
     toast(`Ronda ${G.round} superada · +$${bonus}`);
   }
   G.money += bonus; G.earned += bonus;
-  G.ev = null; G.sand = false; G.traps = [];
+  G.ev = null; G.sand = false; G.traps = []; G.frenzy = 0; G.reveal = false;
   // Granjas y tecnologías que dan plata al final de la ronda
   let extra = 0;
   for (const tw of G.towers) {
@@ -2486,7 +2563,7 @@ function endRound() {
   bump('moneyPill');
   G.round++;
   renderPowers();
-  achCheckRound();
+  achCheckRound(); misCheck();
   if (G.round > MAXR && !G.endless) { G.round = MAXR; G.won = true; G.over = true; onGameOver(); return; }
   if (G.endless && G.round - 1 - MAXR >= 10) achUnlock('infinito');
   if (V2 && (techRounds().includes(G.round - 1) || (G.endless && (G.round - 1) % 10 === 0)) && techOffer().length) { G.techWait = true; setTimeout(() => { if (G.techWait && !G.over && !MENU) openTech(); }, 900); }
@@ -2540,7 +2617,7 @@ function renderPowers() {
   const on = isV6(dateKey) && G && !G.demo && !G.over && !MENU;
   box.hidden = !on; if (!on) { aiming = null; return; }
   box.innerHTML = '';
-  for (const id in POWERS) {
+  for (const id of powerKeys()) {
     const P = POWERS[id], cd = G.pow[id] || 0, b = document.createElement('button');
     b.className = 'pow' + (aiming === id ? ' aim' : ''); b.disabled = cd > 0;
     b.title = `${P.n}: ${id === 'monedas' ? `ganás $${powerCash()} al instante` : P.d}${cd ? ` (lista en ${cd} ${cd === 1 ? 'ronda' : 'rondas'})` : ''}`;
@@ -2551,7 +2628,9 @@ function renderPowers() {
   }
 }
 function clickPower(id) {
-  if (G.over || G.demo || (G.pow[id] || 0) > 0) return;
+  if (!id || G.over || G.demo || (G.pow[id] || 0) > 0) return;
+  // Estos solo sirven con gelatinas en el mapa: entre rondas no se gastan
+  if (!G.inRound && ['helada', 'ventarron', 'frenesi', 'reflector'].includes(id)) { toast(`${POWERS[id].e} ${POWERS[id].n}: usalo durante una ronda`, 2200); return; }
   if (id === 'bomba') {
     aiming = aiming === 'bomba' ? null : 'bomba';
     if (aiming) { placing = null; select(null); toast('Tocá el mapa donde querés tirar la bomba', 2400); }
@@ -2575,6 +2654,19 @@ function usePower(id, p) {
       e.frozen = Math.max(e.frozen, 3 * (BIO.freezeMul || 1)); n++;
     }
     addFx({ k: 'frost', x: LW / 2, y: LH / 2, r: 600 }); sfx.frost(); showBanner('¡Helada!', 'new');
+  } else if (id === 'ventarron') {
+    for (const e of G.enemies) {
+      if (!e.alive || e.hidden) continue;
+      e.push = Math.max(e.push, GEL[e.t].boss ? 60 : 180);
+    }
+    for (let i = 0; i < 40; i++) addPart(Math.random() * LW, Math.random() * LH, -260 - Math.random() * 160, (Math.random() - 0.5) * 60, 0.7, '#ffffff', 3, 0);
+    sfx.frost(); showBanner('¡Ventarrón!', 'new');
+  } else if (id === 'frenesi') {
+    G.frenzy = 6;
+    for (const tw of G.towers) burst(tw.x, tw.y, '#ffd43b', 6, 140, 3, 'star');
+    sfx.tech(); showBanner('¡Frenesí!', 'new');
+  } else if (id === 'reflector') {
+    G.reveal = true; sfx.tech(); showBanner('¡Reflector!', 'new');
   } else if (id === 'monedas') {
     const m = powerCash(); G.money += m; G.earned += m; sfx.coin();
     for (let i = 0; i < 4; i++) confetti(LW * (0.2 + i * 0.2), LH + 10, 8);
@@ -3147,7 +3239,20 @@ function drawSpecial(g) {
   }
 }
 // Clima y luces que se mueven: nieve, brasas, luciérnagas, arena y luz de los faros
+// Fuegos artificiales de Año Nuevo: puntitos suaves para no tapar la partida
+function drawFireworks(g) {
+  g.save();
+  for (let i = 0; i < 4; i++) {
+    const T = 2.8, t = VT + i * 0.75, n = Math.floor(t / T), k = (t - n * T) / T, h = hashStr('fuego' + i + ':' + n);
+    const x = 80 + h % (LW - 160), y = 60 + (h >>> 10) % (LH - 160), R = 55 + (h >>> 20) % 35, col = ['#ffd43b', '#ff6fae', '#4fd1ff', '#8ff0a0', '#ffffff'][h % 5];
+    const o = 1 - (1 - k) ** 3;
+    g.globalAlpha = 0.75 * (1 - k); g.fillStyle = col;
+    for (let j = 0; j < 22; j++) { const a = j * Math.PI * 2 / 11 + (j > 10 ? 0.28 : 0), r = R * o * (j > 10 ? 0.6 : 1); g.beginPath(); g.arc(x + Math.cos(a) * r, y + Math.sin(a) * r, 3 - k * 1.6, 0, Math.PI * 2); g.fill(); }
+  }
+  g.restore();
+}
 function drawWeather(g) {
+  if (NEWYEAR) drawFireworks(g);
   if (BIO.night) {
     g.save(); g.globalCompositeOperation = 'lighter';
     for (const f of G.towers) {
@@ -3458,6 +3563,11 @@ function drawTower(g, key, x, y, angle, tiers, spin, alpha, high, tw) {
     }
   }
   g.restore();
+  if (tw && G.frenzy > 0) {
+    g.save(); g.strokeStyle = '#ffd43b'; g.lineWidth = 3; g.setLineDash([7, 6]); g.lineDashOffset = -VT * 60;
+    g.beginPath(); g.arc(x, y, TR + 6, 0, Math.PI * 2); g.stroke(); g.restore();
+  }
+  if (tw && HATS_ON) { g.save(); g.translate(x, y); upright(g); g.translate(0, -TR * 0.62); HATS_ON.draw(g); g.restore(); }
   if (tiers && (tiers[0] || tiers[1])) {
     g.save(); g.translate(x, y); upright(g);
     for (let p = 0; p < 2; p++) for (let i = 0; i < tiers[p]; i++) {
@@ -3466,6 +3576,203 @@ function drawTower(g, key, x, y, angle, tiers, spin, alpha, high, tw) {
     }
     g.restore();
   }
+}
+
+// ---------- Efectos al reventar ----------
+// Se desbloquean con las estrellas de las misiones. s = tamaño, c = color
+const FXDRAW = {
+  corazon: (g, s, c) => { g.fillStyle = c; g.strokeStyle = '#22304a'; g.lineWidth = 1.3; g.beginPath(); g.moveTo(0, s); g.bezierCurveTo(-s * 1.7, -s * 0.2, -s * 0.8, -s * 1.3, 0, -s * 0.4); g.bezierCurveTo(s * 0.8, -s * 1.3, s * 1.7, -s * 0.2, 0, s); g.fill(); g.stroke(); },
+  flor: (g, s, c) => { g.fillStyle = c; g.strokeStyle = '#22304a'; g.lineWidth = 1; for (let i = 0; i < 5; i++) { const a = i * Math.PI * 0.4 - Math.PI / 2; g.beginPath(); g.arc(Math.cos(a) * s * 0.7, Math.sin(a) * s * 0.7, s * 0.5, 0, Math.PI * 2); g.fill(); g.stroke(); } g.fillStyle = '#ffd43b'; g.beginPath(); g.arc(0, 0, s * 0.45, 0, Math.PI * 2); g.fill(); },
+  nota: (g, s, c) => { g.fillStyle = c; g.strokeStyle = '#22304a'; g.lineWidth = s * 0.34; g.beginPath(); g.moveTo(s * 0.3, s * 0.7); g.lineTo(s * 0.3, -s); g.lineTo(s, -s * 0.6); g.stroke(); g.lineWidth = 1.2; g.beginPath(); g.ellipse(-s * 0.15, s * 0.7, s * 0.6, s * 0.45, -0.3, 0, Math.PI * 2); g.fill(); g.stroke(); },
+  copo: (g, s, c) => { g.strokeStyle = c; g.lineWidth = s * 0.3; g.lineCap = 'round'; for (let i = 0; i < 3; i++) { const a = i * Math.PI / 3 + 0.3, x = Math.cos(a) * s * 1.15, y = Math.sin(a) * s * 1.15; g.beginPath(); g.moveTo(-x, -y); g.lineTo(x, y); g.stroke(); } },
+  rayito: (g, s, c) => { g.fillStyle = c; g.strokeStyle = '#22304a'; g.lineWidth = 1.2; g.lineJoin = 'round'; g.beginPath(); g.moveTo(s * 0.4, -s * 1.3); g.lineTo(-s * 0.8, s * 0.2); g.lineTo(-s * 0.05, s * 0.2); g.lineTo(-s * 0.4, s * 1.3); g.lineTo(s * 0.8, -s * 0.3); g.lineTo(s * 0.05, -s * 0.3); g.closePath(); g.fill(); g.stroke(); },
+  diamante: (g, s, c) => { g.fillStyle = c; g.strokeStyle = '#22304a'; g.lineWidth = 1.3; g.lineJoin = 'round'; g.beginPath(); g.moveTo(0, s * 1.1); g.lineTo(-s * 1.1, -s * 0.2); g.lineTo(-s * 0.6, -s * 0.9); g.lineTo(s * 0.6, -s * 0.9); g.lineTo(s * 1.1, -s * 0.2); g.closePath(); g.fill(); g.stroke(); g.fillStyle = 'rgba(255,255,255,.7)'; g.beginPath(); g.moveTo(-s * 0.4, -s * 0.2); g.lineTo(0, s * 0.7); g.lineTo(s * 0.1, -s * 0.2); g.fill(); }
+};
+const POPS = [
+  { id: 'corazon', n: 'Corazones', need: 3, cols: ['#ff5a7a', '#ff8fb1'] },
+  { id: 'flor', n: 'Flores', need: 8, cols: ['#ffffff', '#ff9ccb', '#c9a8ff'] },
+  { id: 'nota', n: 'Notas', need: 15, cols: ['#4fd1ff', '#9b6bff', '#ff6fae'] },
+  { id: 'copo', n: 'Copos', need: 24, cols: ['#ffffff', '#bdeeff'] },
+  { id: 'rayito', n: 'Rayitos', need: 35, cols: ['#ffd43b', '#fff3a0'] },
+  { id: 'diamante', n: 'Diamantes', need: 50, cols: ['#7be3ff', '#8ff0a0', '#ff8fd0'] }
+];
+const POP_KEY = 'gel-efecto';
+let POPFX = null;
+
+// ---------- Misiones del día ----------
+// Tres por día (fácil, media y difícil), solo en el mapa de hoy. No cambian la partida: solo dan estrellas.
+// t: condición al terminar una ronda o la partida; n = rondas superadas. ok: si se puede cumplir en este mapa.
+const usedKinds = () => new Set(G.towers.concat(G.sold).map(t => t.key)).size;
+const MISSIONS = [
+  [
+    { id: 'r10', d: 'Superá la ronda 10', t: n => n >= 10 },
+    { id: 'pops', d: 'Reventá 500 gelatinas en una partida', t: () => G.pops >= 500 },
+    { id: 'max', d: 'Llevá el modo de una torre al nivel 3', t: () => G.towers.some(w => w.tiers[0] >= 3) },
+    { id: 'perf3', d: 'Hacé 3 rondas perfectas seguidas', t: () => G.bestPerfect >= 3 },
+    { id: 'combo50', d: 'Llegá a un combo de 50', t: () => (G.topCombo || 0) >= 50 }
+  ], [
+    { id: 'r18', d: 'Superá la ronda 18', t: n => n >= 18 },
+    { id: 'perf7', d: 'Hacé 7 rondas perfectas seguidas', t: () => G.bestPerfect >= 7 },
+    { id: 'plata', d: 'Terminá una ronda con $1500 guardados', t: () => G.money >= 1500 },
+    { id: 'limpio', d: 'Superá la ronda 12 sin perder vidas', t: n => n >= 12 && !G.lostR.slice(0, 12).some(Boolean) },
+    { id: 'cuatro', d: 'Superá la ronda 15 con 5 torres o menos', t: n => n >= 15 && G.towers.length <= 5 }
+  ], [
+    { id: 'jefe', d: 'Reventá un jefe', t: () => G.bosses > 0 },
+    { id: 'r25', d: 'Superá la ronda 25', t: n => n >= 25 },
+    { id: 'tipos', d: 'Superá la ronda 20 usando 3 tipos de torre o menos', t: n => n >= 20 && usedKinds() <= 3 },
+    { id: 'vidas', d: 'Superá la ronda 20 con 70 vidas o más', ok: () => (MOD.lives || 100) >= 100, t: n => n >= 20 && G.lives >= 70 },
+    { id: 'perf12', d: 'Hacé 12 rondas perfectas seguidas', t: () => G.bestPerfect >= 12 }
+  ]
+];
+const MIS_KEY = 'gel-misiones';
+let MIS = { stars: 0, done: {} };
+try { const o = JSON.parse(localStorage.getItem(MIS_KEY)); if (o && o.done) MIS = { stars: +o.stars || 0, done: o.done }; } catch (e) {}
+// Solo tiene sentido con el mapa de hoy cargado (algunas dependen de la regla del día)
+function todayMissions() {
+  const seen = [], fam = m => m.id.replace(/\d+$/, ''); // que no salgan dos del mismo estilo (ronda 10 y ronda 18)
+  return MISSIONS.map((l, i) => {
+    const p = l.filter(m => (!m.ok || m.ok()) && !seen.includes(fam(m))), m = p[hashStr(`gel-mision:${TODAY}:${i}`) % p.length];
+    seen.push(fam(m)); return Object.assign({ stars: i + 1 }, m);
+  });
+}
+const misDone = id => (MIS.done[TODAY] || []).includes(id);
+function misCheck() {
+  if (!G || G.demo || dateKey !== TODAY) return;
+  const n = completed();
+  for (const m of todayMissions()) {
+    if (misDone(m.id) || !m.t(n)) continue;
+    const before = MIS.stars;
+    MIS.stars += m.stars;
+    MIS.done = { [TODAY]: (MIS.done[TODAY] || []).concat(m.id) };
+    try { localStorage.setItem(MIS_KEY, JSON.stringify(MIS)); } catch (e) {}
+    const fx = POPS.find(p => p.need > before && p.need <= MIS.stars);
+    if (fx) G.newFx = fx;
+    if (!G.over) { showBanner(`¡Misión cumplida! +${m.stars} ⭐`, 'new'); if (fx) toast(`Efecto nuevo: ${fx.n}. Ponételo en "Mapas y logros".`, 3600); sfx.perfect(); }
+  }
+}
+function misHtml() {
+  return `<h4><span>Misiones de hoy</span><span>${MIS.stars} ⭐</span></h4>` + todayMissions().map(m => `<div class="${misDone(m.id) ? 'ok' : ''}"><i>${misDone(m.id) ? '✅' : '⬜'}</i><span>${m.d}</span><em>${'⭐'.repeat(m.stars)}</em></div>`).join('');
+}
+function renderPopFx() {
+  const box = $('fxList'); if (!box) return;
+  $('starCount').textContent = `${MIS.stars} ⭐`;
+  const prevRot = ROT; ROT = false; box.innerHTML = '';
+  for (const p of [null].concat(POPS)) {
+    const b = document.createElement('button'), on = POPFX === p, open = !p || MIS.stars >= p.need;
+    b.className = 'hat-opt' + (on ? ' on' : ''); b.disabled = !open; b.setAttribute('aria-pressed', on);
+    const c = document.createElement('canvas'); c.width = c.height = 96;
+    const g = c.getContext('2d'); g.setTransform(2, 0, 0, 2, 48, 48);
+    drawGel(g, { t: '1', x: 0, y: 2, id: 3, dx: 1, dy: 0, frozen: 0, slow: 0, hp: 0, maxHp: 0, shield: 0, regen: false, camo: false, phased: false, hopT: 1, burnT: 0 }, true);
+    if (p) [[-15, -10], [15, -8], [-13, 13], [14, 14]].forEach(([x, y], i) => { g.save(); g.translate(x, y); FXDRAW[p.id](g, 5, p.cols[i % p.cols.length]); g.restore(); });
+    const n = document.createElement('b'); n.textContent = p ? p.n : 'Ninguno';
+    const s = document.createElement('span'); s.textContent = on ? 'Puesto' : open ? 'Poner' : `🔒 ${p.need} ⭐`;
+    b.append(c, n, s);
+    b.addEventListener('click', () => { POPFX = p; try { localStorage.setItem(POP_KEY, p ? p.id : ''); } catch (e) {} renderPopFx(); });
+    box.appendChild(b);
+  }
+  ROT = prevRot;
+}
+
+// ---------- Imagen para compartir ----------
+// Se vuelve a dibujar el mapa acostado y en tamaño fijo, y después se restaura la pantalla
+function shareImage() {
+  const W = 1080, H = 1080, o = document.createElement('canvas'); o.width = W; o.height = H;
+  const g = o.getContext('2d'), INK = '#22304a', font = s => `${s}px "Lilita One", "Arial Rounded MT Bold", sans-serif`;
+  const sky = g.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, '#8fd3ff'); sky.addColorStop(1, '#d9f3ff'); g.fillStyle = sky; g.fillRect(0, 0, W, H);
+  const text = (t, x, y, s, fill, line) => {
+    g.font = font(s); while (g.measureText(t).width > W - 80 && s > 16) g.font = font(--s);
+    if (line) { g.lineJoin = 'round'; g.strokeStyle = INK; g.lineWidth = line; g.strokeText(t, x, y + line * 0.4); g.strokeText(t, x, y); }
+    g.fillStyle = fill; g.fillText(t, x, y);
+  };
+  // Título en dos colores
+  g.font = font(84); const a = 'Gelatinas ', b = 'al Ataque', wa = g.measureText(a).width, x0 = (W - wa - g.measureText(b).width) / 2;
+  text(a, x0, 112, 84, '#fff', 14); text(b, x0 + wa, 112, 84, XMAS ? '#ff5a5a' : '#ffc933', 14);
+  // Mapa
+  const old = [ROT, K, DPR, G.shake, G.parts, G.texts, G.fx];
+  const mx = 40, my = 160, mw = 1000, mh = 625;
+  try {
+    ROT = false; K = mw / LW; DPR = 1; G.shake = 0; G.parts = []; G.texts = []; G.fx = []; cv.width = bg.width = mw; cv.height = bg.height = mh;
+    drawBackground(); draw();
+    g.save(); g.beginPath(); g.roundRect(mx, my, mw, mh, 28); g.fillStyle = INK; g.fill(); g.clip(); g.drawImage(cv, mx, my); g.restore();
+    g.strokeStyle = INK; g.lineWidth = 8; g.beginPath(); g.roundRect(mx, my, mw, mh, 28); g.stroke();
+  } finally { [ROT, K, DPR, G.shake, G.parts, G.texts, G.fx] = old; resize(); draw(); }
+  // Resultado de esta partida
+  g.textAlign = 'center';
+  text(G.endless ? `¡Ronda ${G.round} en modo infinito!` : G.won ? '¡Aguanté las 40 rondas!' : `Llegué a la ronda ${G.round}`, W / 2, 866, 60, '#fff', 11);
+  const bl = [...blocks()], col = { '🟩': '#4fc45a', '🟨': '#ffc933', '🟥': '#ff5a5a', '⬛': '#5b6880' }, s = 50, gap = 12, bx = (W - bl.length * s - (bl.length - 1) * gap) / 2;
+  bl.forEach((c, i) => { g.fillStyle = col[c]; g.strokeStyle = INK; g.lineWidth = 5; g.beginPath(); g.roundRect(bx + i * (s + gap), 898, s, s, 12); g.fill(); g.stroke(); });
+  text(`${dayTitle(dateKey)} · ${mapName()}`, W / 2, 996, 32, INK);
+  text(GAME_URL.replace('https://', '').replace(/\/$/, ''), W / 2, 1044, 28, '#2563eb');
+  return o;
+}
+let imgBlob = null;
+function openImage() {
+  let c; try { c = shareImage(); } catch (e) { toast('No se pudo armar la imagen.'); return; }
+  $('imgOut').src = c.toDataURL('image/png'); imgBlob = null;
+  c.toBlob(bl => {
+    imgBlob = bl;
+    let ok = false; try { ok = !!navigator.canShare && navigator.canShare({ files: [new File([bl], 'gelatinas.png', { type: 'image/png' })] }); } catch (e) {}
+    $('imgShare').hidden = !ok;
+  }, 'image/png');
+  $('imgDlg').showModal();
+}
+
+// ---------- Adornos ----------
+// Se desbloquean con logros y son solo decoración: no cambian nada de la partida
+const hatShape = (g, fill, path) => { g.fillStyle = fill; g.strokeStyle = '#22304a'; g.lineWidth = 2; g.lineJoin = 'round'; g.beginPath(); path(); g.closePath(); g.fill(); g.stroke(); };
+const HATS = [
+  { id: 'gorra', n: 'Gorra', need: 2, draw: g => {
+    hatShape(g, '#2f7be0', () => { g.moveTo(-9, 0); g.quadraticCurveTo(-9, -11, 0, -11); g.quadraticCurveTo(9, -11, 9, 0); });
+    hatShape(g, '#1f5bb0', () => { g.moveTo(3, -2); g.lineTo(16, -1); g.quadraticCurveTo(17, 3, 13, 3); g.lineTo(3, 2); });
+  } },
+  { id: 'mono', n: 'Moño', need: 4, draw: g => {
+    for (const s of [-1, 1]) hatShape(g, '#ff6fae', () => { g.moveTo(0, -3); g.lineTo(s * 12, -10); g.quadraticCurveTo(s * 15, -3, s * 12, 4); });
+    hatShape(g, '#ffb3d4', () => { g.arc(0, -3, 3.6, 0, Math.PI * 2); });
+  } },
+  { id: 'fiesta', n: 'De fiesta', need: 6, draw: g => {
+    hatShape(g, '#9b6bff', () => { g.moveTo(-8, 1); g.lineTo(0, -19); g.lineTo(8, 1); });
+    g.fillStyle = '#ffd43b'; for (const [a, b] of [[-3, -3], [3, -5], [0, -10]]) { g.beginPath(); g.arc(a, b, 1.7, 0, Math.PI * 2); g.fill(); }
+    hatShape(g, '#ff8fb1', () => { g.arc(0, -19, 3.2, 0, Math.PI * 2); });
+  } },
+  { id: 'pirata', n: 'Pirata', need: 8, draw: g => {
+    hatShape(g, '#2a2f3a', () => { g.moveTo(-15, 0); g.quadraticCurveTo(-12, -9, -6, -8); g.quadraticCurveTo(0, -17, 6, -8); g.quadraticCurveTo(12, -9, 15, 0); g.quadraticCurveTo(0, 5, -15, 0); });
+    g.fillStyle = '#fff'; g.beginPath(); g.arc(0, -6, 3, 0, Math.PI * 2); g.fill(); g.fillRect(-1.8, -4, 3.6, 3);
+    g.fillStyle = '#2a2f3a'; g.beginPath(); g.arc(-1.1, -6, 0.8, 0, Math.PI * 2); g.arc(1.1, -6, 0.8, 0, Math.PI * 2); g.fill();
+  } },
+  { id: 'galera', n: 'Galera', need: 11, draw: g => {
+    hatShape(g, '#3a4256', () => { g.moveTo(-8, 0); g.lineTo(-9, -16); g.lineTo(9, -16); g.lineTo(8, 0); });
+    g.fillStyle = '#ff5a5a'; g.fillRect(-7.4, -6, 14.8, 3.6);
+    hatShape(g, '#3a4256', () => { g.ellipse(0, 0, 14, 3, 0, 0, Math.PI * 2); });
+  } },
+  { id: 'corona', n: 'Corona', need: 14, draw: g => {
+    hatShape(g, '#ffc933', () => { g.moveTo(-11, 1); g.lineTo(-13, -12); g.lineTo(-6, -6); g.lineTo(0, -15); g.lineTo(6, -6); g.lineTo(13, -12); g.lineTo(11, 1); });
+    for (const [a, c] of [[-6, '#4fd1ff'], [0, '#ff5a5a'], [6, '#4fd1ff']]) { g.fillStyle = c; g.beginPath(); g.arc(a, -2.6, 1.8, 0, Math.PI * 2); g.fill(); }
+  } }
+];
+const HAT_KEY = 'gel-adorno';
+let HATS_ON = null;
+const achCount = () => ACH.filter(a => ACHS[a.id]).length;
+function wearHat(id) {
+  const h = HATS.find(x => x.id === id);
+  HATS_ON = h && achCount() >= h.need ? h : null;
+}
+function renderHats() {
+  const box = $('hatList'); if (!box) return;
+  const got = achCount(), prevRot = ROT; ROT = false; box.innerHTML = '';
+  for (const h of [null].concat(HATS)) {
+    const b = document.createElement('button'), on = HATS_ON === h, open = !h || got >= h.need;
+    b.className = 'hat-opt' + (on ? ' on' : ''); b.disabled = !open; b.setAttribute('aria-pressed', on);
+    const c = document.createElement('canvas'); c.width = c.height = 96;
+    const g = c.getContext('2d'); g.setTransform(2, 0, 0, 2, 48, 58);
+    drawTower(g, 'escarcha', 0, 0, 0, null, 0, 1, false);
+    if (h) { g.translate(0, -TR * 0.62); h.draw(g); }
+    const n = document.createElement('b'); n.textContent = h ? h.n : 'Ninguno';
+    const s = document.createElement('span'); s.textContent = on ? 'Puesto' : open ? 'Poner' : `🔒 ${h.need} logros`;
+    b.append(c, n, s);
+    b.addEventListener('click', () => { HATS_ON = h; try { localStorage.setItem(HAT_KEY, h ? h.id : ''); } catch (e) {} renderHats(); });
+    box.appendChild(b);
+  }
+  ROT = prevRot;
 }
 
 function bodyPath(g, shape, r, w) {
@@ -3726,7 +4033,9 @@ function drawParts(g) {
     const k = p.life / p.max;
     g.globalAlpha = Math.min(1, k * 1.6);
     g.fillStyle = p.color;
-    if (p.kind === 'conf' || p.kind === 'shard') {
+    if (FXDRAW[p.kind]) {
+      g.save(); g.translate(p.x, p.y); upright(g); FXDRAW[p.kind](g, p.size, p.color); g.restore();
+    } else if (p.kind === 'conf' || p.kind === 'shard') {
       g.save(); g.translate(p.x, p.y); g.rotate(p.rot);
       g.fillRect(-p.size, -p.size * 0.45, p.size * 2, p.size * 0.9);
       g.restore();
@@ -4216,6 +4525,7 @@ document.addEventListener('keydown', ev => {
   if (ev.key === 'Escape') { if (aiming) { aiming = null; renderPowers(); } else if (placing) cancelPlacing(); else select(null); }
   else if (ev.key === ' ' && (ev.target === document.body || ev.target === cv)) { ev.preventDefault(); startRound(); }
   else if (ev.key === 'f' || ev.key === 'F') cycleSpeed();
+  else if (/^[qwe]$/i.test(ev.key) && !ev.ctrlKey && !ev.metaKey && !ev.altKey && isV6(dateKey)) clickPower(powerKeys()['qwe'.indexOf(ev.key.toLowerCase())]);
   else if (ev.key === 'm' || ev.key === 'M') { $('mMusic').click(); toast('Música: ' + MUS_NAME[MUS.vol]); }
   else if (/^[1-9]$/.test(ev.key)) { const k = shopKeys()[+ev.key - 1]; if (k) startPlacing(k); }
 });
@@ -4250,7 +4560,7 @@ function onGameOver() {
   if (better(res, d.best)) d.best = res;
   saveDb();
   placing = null; ghost = null; selected = null; selTree = null;
-  achCheckEnd();
+  achCheckEnd(); misCheck();
   if (G.won) sfx.win(); else sfx.lose();
   if (G.won && isWeek(dateKey)) achUnlock('semanal');
   submitScore();
@@ -4310,7 +4620,9 @@ function achUnlock(id, quiet) {
   if (quiet) return;
   if (G && !G.demo) G.newAch.push(id);
   const a = achInfo(id);
-  if (!G || !G.over) { toast(`${a.e} Logro: ${a.n}`, 2600); sfx.perfect(); }
+  const hat = HATS.find(h => h.need === achCount());
+  if (hat && G && !G.demo) G.newHat = hat;
+  if (!G || !G.over) { toast(`${a.e} Logro: ${a.n}${hat ? `. Adorno nuevo: ${hat.n}` : ''}`, hat ? 3600 : 2600); sfx.perfect(); }
 }
 function streakNow() {
   let streak = 0; const d = dateOf(TODAY);
@@ -4346,6 +4658,8 @@ function achCheckEnd() {
   achCheckHistory(false);
 }
 achCheckHistory(true);
+try { wearHat(localStorage.getItem(HAT_KEY)); } catch (e) {}
+try { const id = localStorage.getItem(POP_KEY); POPFX = POPS.find(p => p.id === id && MIS.stars >= p.need) || null; } catch (e) {}
 
 // ---------- Resumen de la partida ----------
 function summaryHtml() {
@@ -4364,9 +4678,11 @@ function summaryHtml() {
   if (worst >= 0) h += `<div class="sum-line">💥 Peor ronda: la ${worst + 1}, perdiste ${G.lostR[worst]} ${G.lostR[worst] === 1 ? 'vida' : 'vidas'}</div>`;
   const farm = farmMoney(); if (farm) h += `<div class="sum-line">🌾 Las granjas dieron $${farm}</div>`;
   if (G.newAch.length) h += `<div class="sum-ach">${G.newAch.map(id => { const a = achInfo(id); return `<span title="${esc(a.d)}">${a.e} ${esc(a.n)}</span>`; }).join('')}</div>`;
+  if (G.newHat) h += `<div class="sum-line">🎩 Adorno nuevo para tus torres: <b>${G.newHat.n}</b>. Ponételo en "Mapas y logros".</div>`;
   return h + '</div>';
 }
 function renderAchList() {
+  renderHats(); renderPopFx();
   const box = $('achList'); if (!box) return;
   const got = ACH.filter(a => ACHS[a.id]).length;
   $('achCount').textContent = `${got} de ${ACH.length}`;
@@ -4402,10 +4718,10 @@ function showOver() {
     : G.won ? `Terminaste con ${G.lives} vidas. Podés seguir jugando en modo infinito: las rondas no terminan y cuenta hasta dónde llegás.` : (better(b, cur) ? `Tu mejor en este mapa sigue siendo ${reachedLabel(b).toLowerCase()}.` : 'Es tu mejor resultado en este mapa.');
   const until = isWeek(dateKey) ? (() => { const n = 7 - (dateOf(TODAY) - dateOf(dateKey)) / 864e5; return weekOf(TODAY) === dateKey ? `Desafío semanal nuevo en ${n === 1 ? '1 día' : n + ' días'}.` : `Este es el desafío semanal de la ${dayTitle(dateKey).split(' · ')[1]}.`; })()
     : dateKey === TODAY ? `Mapa nuevo en <b id="cd">${untilMidnight()}</b>` : `Este es el mapa del ${labelOf(dateKey)}.`;
-  el.innerHTML = `<div class="over-card"><h2>${title}</h2><p>${sub}</p>${G.won && !inf ? '<button class="btn purple big" id="infBtn">Seguir en modo infinito ∞</button>' : ''}${summaryHtml()}<div class="share" id="shareBox"></div>
+  el.innerHTML = `<div class="over-card"><h2>${title}</h2><p>${sub}</p>${G.won && !inf ? '<button class="btn purple big" id="infBtn">Seguir en modo infinito ∞</button>' : ''}${summaryHtml()}${dateKey === TODAY ? `<div class="mis">${misHtml()}</div>` : ''}<div class="share" id="shareBox"></div>
     <div class="rank-box" id="overRank"></div>
     <div class="over-btns"><button class="btn yellow" id="copyBtn">${canShare() ? 'Compartir' : 'Copiar resultado'}</button><button class="btn green" id="againBtn">Jugar de nuevo</button></div>
-    <button class="btn small" id="overMenuBtn">Volver al menú</button>
+    <div class="over-btns"><button class="btn small" id="imgBtn">📷 Ver imagen</button><button class="btn small" id="overMenuBtn">Volver al menú</button></div>
     <p>${until}</p></div>`;
   if ($('infBtn')) $('infBtn').addEventListener('click', startEndless);
   $('shareBox').textContent = shareText();
@@ -4420,6 +4736,7 @@ function showOver() {
     if (canShare()) { try { navigator.share({ text: txt }).catch(e => { if (!e || e.name !== 'AbortError') copy(); }); } catch (e) { copy(); } return; }
     copy();
   });
+  $('imgBtn').addEventListener('click', openImage);
   $('againBtn').addEventListener('click', restart);
   $('overMenuBtn').addEventListener('click', showMenu);
 }
@@ -4751,6 +5068,9 @@ function renderMenu() {
   }
   const rec = LOCAL.days[dateKey];
   $('mBest').textContent = rec && rec.best ? `Tu mejor en este mapa: ${reachedLabel(rec.best).toLowerCase()} (${rec.attempts} ${rec.attempts === 1 ? 'intento' : 'intentos'}).` : 'Todavía no jugaste este mapa.';
+  $('mMis').hidden = dateKey !== TODAY; if (dateKey === TODAY) $('mMis').innerHTML = misHtml();
+  const streak = streakNow(), playedToday = LOCAL.days[TODAY] && LOCAL.days[TODAY].live;
+  if (streak >= 2 && dateKey === TODAY) $('mBest').textContent += ` 🔥 Racha: ${streak} días${playedToday ? '.' : '. ¡Jugá hoy para no perderla!'}`;
   if (SAVED && SAVED.key !== dateKey) SAVED = null;
   $('mClose').hidden = !SAVED;
   const run = SAVED ? null : loadRun(dateKey), can = !!(SAVED || run);
@@ -4816,7 +5136,7 @@ function resumeRun() {
   if (r.endless) { G.endless = true; G.won = true; G.recorded = true; }
   Object.assign(G, { money: r.money, lives: r.lives, round: r.round, leaks: r.leaks || [], perfect: r.perfect || 0, pops: r.pops || 0, techN: r.techN || 0, techWait: !!r.techWait });
   G.seen = new Set(r.seen || ['1']); G.tech = new Set((r.tech || []).filter(id => TECHS[id])); G.shownMoney = G.money;
-  if (r.st && r.st.pow) G.pow = Object.assign({ bomba: 0, helada: 0, monedas: 0 }, r.st.pow);
+  if (r.st && r.st.pow) G.pow = Object.assign({}, r.st.pow);
   if (r.st && r.st.debt) G.debt = r.st.debt;
   if (r.st) Object.assign(G, { earned: r.st.earned || 0, lostR: r.st.lostR || [], bestPerfect: r.st.bestPerfect || 0, cuts: r.st.cuts || 0, bosses: r.st.bosses || 0, sold: r.st.sold || [] });
   for (const s of r.towers || []) {
@@ -4961,6 +5281,15 @@ $('fsBtn').addEventListener('click', toggleFullscreen);
 $('mFs').addEventListener('click', toggleFullscreen);
 for (const ev of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(ev, () => { renderFsBtn(); resize(); setTimeout(resize, 250); if (selected || selTree) renderInfo(); });
 renderFsBtn();
+$('imgSave').addEventListener('click', () => {
+  if (!imgBlob) return;
+  const a = document.createElement('a'), u = URL.createObjectURL(imgBlob); a.href = u; a.download = `gelatinas-${dateKey}.png`;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 5000);
+});
+$('imgShare').addEventListener('click', () => {
+  if (!imgBlob) return;
+  try { navigator.share({ files: [new File([imgBlob], 'gelatinas.png', { type: 'image/png' })], text: GAME_URL }).catch(() => {}); } catch (e) {}
+});
 $('mClose').addEventListener('click', closeMenu);
 $('mPlay').addEventListener('click', play);
 $('mToday').addEventListener('click', () => loadDay(TODAY));
@@ -5028,7 +5357,7 @@ if (XMAS) {
 }
 
 // Para pruebas automáticas
-window.__gel = { drawGel, startEndless, MUS, weekOf, saveRun, loadRun, resumeRun, clearRun, get G() { return G; }, get MAP() { return MAP; }, get ROUNDS() { return ROUNDS; }, TW, GEL, get MOD() { return MOD; }, step, startRound, placeTower, buyMode, buyPot, placeError, newGame, loadDay, price, MAPTYPES, UPG, get ALLOWED() { return ALLOWED; }, play, showMenu, draw, iconCanvas, losClear: (x0, y0, x1, y1) => !losBlocked(MAP.blk, x0, y0, x1, y1), onHill, pickTech, techOffer, get BIO() { return BIO; }, restatAll, shopKeys, select, showMenu, closeMenu, onGameOver, get hoverPrev() { return hoverPrev; } };
+window.__gel = { misCheck, todayMissions, get MIS() { return MIS; }, openImage, MISSIONS, powerKeys, usePower, clickPower, achUnlock, saveDay: TODAY, get SAVED() { return SAVED; }, drawGel, startEndless, MUS, weekOf, saveRun, loadRun, resumeRun, clearRun, get G() { return G; }, get MAP() { return MAP; }, get ROUNDS() { return ROUNDS; }, TW, GEL, get MOD() { return MOD; }, step, startRound, placeTower, buyMode, buyPot, placeError, newGame, loadDay, price, MAPTYPES, UPG, get ALLOWED() { return ALLOWED; }, play, showMenu, draw, iconCanvas, losClear: (x0, y0, x1, y1) => !losBlocked(MAP.blk, x0, y0, x1, y1), onHill, pickTech, techOffer, get BIO() { return BIO; }, restatAll, shopKeys, select, showMenu, closeMenu, onGameOver, get hoverPrev() { return hoverPrev; } };
 })();
 </script>
 
