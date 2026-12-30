@@ -499,6 +499,7 @@ dialog ul { padding-left: 18px; display: flex; flex-direction: column; gap: 6px;
 .mis div { display: flex; gap: 6px; align-items: baseline; line-height: 1.25; }
 .mis i { font-style: normal; flex: none; width: 1.2em; text-align: center; }
 .mis em { font-style: normal; margin-left: auto; flex: none; font-size: 11px; letter-spacing: -.05em; }
+.mis small { font-size: 11px; font-weight: 700; color: #b45309; white-space: nowrap; }
 .mis .ok span { color: var(--ink-soft); text-decoration: line-through; }
 .over-card .mis { background: #fff; border: 2px solid var(--ink); border-radius: 12px; padding: 6px 10px 8px; }
 #imgDlg img { display: block; width: 100%; border: 3px solid var(--ink); border-radius: 14px; margin: 8px 0 10px; }
@@ -672,7 +673,7 @@ dialog ul { padding-left: 18px; display: flex; flex-direction: column; gap: 6px;
   <p>Abajo a la izquierda del mapa hay tres poderes que podés usar cuando quieras, incluso en medio de una ronda: <strong>💣 Bomba de crema</strong> (tocás el mapa y explota), <strong>❄️ Helada</strong> (congela a todas 3 segundos) y <strong>💰 Lluvia de monedas</strong> (plata al instante). Después de usarlos tardan unas rondas en recargarse: el número muestra cuántas faltan.</p>
   <p>Desde el 2/1 hay seis poderes y a cada mapa le tocan tres. Los nuevos: <strong>🌪️ Ventarrón</strong> (empuja a todas para atrás), <strong>⚡ Frenesí</strong> (las torres atacan al doble de velocidad 6 segundos) y <strong>🔦 Reflector</strong> (saca el camuflaje hasta que termine la ronda).</p>
   <h3>Misiones del día</h3>
-  <p>El mapa de hoy trae tres misiones, que dan 1, 2 y 3 ⭐. Se ven en el menú y se pueden cumplir en distintas partidas. Con las estrellas desbloqueás efectos para cuando revientan las gelatinas, en "Mapas y logros".</p>
+  <p>El mapa de hoy trae tres misiones, que dan 1, 2 y 3 ⭐. Se ven en el menú y se pueden cumplir en distintas partidas. Cambian según las torres, gelatinas y poderes de cada día; las que son de contar muestran cuánto llevás. Si piden reventar un tipo de gelatina, también valen las que salen de adentro de otras. Con las estrellas desbloqueás efectos para cuando revientan las gelatinas, en "Mapas y logros".</p>
   <h3>Mapas especiales (desde el 26/12)</h3>
   <p><strong>Compuertas:</strong> dos caminos y en cada ronda se abre uno solo. <strong>Puente levadizo:</strong> cada tanto sube y las gelatinas esperan amontonadas. <strong>Cinta transportadora:</strong> según la ronda, las lleva más rápido o más lento. <strong>Marea:</strong> el mar sube durante la ronda y en el agua van más lentas; en la orilla no se construye.</p>
   <h3>Desafío semanal y modo infinito</h3>
@@ -1988,7 +1989,7 @@ function newGame(demo) {
     tech: new Set(), techWait: false, techN: 0, ev: null, sand: false, meteors: [], eruptT: 14, traps: [], saved: false, pow: {}, frenzy: 0, reveal: false, debt: 0,
     bet: null, betWait: false, betN: 0, betsWon: 0, gift: null, giftR: 0, gifts: 0,
     // Para el resumen final y los logros
-    earned: 0, lostR: [], bestPerfect: 0, cuts: 0, bosses: 0, sold: [], newAch: [] };
+    earned: 0, lostR: [], bestPerfect: 0, cuts: 0, bosses: 0, sold: [], newAch: [], mk: {}, topCombo: 0 };
   G.shownMoney = G.money;
   if (typeof capSpeed === 'function') capSpeed();
   const ce = document.getElementById('combo'); if (ce) ce.hidden = true;
@@ -2131,6 +2132,8 @@ function updateParts(dt) {
   if (G.texts.length && G.texts[0] && VT - G.texts[0].t0 > 0.9) G.texts = G.texts.filter(t => VT - t.t0 < 0.9);
 }
 const targetable = e => e.alive && !e.hidden && !e.phased;
+// Cuentas de la partida para las misiones: reventadas por tipo (gX), poderes usados (pow, pX), potenciadores (pot)
+const mark = k => { G.mk[k] = (G.mk[k] || 0) + 1; };
 
 function damage(e, dmg, src) {
   if (!targetable(e) || dmg <= 0) return false;
@@ -2155,6 +2158,7 @@ function damage(e, dmg, src) {
   const gain = T.pinata ? 120 + 6 * G.round : (T.boss ? 60 : (T.hp ? 6 : 1)) * (G.round <= 20 ? 1 : G.round <= 30 ? 0.6 : 0.4) * (G.ev === 'oro' || G.ev === 'turbo' ? 2 : 1)
     * (MOD.gainMul || 1) * (BIO.gainMul || 1) * (hasTech('apuesta') ? 1.3 : 1) * ((T.hp || T.boss) && hasTech('cazador') ? 3 : 1);
   e.alive = false; G.money += gain; G.pops++; G.earned += gain;
+  mark('g' + e.t); if (e.camo) mark('camo');
   if (T.boss && !G.demo) { G.bosses++; achUnlock(T.queen ? 'reina' : 'gigante'); }
   if (src.tower) src.tower.pops++;
   addFx({ k: 'pop', x: e.x, y: e.y, c: T.color, r: T.r });
@@ -3014,7 +3018,7 @@ function usePower(id, p) {
     for (let i = 0; i < 4; i++) confetti(LW * (0.2 + i * 0.2), LH + 10, 8);
     floatText(LW / 2, LH / 2, `+$${m}`, '#ffd43b', 34);
   }
-  G.pow[id] = cd;
+  G.pow[id] = cd; mark('pow'); mark('p' + id);
   renderPowers(); saveRun();
 }
 function renderTechPill() {
@@ -3157,7 +3161,7 @@ function buyPot(tw, idx) {
   if (tw.pot >= 0 && idx !== tw.pot) return false;
   const lvl = tw.tiers[1]; if (lvl >= 2) return false;
   const c = potCost(tw.key, lvl); if (G.money < c) return false;
-  G.money -= c; tw.spent += c; if (!G.inRound) tw.fresh = (tw.fresh || 0) + c; tw.pot = idx; tw.tiers[1]++; if (tw.key === 'faro') restatAll(); else restat(tw);
+  G.money -= c; tw.spent += c; if (!G.inRound) tw.fresh = (tw.fresh || 0) + c; tw.pot = idx; tw.tiers[1]++; mark('pot'); if (tw.key === 'faro') restatAll(); else restat(tw);
   addFx({ k: 'place', x: tw.x, y: tw.y }); sfx.buy(); tw.bornT = VT; burst(tw.x, tw.y, '#4fd1ff', 14, 170, 3, 'star'); floatText(tw.x, tw.y - 24, '¡Potenciado!', '#8fe3ff', 18);
   return true;
 }
@@ -3987,8 +3991,137 @@ const MISSIONS = [
 const MIS_KEY = 'gel-misiones';
 let MIS = { stars: 0, done: {} };
 try { const o = JSON.parse(localStorage.getItem(MIS_KEY)); if (o && o.done) MIS = { stars: +o.stars || 0, done: o.done }; } catch (e) {}
+// Desde el 1/1 hay muchas más misiones y se arman con lo que trae cada día: sus torres, gelatinas, poderes y eventos.
+// c: estilo (no salen dos del mismo estilo el mismo día). from: desde qué día existe. ok: si se puede en este mapa.
+// mk(r): arma la misión de hoy con azar fijo: d = texto, t = condición, p = [llevás, meta] para mostrar el avance.
+// Para agregar una sin cambiar las de días anteriores, ponerle "from" con una fecha futura.
+const MIS2_FROM = '2027-01-01';
+const oneOf = (r, l) => l[Math.floor(r() * l.length)];
+const allTw = g => g.towers.concat(g.sold);
+const popsOf = (g, k) => allTw(g).reduce((s, t) => s + (t.key === k ? t.pops : 0), 0);
+const mkOf = (g, k) => (g.mk && g.mk[k]) || 0;
+const misNice = v => { const s = v < 50 ? 5 : v < 200 ? 10 : v < 1000 ? 50 : 100; return Math.max(5, Math.round(v / s) * s); };
+const twIn = (r, f) => oneOf(r, shopKeys().filter(f || (() => true)));
+const hits = k => !NOATK.has(k) && k !== 'escarcha' && k !== 'ventilador';
+const twN = k => `${TW[k].art} ${TW[k].name}`, deTw = k => `de ${twN(k)}`.replace('de el ', 'del ');
+const GEL_PL = { 5: 'rosas', B: 'bicolores', L: 'gelatinas de lava', M: 'mamás gelatina', 2: 'azules' };
+const gelPl = t => GEL_PL[t] || GEL[t].name.toLowerCase() + 's';
+const treePl = () => { const n = treeName().toLowerCase(); return n + (/[aeo]$/.test(n) ? 's' : 'es'); };
+// Cuántas de cada tipo hay hasta la ronda R, contando las que vienen adentro de otras
+function supply(R) {
+  const n = { camo: 0 }, add = (t, k) => { n[t] = (n[t] || 0) + k; for (const c of GEL[t].child || []) add(c, k); };
+  ROUNDS.slice(0, R).forEach(gs => gs.forEach(g => { add(g.type, g.count); if (g.camo) n.camo += g.count; }));
+  return n;
+}
+const goal = (d, have, m) => ({ d, t: () => have(G) >= m, p: g => [have(g), m] });
+const gelMis = (r, R, list, min) => {
+  const s = supply(R), t = oneOf(r, list.filter(k => (s[k] || 0) * 0.5 >= min)), m = misNice(s[t] * 0.5);
+  return goal(`Reventá ${m} ${gelPl(t)} en una partida`, g => mkOf(g, 'g' + t), m);
+};
+const gelOk = (R, list, min) => { const s = supply(R); return list.some(k => (s[k] || 0) * 0.5 >= min); };
+const cashMis = n => ({ d: `Terminá una ronda con $${n} guardados`, t: k => k > 0 && !G.inRound && G.money >= n });
+const evRound = (a, b) => ROUNDS.findIndex((x, i) => x.ev && i + 1 >= a && i + 1 <= b) + 1;
+const evMis = (a, b) => { const n = evRound(a, b); return { d: `Pasá la ronda ${n} (${evName(ROUNDS[n - 1].ev)}) sin que se escape ninguna`, t: k => k >= n && G.leaks[n - 1] === false }; };
+const roundMis = n => ({ d: `Superá la ronda ${n}`, t: k => k >= n });
+const perfMis = n => goal(`Hacé ${n} rondas perfectas seguidas`, g => g.bestPerfect, n);
+const noTw = (n, k) => ({ d: `Superá la ronda ${n} sin usar ${twN(k)}`, t: x => x >= n && !allTw(G).some(t => t.key === k) });
+const G1 = ['2', '3', '4', 'S', '5'], G2 = ['5', 'S', 'X', 'B', '4', 'K'], G3 = ['L', 'A', 'M', 'C', 'K', 'V', 'W', 'R', 'X', 'B', 'N'];
+const MISSIONS2 = [
+  [
+    { id: 'ronda', c: 'ronda', mk: r => roundMis(oneOf(r, [10, 11, 12])) },
+    { id: 'pops', c: 'cantidad', mk: r => { const n = oneOf(r, [500, 600, 700]); return goal(`Reventá ${n} gelatinas en una partida`, g => g.pops, n); } },
+    { id: 'modo', c: 'mejoras', mk: r => { const k = oneOf(r, shopKeys().sort((a, b) => TW[a].cost - TW[b].cost).slice(0, 3)); return { d: `Llevá el modo ${deTw(k)} al nivel 3`, t: () => G.towers.some(w => w.key === k && w.tiers[0] >= 3) }; } },
+    { id: 'pot', c: 'mejoras', mk: r => { const k = twIn(r); return { d: `Llevá el potenciador ${deTw(k)} al nivel 2`, t: () => G.towers.some(w => w.key === k && w.tiers[1] >= 2) }; } },
+    { id: 'perf', c: 'perfecta', mk: r => perfMis(oneOf(r, [3, 4, 5])) },
+    { id: 'combo', c: 'combo', mk: r => { const n = oneOf(r, [40, 50, 60]); return goal(`Llegá a un combo de ${n}`, g => g.topCombo || 0, n); } },
+    { id: 'torre', c: 'torre', mk: r => { const k = twIn(r, hits), n = oneOf(r, [100, 120, 150]); return goal(`Reventá ${n} gelatinas con ${twN(k)}`, g => popsOf(g, k), n); } },
+    { id: 'gel', c: 'gelatina', ok: () => gelOk(10, G1, 15), mk: r => gelMis(r, 10, G1, 15) },
+    { id: 'poder', c: 'poder', mk: r => { const id = oneOf(r, powerKeys()); return goal(`Usá 2 veces ${POWERS[id].e} ${POWERS[id].n} en una partida`, g => mkOf(g, 'p' + id), 2); } },
+    { id: 'poderes', c: 'poder', mk: () => goal('Usá los 3 poderes de hoy en una partida', g => powerKeys().filter(id => mkOf(g, 'p' + id)).length, 3) },
+    { id: 'talar', c: 'mapa', ok: () => MAP.trees.length >= 4, mk: () => goal(`Sacá 3 ${treePl()} del mapa en una partida`, g => g.cuts, 3) },
+    { id: 'faro', c: 'faro', ok: () => ALLOWED.has('faro'), mk: () => ({ d: 'Superá una ronda con 3 torres al alcance de un mismo Faro', t: () => G.towers.some(f => f.key === 'faro' && G.towers.filter(t => t !== f && Math.hypot(t.x - f.x, t.y - f.y) <= f.s.range).length >= 3) }) },
+    { id: 'plata', c: 'plata', mk: r => cashMis(oneOf(r, [800, 900, 1000])) },
+    { id: 'evento', c: 'evento', ok: () => evRound(6, 11) > 0, mk: () => evMis(6, 11) },
+    { id: 'regalo', c: 'regalo', from: V8_FROM, mk: () => goal('Agarrá 2 regalos voladores', g => g.gifts, 2) },
+    { id: 'duo', c: 'duo', from: V9_FROM, ok: () => dayDuos() > 0, mk: () => ({ d: 'Superá una ronda con un dúo armado', t: () => G.towers.some(t => t.duo) }) }
+  ], [
+    { id: 'ronda', c: 'ronda', mk: r => roundMis(oneOf(r, [17, 18, 19])) },
+    { id: 'perf', c: 'perfecta', mk: r => perfMis(oneOf(r, [7, 8, 9])) },
+    { id: 'plata', c: 'plata', mk: r => cashMis(oneOf(r, [1500, 1700, 2000])) },
+    { id: 'limpio', c: 'vidas', mk: r => { const n = oneOf(r, [11, 12, 13]); return { d: `Superá la ronda ${n} sin perder vidas`, t: k => k >= n && !G.lostR.slice(0, n).some(Boolean) }; } },
+    { id: 'pocas', c: 'limite', mk: r => { const n = oneOf(r, [14, 15, 16]); return { d: `Superá la ronda ${n} con 5 torres o menos`, t: k => k >= n && G.towers.length <= 5 }; } },
+    { id: 'todas', c: 'coleccion', mk: () => goal(`Tené puestas a la vez las ${ALLOWED.size} torres distintas de hoy`, g => new Set(g.towers.map(t => t.key)).size, ALLOWED.size) },
+    { id: 'torre', c: 'torre', mk: r => { const k = twIn(r, hits), n = oneOf(r, [400, 450, 500]); return goal(`Reventá ${n} gelatinas con ${twN(k)}`, g => popsOf(g, k), n); } },
+    { id: 'gel', c: 'gelatina', ok: () => gelOk(17, G2, 15), mk: r => gelMis(r, 17, G2, 15) },
+    { id: 'camo', c: 'gelatina', ok: () => supply(18).camo >= 24, mk: () => { const m = misNice(Math.min(100, supply(18).camo * 0.5)); return goal(`Reventá ${m} gelatinas camufladas`, g => mkOf(g, 'camo'), m); } },
+    { id: 'combo', c: 'combo', mk: r => { const n = oneOf(r, [90, 100, 120]); return goal(`Llegá a un combo de ${n}`, g => g.topCombo || 0, n); } },
+    { id: 'sinpoder', c: 'poder', mk: r => { const n = oneOf(r, [15, 16, 17]); return { d: `Superá la ronda ${n} sin usar poderes`, t: k => k >= n && !mkOf(G, 'pow') }; } },
+    { id: 'poderes', c: 'poder', mk: r => { const n = oneOf(r, [8, 9, 10]); return goal(`Usá poderes ${n} veces en una partida`, g => mkOf(g, 'pow'), n); } },
+    { id: 'sintorre', c: 'limite', mk: r => noTw(oneOf(r, [15, 16, 17]), twIn(r, hits)) },
+    { id: 'granja', c: 'plata', ok: () => ALLOWED.has('granja'), mk: r => { const n = oneOf(r, [800, 1000, 1200]); return goal(`Ganá $${n} con las Granjas en una partida`, g => Math.round(allTw(g).reduce((s, t) => s + (t.key === 'granja' ? t.earned || 0 : 0), 0)), n); } },
+    { id: 'colina', c: 'mapa', ok: () => ALLOWED.has('vigia') && MAP.hills.length > 0, mk: () => goal('Reventá 150 gelatinas con un Francotirador subido a la colina', g => Math.max(0, ...g.towers.filter(t => t.high).map(t => t.pops)), 150) },
+    { id: 'maximos', c: 'mejoras', mk: () => goal('Tené 3 torres con el modo en nivel 3', g => g.towers.filter(t => t.tiers[0] >= 3).length, 3) },
+    { id: 'evento', c: 'evento', ok: () => evRound(12, 18) > 0, mk: () => evMis(12, 18) },
+    { id: 'sinvender', c: 'vender', ok: () => !MOD.noSell, mk: r => { const n = oneOf(r, [17, 18]); return { d: `Superá la ronda ${n} sin vender ninguna torre`, t: k => k >= n && !G.sold.length }; } },
+    { id: 'trato', c: 'trato', from: V8_FROM, mk: () => goal('Cumplí un trato del mercader', g => g.betsWon, 1) },
+    { id: 'duos', c: 'duo', from: V9_FROM, ok: () => dayDuos() > 1, mk: () => goal('Superá una ronda con 2 dúos armados a la vez', g => Math.floor(g.towers.filter(t => t.duo).length / 2), 2) }
+  ], [
+    { id: 'ronda', c: 'ronda', mk: r => roundMis(oneOf(r, [24, 25, 26])) },
+    { id: 'jefe', c: 'jefe', mk: r => oneOf(r, [0, 1]) ? { d: 'Reventá un jefe', t: () => G.bosses > 0 } : { d: 'Pasá la ronda 20, la del Gelatón, sin que se escape ninguna', t: k => k >= 20 && G.leaks[19] === false } },
+    { id: 'tipos', c: 'limite', mk: r => { const [n, k] = oneOf(r, [[17, 2], [20, 3], [22, 3]]); return { d: `Superá la ronda ${n} usando ${k} tipos de torre o menos`, t: x => x >= n && usedKinds() <= k }; } },
+    { id: 'vidas', c: 'vidas', ok: () => (MOD.lives || 100) >= 100, mk: r => { const n = oneOf(r, [20, 21, 22]); return { d: `Superá la ronda ${n} con 70 vidas o más`, t: k => k >= n && G.lives >= 70 }; } },
+    { id: 'limpio', c: 'vidas', mk: r => { const n = oneOf(r, [17, 18, 19]); return { d: `Superá la ronda ${n} sin perder vidas`, t: k => k >= n && !G.lostR.slice(0, n).some(Boolean) }; } },
+    { id: 'perf', c: 'perfecta', mk: r => perfMis(oneOf(r, [12, 13, 14])) },
+    { id: 'torre', c: 'torre', mk: r => { const k = twIn(r, hits), n = oneOf(r, [1000, 1200]); return goal(`Reventá ${n} gelatinas con ${twN(k)}`, g => popsOf(g, k), n); } },
+    { id: 'gel', c: 'gelatina', ok: () => gelOk(25, G3, 10), mk: r => gelMis(r, 25, G3, 10) },
+    { id: 'combo', c: 'combo', mk: r => { const n = oneOf(r, [180, 200, 220]); return goal(`Llegá a un combo de ${n}`, g => g.topCombo || 0, n); } },
+    { id: 'pops', c: 'cantidad', mk: r => { const n = oneOf(r, [5000, 6000]); return goal(`Reventá ${n} gelatinas en una partida`, g => g.pops, n); } },
+    { id: 'sinpot', c: 'mejoras', mk: r => { const n = oneOf(r, [18, 19, 20]); return { d: `Superá la ronda ${n} sin comprar potenciadores`, t: k => k >= n && !mkOf(G, 'pot') }; } },
+    { id: 'pocas', c: 'limite', mk: r => { const n = oneOf(r, [20, 21, 22]); return { d: `Superá la ronda ${n} con 6 torres o menos`, t: k => k >= n && G.towers.length <= 6 }; } },
+    { id: 'sintorre', c: 'limite', mk: r => noTw(oneOf(r, [21, 22, 23]), twIn(r, hits)) },
+    { id: 'equipo', c: 'torre', mk: () => goal('Que 3 tipos de torre revienten 500 gelatinas cada uno', g => shopKeys().filter(k => popsOf(g, k) >= 500).length, 3) },
+    { id: 'plata', c: 'plata', mk: r => cashMis(oneOf(r, [2500, 3000])) },
+    { id: 'sinpoder', c: 'poder', mk: r => { const n = oneOf(r, [21, 22, 23]); return { d: `Superá la ronda ${n} sin usar poderes`, t: k => k >= n && !mkOf(G, 'pow') }; } },
+    { id: 'tratos', c: 'trato', from: V8_FROM, mk: () => goal('Cumplí 2 tratos del mercader en una partida', g => g.betsWon, 2) },
+    { id: 'maestra', c: 'maestra', from: V9_FROM, mk: () => ({ d: 'Conseguí una torre maestra', t: () => !!G.mastered }) }
+  ]
+];
+const MIS_REST = [8, 10, 9]; // días que descansa cada misión antes de volver a salir (fácil, media, difícil)
+// Repasa los días desde el principio para que no se repitan. Solo mira las fechas, así da lo mismo para todos.
+function misChain(key) {
+  const hist = [], d = dateOf(MIS2_FROM);
+  for (let k = MIS2_FROM; ; d.setDate(d.getDate() + 1), k = keyOf(d)) {
+    const day = [], prev = hist.length ? hist[hist.length - 1].map(m => m.c) : [];
+    MISSIONS2.forEach((l, i) => {
+      const last = hist.slice(-MIS_REST[i]).map(h => h[i]), on = l.filter(m => (!m.from || k >= m.from) && !last.includes(m) && !day.some(x => x.c === m.c));
+      const p = on.filter(m => !prev.includes(m.c)), q = p.length ? p : on;
+      day.push(q[hashStr(`gel-mision2:${k}:${i}`) % q.length]);
+    });
+    hist.push(day);
+    if (k >= key) return hist;
+  }
+}
+function missionsFor(key) {
+  const end = dateOf(key); end.setDate(end.getDate() + 4);
+  const hist = misChain(keyOf(end)), at = hist.length - 5, day = hist[at].slice(), near = hist.filter((h, i) => i !== at && i >= at - 4);
+  day.forEach((m, i) => {
+    // Si en este mapa no se puede, entra otra que no haya salido hace poco ni salga en los próximos días
+    if (m.ok && !m.ok()) {
+      const on = MISSIONS2[i].filter(x => x !== m && (!x.from || key >= x.from) && !day.some((y, j) => j !== i && y.c === x.c) && (!x.ok || x.ok()));
+      const p = on.filter(x => !near.some(h => h[i] === x)), q = p.length ? p : on;
+      day[i] = q[hashStr(`gel-mision2b:${key}:${i}`) % q.length];
+    }
+  });
+  return day.map((m, i) => misMake(m, i, key));
+}
+const misMake = (m, i, key) => Object.assign({ id: `${i + 1}-${m.id}`, stars: i + 1 }, m.mk(mulberry32(hashStr(`gel-mision2:${key}:${i}:${m.id}`))));
+let misMemo = ['', null];
 // Solo tiene sentido con el mapa de hoy cargado (algunas dependen de la regla del día)
 function todayMissions() {
+  if (TODAY >= MIS2_FROM) {
+    if (misMemo[0] !== TODAY) misMemo = [TODAY, missionsFor(TODAY)];
+    return misMemo[1];
+  }
   const seen = [], fam = m => m.id.replace(/\d+$/, ''); // que no salgan dos del mismo estilo (ronda 10 y ronda 18)
   return MISSIONS.map((l, i) => {
     const p = l.filter(m => (!m.ok || m.ok()) && !seen.includes(fam(m))), m = p[hashStr(`gel-mision:${TODAY}:${i}`) % p.length];
@@ -4010,8 +4143,14 @@ function misCheck() {
     if (!G.over) { showBanner(`¡Misión cumplida! +${m.stars} ⭐`, 'new'); if (fx) toast(`Efecto nuevo: ${fx.n}. Ponételo en "Mapas y logros".`, 3600); sfx.perfect(); }
   }
 }
+// En las que se cuentan, muestra cuánto llevás en la partida actual (la del resumen o la que quedó en pausa)
+function misProg(m) {
+  const g = SAVED && SAVED.key === TODAY ? SAVED.G : G && !G.demo ? G : null;
+  if (!g || !m.p || misDone(m.id)) return '';
+  const [a, b] = m.p(g); return ` <small>${Math.min(a, b)}/${b}</small>`;
+}
 function misHtml() {
-  return `<h4><span>Misiones de hoy</span><span>${MIS.stars} ⭐</span></h4>` + todayMissions().map(m => `<div class="${misDone(m.id) ? 'ok' : ''}"><i>${misDone(m.id) ? '✅' : '⬜'}</i><span>${m.d}</span><em>${'⭐'.repeat(m.stars)}</em></div>`).join('');
+  return `<h4><span>Misiones de hoy</span><span>${MIS.stars} ⭐</span></h4>` + todayMissions().map(m => `<div class="${misDone(m.id) ? 'ok' : ''}"><i>${misDone(m.id) ? '✅' : '⬜'}</i><span>${m.d}${misProg(m)}</span><em>${'⭐'.repeat(m.stars)}</em></div>`).join('');
 }
 function renderPopFx() {
   const box = $('fxList'); if (!box) return;
@@ -5600,7 +5739,7 @@ function saveRun() {
   const o = loadRuns();
   o[dateKey] = { v: 1, at: Date.now(), endless: !!g.endless, money: g.money, lives: g.lives, round: g.round, leaks: g.leaks, perfect: g.perfect, pops: g.pops,
     seen: [...g.seen], tech: [...g.tech], techN: g.techN, techWait: g.techWait, cut: cut.map(c => c ? 1 : 0),
-    st: { earned: g.earned, lostR: g.lostR, bestPerfect: g.bestPerfect, cuts: g.cuts, bosses: g.bosses, sold: g.sold, pow: g.pow, debt: g.debt, bet: g.bet, betWait: g.betWait, betN: g.betN, betsWon: g.betsWon, gifts: g.gifts, techFree: !!g.techFree, mastered: !!g.mastered, cnt: g.cnt || null },
+    st: { earned: g.earned, lostR: g.lostR, bestPerfect: g.bestPerfect, cuts: g.cuts, bosses: g.bosses, sold: g.sold, pow: g.pow, debt: g.debt, bet: g.bet, betWait: g.betWait, betN: g.betN, betsWon: g.betsWon, gifts: g.gifts, techFree: !!g.techFree, mastered: !!g.mastered, cnt: g.cnt || null, mk: g.mk, topCombo: g.topCombo },
     towers: g.towers.map(t => ({ id: t.id, key: t.key, x: t.x, y: t.y, mode: t.mode, pot: t.pot, tiers: t.tiers, spent: t.spent, fresh: t.fresh || 0,
       pops: t.pops, master: !!t.master, target: t.target, age: t.age || 0, earned: t.earned || 0, angle: t.angle })) };
   storeRuns(o);
@@ -5617,7 +5756,7 @@ function resumeRun() {
   if (r.st && r.st.pow) G.pow = Object.assign({}, r.st.pow);
   if (r.st && r.st.debt) G.debt = r.st.debt;
   if (r.st) Object.assign(G, { bet: r.st.bet && BETS[r.st.bet.id] ? Object.assign({}, r.st.bet) : null, betWait: !!r.st.betWait, betN: r.st.betN || 0, betsWon: r.st.betsWon || 0, gifts: r.st.gifts || 0, techFree: !!r.st.techFree, mastered: !!r.st.mastered, cnt: r.st.cnt || null });
-  if (r.st) Object.assign(G, { earned: r.st.earned || 0, lostR: r.st.lostR || [], bestPerfect: r.st.bestPerfect || 0, cuts: r.st.cuts || 0, bosses: r.st.bosses || 0, sold: r.st.sold || [] });
+  if (r.st) Object.assign(G, { earned: r.st.earned || 0, lostR: r.st.lostR || [], bestPerfect: r.st.bestPerfect || 0, cuts: r.st.cuts || 0, bosses: r.st.bosses || 0, sold: r.st.sold || [], mk: r.st.mk || {}, topCombo: r.st.topCombo || 0 });
   for (const s of r.towers || []) {
     if (!TW[s.key]) continue;
     const tw = makeTower(s.key, s.x, s.y, s.spent);
@@ -5836,7 +5975,7 @@ if (XMAS) {
 }
 
 // Para pruebas automáticas
-window.__gel = { DUOS, duoOf, duoPartner, linkDuos, MASTER, buyMaster, masterCost, computeStats, renderDays, get NUM() { return NUM; }, isV9, get dateKey() { return dateKey; }, clickCv: p => { ghost = p; }, betOffer, pickBet, openBet, BETS, TRAITS, bossTrait, giftAt, grabGift, moveGift, roundGroups, clickPlace: startPlacing, misCheck, todayMissions, get MIS() { return MIS; }, openImage, MISSIONS, powerKeys, usePower, clickPower, achUnlock, saveDay: TODAY, get SAVED() { return SAVED; }, drawGel, startEndless, MUS, weekOf, saveRun, loadRun, resumeRun, clearRun, get G() { return G; }, get MAP() { return MAP; }, get ROUNDS() { return ROUNDS; }, TW, GEL, get MOD() { return MOD; }, step, startRound, placeTower, buyMode, buyPot, placeError, newGame, loadDay, price, MAPTYPES, UPG, get ALLOWED() { return ALLOWED; }, play, showMenu, draw, iconCanvas, losClear: (x0, y0, x1, y1) => !losBlocked(MAP.blk, x0, y0, x1, y1), onHill, pickTech, techOffer, get BIO() { return BIO; }, restatAll, shopKeys, select, showMenu, closeMenu, onGameOver, get hoverPrev() { return hoverPrev; } };
+window.__gel = { MISSIONS2, missionsFor, misMake, misChain, misHtml, usedKinds, DUOS, duoOf, duoPartner, linkDuos, MASTER, buyMaster, masterCost, computeStats, renderDays, get NUM() { return NUM; }, isV9, get dateKey() { return dateKey; }, clickCv: p => { ghost = p; }, betOffer, pickBet, openBet, BETS, TRAITS, bossTrait, giftAt, grabGift, moveGift, roundGroups, clickPlace: startPlacing, misCheck, todayMissions, get MIS() { return MIS; }, openImage, MISSIONS, powerKeys, usePower, clickPower, achUnlock, saveDay: TODAY, get SAVED() { return SAVED; }, drawGel, startEndless, MUS, weekOf, saveRun, loadRun, resumeRun, clearRun, get G() { return G; }, get MAP() { return MAP; }, get ROUNDS() { return ROUNDS; }, TW, GEL, get MOD() { return MOD; }, step, startRound, placeTower, buyMode, buyPot, placeError, newGame, loadDay, price, MAPTYPES, UPG, get ALLOWED() { return ALLOWED; }, play, showMenu, draw, iconCanvas, losClear: (x0, y0, x1, y1) => !losBlocked(MAP.blk, x0, y0, x1, y1), onHill, pickTech, techOffer, get BIO() { return BIO; }, restatAll, shopKeys, select, showMenu, closeMenu, onGameOver, get hoverPrev() { return hoverPrev; } };
 })();
 </script>
 

@@ -102,6 +102,10 @@ Los mapas de antes se siguen generando igual. Desde el 26/12 hay 4 tipos de mapa
 - **Mis números:** en "Mapas y logros", un gráfico con la ronda a la que llegaste en los últimos 14 días, y los totales de las partidas terminadas.
 - **2 logros y 2 misiones más:** Mejor de a dos y Obra maestra (21 logros en total).
 
+## Misiones variadas (desde el 1/1/2027)
+
+54 misiones posibles (antes 19), tres por día. Muchas se arman con lo que trae el mapa: reventar cierta gelatina, usar o evitar cierta torre, un poder, un evento. Nunca salen dos del mismo estilo el mismo día y cada una descansa más de una semana antes de repetirse (salvo reemplazos, cuando el mapa no permite la que tocaba). Las que son de contar muestran el avance.
+
 ## Fiestas
 
 Del 1/12 al 6/1 (según la fecha de la compu) el juego se decora: gorros de Papá Noel en las gelatinas, nieve, adornos en los árboles, luces en el menú y logo e ícono de la pestaña navideños. Es solo decoración: no cambia los mapas ni las reglas. Para verlo fuera de fecha se puede agregar `?navidad=1` al link (o `?navidad=0` para sacarlo).
